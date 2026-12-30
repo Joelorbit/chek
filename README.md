@@ -1,83 +1,113 @@
+<p align="center"><a href="https://check.pro.et"><img src="docs/chek.gif" alt="A receipt link is pasted, the logo of Telebirr flies out of a wall of bank logos while chek asks, and the wall turns green: Real, with the amount, the receiver and the time" width="900"></a></p>
+
 # chek
 
-Checks Ethiopian bank and wallet receipts with the bank that issued them. TypeScript, no database.
+**Is this payment real?** Give chek an Ethiopian bank or wallet receipt. It asks the bank itself and tells you.
 
-Based on [cheki](https://github.com/1RB/cheki) by 1RB (MIT).
+Use it at **[check.pro.et](https://check.pro.et)**, or call it from your own project. No key, no sign-up, no database.
 
-Free, no signup, no API key. **18 live banks**, 13 in research.
-
-## Accept a payment
+## Call it
 
 ```js
-const res = await fetch("https://chek.shees.pro.et/api/verify", {
+const res = await fetch("https://check.pro.et/api/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    bank: "cbe",
-    reference: linkFromCustomer,
+    receipt: "what your customer sent", // a link, a reference or the whole bank SMS
     order: {
-      amount: 1250.5,                      // from your database
-      after: "2026-12-30T09:00:00+03:00",  // when the order was created
-      to: { name: "TIGIST ALEMU", account: "1000000006171" }, // your account
+      amount: 1250,
+      after: "2026-12-30T14:00:00+03:00", // when the order was made
+      to: { name: "Your shop", account: "1000123456789" },
     },
   }),
 });
 const { paid, problems, receiptId } = await res.json();
-
-if (paid) await savePayment(receiptId); // UNIQUE column: throws if already used
-else console.log(problems);             // ["wrong_amount"]
 ```
 
-- **Release goods only on `paid: true`.** `verified: true` alone means the receipt is real, not that it pays you.
-- **Save `receiptId` in a UNIQUE column.** chek has no database, so only your side can know a receipt was already used.
-- Call it from your server. Take the amount, time and account from your own records, never from the customer.
-- A transfer between two banks can have a receipt at each bank, with different ids. For each of your accounts, accept receipts from one side only.
-- Telebirr and M-Pesa answer only Ethiopian networks: host chek in Ethiopia to check them.
+`paid` is true only when the bank confirms a finished payment of exactly that amount, in birr, to your name and account, made after the order. Otherwise `problems` says why. A screenshot works too: send `image` as base64 instead of `receipt`.
 
-Only want to know whether a receipt is real? Leave `order` out. Every endpoint and field is in `/docs`.
+**With real money:**
+
+1. Call it from your server, never from the customer's browser.
+2. Trust `paid`, not `verified`. A receipt can be real and still belong to another order.
+3. Save `receiptId` in a UNIQUE column in the step that marks the order paid. chek stores nothing, so only you can see a receipt being used twice.
+
+[docs/INTEGRATE.md](docs/INTEGRATE.md) has the whole flow for a Telegram bot, a shop or an app, and [`client/chek.ts`](client/chek.ts) is one file to copy into a TypeScript project. Every field is in the [docs](https://check.pro.et/docs). Coding agents read [agents.md](https://check.pro.et/agents.md).
+
+## Banks
+
+<p>
+  <img src="public/banks/cbe.webp" width="42" alt="CBE" title="CBE">
+  <img src="public/banks/telebirr.webp" width="42" alt="Telebirr" title="Telebirr">
+  <img src="public/banks/boa.webp" width="42" alt="Abyssinia" title="Abyssinia">
+  <img src="public/banks/mpesa.webp" width="42" alt="M-Pesa" title="M-Pesa">
+  <img src="public/banks/dashen.webp" width="42" alt="Dashen" title="Dashen">
+  <img src="public/banks/awash.webp" width="42" alt="Awash" title="Awash">
+  <img src="public/banks/zemen.webp" width="42" alt="Zemen" title="Zemen">
+  <img src="public/banks/cbebirr.webp" width="42" alt="CBE Birr" title="CBE Birr">
+  <img src="public/banks/siinqee.webp" width="42" alt="Siinqee" title="Siinqee">
+  <img src="public/banks/ebirr.webp" width="42" alt="eBirr" title="eBirr">
+  <img src="public/banks/wegagen.webp" width="42" alt="Wegagen" title="Wegagen">
+  <img src="public/banks/kaafi.webp" width="42" alt="KAAFI" title="KAAFI">
+  <img src="public/banks/abay.webp" width="42" alt="Abay" title="Abay">
+  <img src="public/banks/amhara.webp" width="42" alt="Amhara" title="Amhara">
+  <img src="public/banks/bunna.webp" width="42" alt="Bunna" title="Bunna">
+  <img src="public/banks/zamzam.webp" width="42" alt="ZamZam" title="ZamZam">
+  <img src="public/banks/hijra.webp" width="42" alt="Hijra" title="Hijra">
+  <img src="public/banks/rammis.webp" width="42" alt="Rammis" title="Rammis">
+</p>
+
+| | |
+| --- | --- |
+| Ready | CBE, Telebirr, Abyssinia, Dashen, Awash |
+| New: compare the answer with the bank's page | M-Pesa, Zemen, CBE Birr, Siinqee, eBirr, Wegagen, KAAFI, Abay, Amhara, Bunna, ZamZam, Hijra, Rammis |
+
+A link, a QR code or the whole SMS is enough. For a bare reference, CBE, Abyssinia and Zemen also want the last digits of an account. chek first tries the ones in your order, and only asks when none of them fits.
+
+## How it works
+
+```
+what was sent ─ which bank? ─ ask the bank ─ read its answer ─ does it fit the order? ─ paid
+```
+
+| | |
+| --- | --- |
+| `src/chek/input` | links, references, SMS, QR codes and screenshots |
+| `src/chek/banks` | one file per bank: its links, its address, its receipt |
+| `src/chek/verify.ts` | asks, and lets nothing through that the bank did not clearly confirm |
+| `src/chek/order` | does this receipt pay for this order? |
+| `src/chek/net` | the only way out, with limits on hosts, size and time, and who may ask |
+| `src/app`, `src/ui` | the API and the page |
+
+- chek never opens an address a customer sent. It takes the reference out of it and builds the bank's address itself.
+- Anything unclear is a no, and a bank that does not answer is `unreachable`, never `paid`.
+- What a payer typed, such as a note, decides nothing.
+- Nothing is saved, and a payer's account number is never shown whole.
 
 ## Run it
 
-Needs Node.js 24 or newer.
+Needs Node 24.
 
 ```sh
-npm ci --ignore-scripts
-npm run dev            # http://localhost:3000
-```
-
-### Deploy with Docker
-
-```sh
-# point chek.shees.pro.et at this server, then
-docker compose up -d --build
-```
-
-Caddy gets the HTTPS certificate. chek itself has no open port, because its rate limits trust the address Caddy reports.
-
-## Security
-
-- chek only ever connects to the bank hosts in `src/lib/manifest/banks.json`, over checked TLS, with redirects and private addresses refused.
-- Receipts whose note imitates a label ("Transferred Amount 5,000 ETB") are refused; `tests/security/label-injection.test.ts` attacks every text parser this way. cheki 1.6.0 is open to this for CBE's older PDF and Dashen.
-- The certificates of Hijra and Rammis had expired and are pinned by key until 2027-03-01. After that those two fail closed until the pins in `src/lib/http/cert-pin.ts` are reviewed.
-
-Report problems privately through GitHub security advisories.
-
-## Develop
-
-```sh
+npm install
+npm run dev                  # to work on it, at http://localhost:3000
 npm test
-npm run typecheck
-npm run lint
-npm run health-check -- --dry-run   # asks every bank with a fake reference
-npm run cli -- verify cbe <receipt link>
+npm run build && npm start   # to use it
 ```
 
-| Path | What |
+On Vercel, import the repository: there is nothing to set. On your own server, point your domain at it and run `CHEK_DOMAIN=your.domain docker compose up -d --build`. Caddy gets the certificate.
+
+**Telebirr and M-Pesa** only answer networks in Ethiopia. When chek runs abroad, start a second one on any computer in Ethiopia and tell the first where it is:
+
+| In Ethiopia | Abroad |
 | --- | --- |
-| `src/lib/parsers` | one reader per bank |
-| `src/lib/manifest/banks.json` | every bank, host and format |
-| `sdks`, `python` | clients for TypeScript, Python, Go, PHP and Dart (install from this repository; not on the registries) |
+| `CHEK_PRIVATE=1` | `CHEK_RELAY=https://address-of-the-second` |
+| `CHEK_KEY=` a secret from `openssl rand -hex 32` | `CHEK_RELAY_KEY=` the same secret |
 
-## License
+The second one needs an https address. `tailscale funnel 3000` gives a computer at home a free one without opening a port.
 
-MIT, see [LICENSE](LICENSE).
+**Private access:** `CHEK_KEY` gives each of your projects 600 checks a minute, and `CHEK_PRIVATE=1` closes a copy to everyone else.
+
+See [how to help](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).
+
+[MIT license](LICENSE). chek is not run by, or connected to, any bank, and the logos belong to their banks.

@@ -1,3 +1,18 @@
+# chek
+
+chek asks an Ethiopian bank whether a payment receipt is real, and whether it pays for an order. People decide about real money with it, so when something is unclear the answer is no.
+
+- `src/chek` is the engine and knows nothing of Next. `check()` in `index.ts` is behind `POST /api/verify`. `src/app` and `src/ui` are the site.
+- One bank is one file in `src/chek/banks`. CONTRIBUTING.md says how to add one.
+- Before every commit: `npm run typecheck && npm run lint && npm test`. After work on the page, look at `npm run build && npm start` at 390 and 1366 pixels.
+- chek connects only to the hosts in `src/chek/banks`, over https, and never to an address somebody sent. `net/pins.ts` is the only place that may accept an expired certificate.
+- A payer controls the note, and sometimes the names. Never decide anything by them.
+- No database, no required key, no bot. Projects plug in with `client/chek.ts`.
+- The look is a white page with one yellow stage: the banks' own logos, and then the answer. The stage turns green, red or grey, and color means nothing else. Funnel Display and Funnel Sans, Martian Mono only for codes.
+- Ask a person only for what the bank cannot do without, and only after they pressed something.
+- Keep it short. A comment says why, never what. Texts are plain English for people who sell shoes, not for programmers.
+- Do not push to main. Joelorbit is the author of every commit and merges.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
