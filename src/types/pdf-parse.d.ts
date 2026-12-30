@@ -1,32 +1,10 @@
-declare module 'pdf-parse' {
-    interface PDFInfo {
-        pdfInfo: {
-            PDFFormatVersion: string;
-            IsAcroFormPresent: boolean;
-            IsXFAPresent: boolean;
-            Title: string;
-            Author: string;
-            Creator: string;
-            Producer: string;
-            CreationDate: string;
-            ModDate: string;
-            Tagged: boolean;
-            Form: string;
-            Pages: number;
-        };
-        metadata?: any;
-        text: string;
-        numrender: number;
-        version: string;
-    }
-
-    interface Options {
-        pagerender?: (pageData: any) => string;
-        max?: number;
-        version?: string;
-    }
-
-    function pdf(dataBuffer: Buffer, options?: Options): Promise<PDFInfo>;
-
-    export = pdf;
+declare module "pdf-parse" {
+  interface PdfParseResult {
+    text: string;
+    total_pages?: number;
+    info?: Record<string, unknown>;
+    metadata?: Record<string, unknown>;
+  }
+  function pdfParse(data: Buffer): Promise<PdfParseResult>;
+  export default pdfParse;
 }

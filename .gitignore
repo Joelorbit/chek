@@ -1,39 +1,61 @@
-# Dependencies
-node_modules/
-.pnpm-store/
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# Production build output
-dist/
-build/
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
 
-# Environment and secrets
-.env
-.env.*
-!.env.example
+# testing
+/coverage
 
-# Logs
-logs/
-*.log
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
+.pnpm-debug.log*
 
-# OS / Editor files
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
-*.swo
+# env files (can opt-in for committing if needed)
+.env*
 
-# Coverage and test output
-coverage/
-.nyc_output/
+# vercel
+.vercel
 
-# Prisma generated artifacts (if not embedded)
-# prisma/migrations/
+# typescript
+*.tsbuildinfo
+next-env.d.ts
 
-# Local Notes & Docs
-drizzle.md
-drizzle/
+# tesseract.js downloaded trained data (large binary, fetched at build time)
+*.traineddata
+*.traineddata.gz
+
+# SDK toolchains
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+python/dist/
+*.egg-info/
+sdks/dart/.dart_tool/
+sdks/dart/pubspec.lock
+sdks/php/vendor/
+sdks/php/composer.lock
+sdks/php/.phpunit.result.cache
+sdks/typescript/node_modules/
