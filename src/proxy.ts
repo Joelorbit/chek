@@ -1,26 +1,27 @@
-/**
- * One URL per page: every route on chek.shees.pro.et is lowercase, so a path with a
- * capital letter (https://chek.shees.pro.et/Guides, which Google indexed from a typed
- * link and served as a 404) answers one 301 to its lowercase form, query
- * kept. Lowercase paths pass straight through. Files with an extension, the
- * API and Next's own assets are not matched (see `config.matcher`).
- */
 import { NextResponse, type NextRequest } from "next/server";
 
-export function lowercasePath(pathname: string): string | null {
-  const lower = pathname.toLowerCase();
-  return lower === pathname ? null : lower;
+/** Pages run only the scripts they came with: each page view gets a word of its own that its scripts must carry. */
+export function proxy(req: NextRequest) {
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const dev = process.env.NODE_ENV === "development";
+  const policy = [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'wasm-unsafe-eval'${dev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    `connect-src 'self' data: blob:${dev ? " ws:" : ""}`,
+    "media-src 'self' blob:",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+
+  const headers = new Headers(req.headers);
+  headers.set("Content-Security-Policy", policy);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("Content-Security-Policy", policy);
+  return res;
 }
 
-export function proxy(request: NextRequest) {
-  const lower = lowercasePath(request.nextUrl.pathname);
-  if (!lower) return NextResponse.next();
-  const url = request.nextUrl.clone();
-  url.pathname = lower;
-  return NextResponse.redirect(url, 301);
-}
-
-export const config = {
-  // Only paths that contain a capital letter, outside /api, /_next and files.
-  matcher: ["/((?!api/|_next/)(?![^?]*\\.[A-Za-z0-9]+$)[^?]*[A-Z][^?]*)"],
-};
+export const config = { matcher: ["/((?!api/|_next/|ocr/|.*\\.[^/]+$).*)"] };

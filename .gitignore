@@ -1,53 +1,27 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
+node_modules/
+.next/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+*.log
 .DS_Store
-*.pem
-
-# debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
-
-# env files (can opt-in for committing if needed)
 .env*
 !.env.example
-
-# vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-# tesseract.js downloaded trained data (large binary, fetched at build time)
-*.traineddata
-*.traineddata.gz
+# Put here by scripts/reader.mjs
 /public/ocr/
 
-# SDK toolchain
-sdks/typescript/node_modules/
-__pycache__/
-*.egg-info/
-python/build/
+DEPLOY.md
+*.pem
+*.key
+*.p12
+*.pfx
+.envrc
+secrets/
+*.sqlite*
+*.db
+
+# Private notes and tools
+.claude/
+graphify-out/
