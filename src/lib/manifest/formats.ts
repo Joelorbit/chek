@@ -32,7 +32,7 @@ export function formatsOf(bank: Pick<BankManifestEntry, "formats"> | undefined):
   return bank?.formats ?? [];
 }
 
-/** A format cheki can fetch: it has a parser and the bank has not retired it. */
+/** A format chek can fetch: it has a parser and the bank has not retired it. */
 export function isSupportedFormat(f: ReceiptFormat): boolean {
   return Boolean(f.parser) && f.status !== "deprecated";
 }
@@ -50,7 +50,7 @@ export function inputOnlyFormats(bank: Pick<BankManifestEntry, "formats"> | unde
   return formatsOf(bank).filter(isInputOnlyFormat);
 }
 
-/** cheki can check a receipt given in this format: directly, or through the format an input-only one resolves to. */
+/** chek can check a receipt given in this format: directly, or through the format an input-only one resolves to. */
 export function isCheckableFormat(bank: Pick<BankManifestEntry, "formats"> | undefined, f: ReceiptFormat): boolean {
   if (isSupportedFormat(f)) return true;
   if (!isInputOnlyFormat(f)) return false;

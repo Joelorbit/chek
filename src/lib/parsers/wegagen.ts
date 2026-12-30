@@ -8,7 +8,7 @@
  *   Checked on three real share links (2026-11-11). The printed 16-character
  *   Reference No on its own is NOT a lookup key: only a full share id answers.
  *
- * Data endpoint (what cheki fetches):
+ * Data endpoint (what chek fetches):
  *   https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/{SHARE_ID}
  *   A JSON object for a known id. An unknown one is HTTP 200 with the body
  *   `Transaction not found in Daily or History` (text/plain when the client
@@ -53,7 +53,7 @@ import { parseMoney } from "../core/money";
 
 /** Share page host (the only host whose links are read). Port 8183. */
 export const WEGAGEN_SHARE_HOST = "transinfo.wegagenbanksc.com.et";
-/** JSON endpoint host cheki fetches (allowlisted via banks.json). Port 8011. */
+/** JSON endpoint host chek fetches (allowlisted via banks.json). Port 8011. */
 export const WEGAGEN_API_HOST = `${WEGAGEN_SHARE_HOST}:8011`;
 /** Path of the transaction lookup on the JSON endpoint. */
 export const WEGAGEN_API_PATH = "/sms_wega/txn/";
@@ -113,7 +113,7 @@ function text(v: unknown): string | undefined {
  * receipt app (transinfo.wegagenbanksc.com.et, observed 2026-11-11): a 13
  * digit account keeps its first digit and last 7, a 12 character one keeps
  * the first 4 and last 2, a 10 character one the first 2 and last 2. No other
- * length has an observed rule, so it is fully redacted: cheki never returns
+ * length has an observed rule, so it is fully redacted: chek never returns
  * an account it does not know how to mask, whatever the service sends.
  */
 export function maskAccount(v: unknown): string {

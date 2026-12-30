@@ -321,7 +321,7 @@ describe("Verifier: Amhara", () => {
 describe("Amhara health probe", () => {
   it("probes a well-formed fake reference and expects the 500 envelope", () => {
     const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "amhara");
-    expect(t?.url).toBe("https://transaction.amharabank.com.et/FT00000CHEKI");
+    expect(t?.url).toBe("https://transaction.amharabank.com.et/FT00000CHEK0");
     expect(t?.probe?.expect).toMatchObject({ status: 500 });
   });
 });

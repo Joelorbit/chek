@@ -82,7 +82,7 @@ describe("isStatusFile", () => {
   });
 
   it("loadStatus falls back to the bundled file when the remote row is malformed", async () => {
-    vi.stubEnv("CHEKI_STATUS_DATA_URL", "https://status.example");
+    vi.stubEnv("CHEK_STATUS_DATA_URL", "https://status.example");
     const bad = file([row({ checkedAt: null })], { generatedAt: "2099-01-01T00:00:00Z" });
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(bad), { status: 200 })));
     const loaded = await loadStatus();
@@ -118,7 +118,7 @@ describe("isStatusHistory", () => {
   });
 
   it("loadHistory returns undefined for a malformed file", async () => {
-    vi.stubEnv("CHEKI_STATUS_DATA_URL", "https://status.example");
+    vi.stubEnv("CHEK_STATUS_DATA_URL", "https://status.example");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ runs: [{ at: "invalid", r: [] }] }), { status: 200 })));
     expect(await loadHistory()).toBeUndefined();
   });

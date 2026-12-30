@@ -19,7 +19,7 @@ name: Endpoint health
 #
 # GitHub runners are outside Ethiopia, so geo-restricted endpoints (Telebirr,
 # M-Pesa) are "not-checked". Setting the repository variable
-# CHEKI_ADDIS_RUNNER to "true" turns on endpoint-health-addis.yml, a probe
+# CHEK_ADDIS_RUNNER to "true" turns on endpoint-health-addis.yml, a probe
 # from a self-hosted runner labelled `addis` for those banks
 # (docs/status.md explains the setup and its security trade-offs). This run
 # never waits for it: it reads that workflow's newest `geo-probes` artifact
@@ -101,7 +101,7 @@ jobs:
           fi
 
       - name: Fetch the newest Addis probe (optional)
-        if: vars.CHEKI_ADDIS_RUNNER == 'true'
+        if: vars.CHEK_ADDIS_RUNNER == 'true'
         # Never fails the run: without a fresh Addis result the geo-restricted
         # banks are simply "not-checked".
         continue-on-error: true
@@ -122,7 +122,7 @@ jobs:
 
       - name: Probe bank endpoints
         env:
-          CHEKI_RUNNER: GitHub Actions (ubuntu-latest)
+          CHEK_RUNNER: GitHub Actions (ubuntu-latest)
         run: |
           # The script ignores a missing or stale (> 2 h) --extra-probes file,
           # and with --require-previous refuses to start over on a previous
@@ -199,7 +199,7 @@ jobs:
           git clean -fdxq
           cp "$s" "$h" .
           printf '%s\n' "Written hourly by .github/workflows/endpoint-health.yml and force-pushed as a single commit." \
-            "Read by cheki.et/status, cheki.et/status.json and /api/health. Do not edit by hand." > README.md
+            "Read by chek.shees.pro.et/status, chek.shees.pro.et/status.json and /api/health. Do not edit by hand." > README.md
           # Vercel takes its settings from this commit, not from main: without
           # this file it tries to build the branch and the deployment fails.
           printf '%s\n' '{ "git": { "deploymentEnabled": false } }' > vercel.json
@@ -212,12 +212,12 @@ jobs:
   alert:
     needs: commit
     # A fork has no Telegram chat to write to.
-    if: github.repository == '1RB/cheki' && github.ref == 'refs/heads/main'
+    if: github.repository == 'Joelorbit/chek' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
-      # Signs the request to cheki.et, so no secret is stored here.
+      # Signs the request to chek.shees.pro.et, so no secret is stored here.
       id-token: write
       # To start the second check.
       actions: write

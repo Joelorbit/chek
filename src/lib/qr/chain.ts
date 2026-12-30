@@ -29,7 +29,7 @@ export type QrFormat = "telebirr" | "dashen" | "wegagen" | "amhara" | "boa";
  * (a Telebirr transaction number, a Dashen FT Ref, a Wegagen share id, an
  * Amhara FT reference); a BOA
  * payload is ciphertext that only the BOA branch can decrypt, so it carries
- * nothing to check here. `format: null` means "not a QR cheki reads": a
+ * nothing to check here. `format: null` means "not a QR chek reads": a
  * typed reference, a receipt link, or something else entirely.
  */
 export type QrRead =
@@ -40,7 +40,7 @@ export type QrRead =
   | { format: "boa" }
   | { format: null };
 
-/** Read a QR payload, or report that it is not a QR cheki reads. */
+/** Read a QR payload, or report that it is not a QR chek reads. */
 export function readQrPayload(raw: string): QrRead {
   const value = raw.trim();
 

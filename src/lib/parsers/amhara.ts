@@ -6,7 +6,7 @@
  *   (also seen as https://transaction.amharabank.com.et/?trx={REF})
  * Receipt QR (drawn by the same app):
  *   {"transactionId":"FT…","creditAccountNo":"…"}   bare JSON, read by src/lib/qr/amhara.ts
- * Data endpoint (what cheki fetches; the app's own fetch, no credential):
+ * Data endpoint (what chek fetches; the app's own fetch, no credential):
  *   GET https://transaction.amharabank.com.et/{REF}
  *     200 {"status":true,"data":{…}}                      a receipt
  *     500 {"status":false,"message":"Internal server error."}  a well-formed ref Amhara has no record for (until 2026-12-22)
@@ -14,7 +14,7 @@
  *                                                         service was failing
  *     Neither says the receipt does not exist, so both are "not confirmed".
  *     400 {"status":false,"message":"Invalid input."}      a ref Amhara does not accept
- *   The app fires POST /createTransaction after a successful GET. cheki never
+ *   The app fires POST /createTransaction after a successful GET. chek never
  *   calls it: only the GET above is made.
  *
  * Reference: the FT reference printed on the receipt, FT + 2-digit year +
@@ -66,7 +66,7 @@ import { AMHARA_REF_RE } from "../qr/amhara";
 
 export { AMHARA_REF_RE };
 
-/** Host of the JSON endpoint cheki fetches (allowlisted via banks.json). */
+/** Host of the JSON endpoint chek fetches (allowlisted via banks.json). */
 export const AMHARA_API_HOST = "transaction.amharabank.com.et";
 /** Host of the public receipt page (what `sourceUrl` points at). */
 export const AMHARA_RECEIPT_HOST = "receipt.amharabank.com.et";

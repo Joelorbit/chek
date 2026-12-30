@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "cheki - Verify Ethiopian Receipts",
-    short_name: "cheki",
+    name: "chek - Verify Ethiopian Receipts",
+    short_name: "chek",
     description:
       "Free, open-source Ethiopian bank receipt verification. Checks CBE, BOA, Dashen and more with the bank; Telebirr and M-Pesa open on their official receipt pages. No signup, no API key.",
     start_url: "/",

@@ -2,8 +2,8 @@
  * Telebirr receipt QR ("Payment QR Code" on the in-app receipt).
  *
  * The QR is an INPUT, never proof of payment. It carries the transaction
- * number and nothing else cheki uses: no amount, no names. Whoever has the
- * transaction number can make one, so a decoded QR only tells cheki which
+ * number and nothing else chek uses: no amount, no names. Whoever has the
+ * transaction number can make one, so a decoded QR only tells chek which
  * receipt to look up; Telebirr's own receipt record decides the verdict,
  * exactly as if the user had typed the transaction number.
  *
@@ -22,7 +22,7 @@
  *       - 81: hex bytes holding a byte-level TLV (1-byte tag, 1-byte length
  *         in bytes). Tag 0x00 = the transaction number in ASCII.
  *       - 80: 9 bytes (00 02 06 01 02 91 02 01 31) that parse cleanly under
- *         neither rule. Meaning unknown; cheki ignores it.
+ *         neither rule. Meaning unknown; chek ignores it.
  *
  * Defensive by construction: hard size caps before any regex or decode,
  * only anchored single character-class regexes (no backtracking), never

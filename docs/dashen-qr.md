@@ -1,11 +1,11 @@
 # Dashen Super App receipt QR (`superappreceipt_…`)
 
-The Dashen Bank Super App receipt page shows a **QR code**. cheki reads the
+The Dashen Bank Super App receipt page shows a **QR code**. chek reads the
 FT Ref out of it and then handles that reference exactly as if it had been
 typed. Decoder: [`src/lib/qr/dashen.ts`](../src/lib/qr/dashen.ts).
 
 **The QR is not proof of payment.** It carries the FT Ref and nothing else
-cheki uses: no amount, no names, no date. Anyone who has an FT Ref can make a
+chek uses: no amount, no names, no date. Anyone who has an FT Ref can make a
 valid QR for it. A result is only ever verified when Dashen's own receipt page
 confirms it and the post-parse gate passes, the same as for a typed reference.
 
@@ -27,7 +27,7 @@ QR text (81 characters):
 | `superappreceipt_` | 16 chars | Literal type prefix. Unambiguous, so it is matched before every other QR branch. |
 | `e49f6442b9980cc18cdd826f93975c72` | 32 hex | The FT Ref, XOR-obfuscated (below). |
 | `.` | 1 char | Separator at exactly position 32 of the body. |
-| `0123456789abcdef0123456789abcdef` | 32 hex | Opaque. Meaning unknown; cheki checks only that it is 32 hex characters. |
+| `0123456789abcdef0123456789abcdef` | 32 hex | Opaque. Meaning unknown; chek checks only that it is 32 hex characters. |
 
 The body after the prefix is always exactly `32 hex + "." + 32 hex` = 65
 characters, so the real payload is always 81 characters.
@@ -79,7 +79,7 @@ UUIDv4. Of three observed payloads only one had a version nibble of `4`, and
 The payloads themselves are not committed: a real token resolves to a real
 person's receipt.
 
-cheki therefore checks only that it is **32 hex characters** and reads nothing
+chek therefore checks only that it is **32 hex characters** and reads nothing
 else from it: no version, no variant, no timestamp, no meaning.
 
 ### Why the decode has to happen first
@@ -156,7 +156,7 @@ contain it.
 
 `receipts.dashenbanksc.com/receipt/{ref}` answers without authentication:
 anyone holding an FT Ref can pull the full receipt — names, masked account
-numbers, amount, narrative. cheki states that it reads publicly accessible
+numbers, amount, narrative. chek states that it reads publicly accessible
 receipt endpoints, so this is not a new exposure. But it means a green
 "verified" is a statement of **authenticity** (Dashen's own record says this),
 not **confidentiality**. Treat the QR and the FT Ref as sensitive: whoever has

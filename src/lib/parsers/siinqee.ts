@@ -57,7 +57,7 @@ const SIINQEE_REF_HELP =
 const SUCCESS_RE = /transaction\s+is\s+successful/i;
 
 /**
- * Every label on the receipt, including the blocks cheki never returns: a
+ * Every label on the receipt, including the blocks chek never returns: a
  * value runs up to the next known label, so the customer block can't bleed
  * into a field. Matched case-sensitively (labels are Title Case, values are
  * mostly capitals), longest first at each position.
@@ -217,6 +217,25 @@ function amountOf(v: string | undefined): number | undefined {
   return n !== undefined && n > 0 ? n : undefined;
 }
 
+/**
+ * The transaction description is free text. A critical label printed twice
+ * means one copy may come from it, so the page is refused.
+ */
+const CRITICAL_LABELS: readonly Label[] = ["Receiver Name", "Receiver Account", "Reference No", "Transferred Amount", "Amount", "Transaction Date"];
+function hasRepeatedSiinqeeLabel(text: string): boolean {
+  const seen = new Set<string>();
+  LABEL_RE.lastIndex = 0;
+  for (let m = LABEL_RE.exec(text); m; m = LABEL_RE.exec(text)) {
+    if (!(CRITICAL_LABELS as readonly string[]).includes(m[1])) continue;
+    if (seen.has(m[1])) return true;
+    seen.add(m[1]);
+  }
+  // A transfer prints "Transferred Amount", an incoming instant payment prints
+  // "Amount". A page with both has one from the description.
+  if (seen.has("Transferred Amount") && siinqeeFields(text)["Amount"] !== undefined) return true;
+  return false;
+}
+
 /** Why a Siinqee answer is not a receipt (for the verifier's message). */
 export type SiinqeeMiss = "no-success" | "reference" | "amount" | "pdf";
 
@@ -228,6 +247,7 @@ export type SiinqeeMiss = "no-success" | "reference" | "amount" | "pdf";
 export function parseSiinqeeText(text: string, requestedReference: string): { parsed: ParsedReceipt; miss?: SiinqeeMiss } {
   const t = (text || "").slice(0, MAX_TEXT);
   if (!SUCCESS_RE.test(t)) return { parsed: { verified: false }, miss: "no-success" };
+  if (hasRepeatedSiinqeeLabel(t)) return { parsed: { verified: false }, miss: "amount" };
   const f = siinqeeFields(t);
   // The reference is one token; anything after it is not part of it.
   const reference = f["Reference No"]?.split(" ")[0];

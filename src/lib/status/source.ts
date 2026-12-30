@@ -12,23 +12,23 @@
  * branch can't be read (offline build, GitHub down, a self-host that opted
  * out). The page flags a snapshot older than a few hours as possibly stale.
  *
- *   CHEKI_STATUS_DATA_URL   base URL holding status.json and
+ *   CHEK_STATUS_DATA_URL   base URL holding status.json and
  *                           status-history.json. Default: the status-data
- *                           branch of 1RB/cheki on raw.githubusercontent.com.
+ *                           branch of Joelorbit/chek on raw.githubusercontent.com.
  *                           "off" uses the bundled file only.
  */
 import bundled from "../../../public/status.json";
 import { HEALTH_STATUSES, type BankHealth, type StatusFile } from "../health";
 import type { StatusHistory } from "./model";
 
-export const DEFAULT_STATUS_DATA_URL = "https://raw.githubusercontent.com/1RB/cheki/status-data";
+export const DEFAULT_STATUS_DATA_URL = "https://raw.githubusercontent.com/Joelorbit/chek/status-data";
 export const STATUS_REVALIDATE_SECONDS = 300;
 const FETCH_TIMEOUT_MS = 3000;
 
 export const bundledStatus = bundled as StatusFile;
 
 export function statusDataBase(): string | undefined {
-  const v = process.env.CHEKI_STATUS_DATA_URL?.trim();
+  const v = process.env.CHEK_STATUS_DATA_URL?.trim();
   if (v === "off") return undefined;
   if (v && /^https:\/\/[^\s]+$/.test(v)) return v.replace(/\/+$/, "");
   return DEFAULT_STATUS_DATA_URL;

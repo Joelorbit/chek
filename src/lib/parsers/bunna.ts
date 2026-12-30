@@ -12,7 +12,7 @@
  *   The app routes "#/{token}", "#/receipt/{token}" and "#/receipt-v2/{token}"
  *   to the same receipt view, joining any extra path segments with "/" (an
  *   unencoded token can contain "/").
- * Data endpoint (what cheki fetches):
+ * Data endpoint (what chek fetches):
  *   https://online.bunnabanksc.com/st_backend/api/v1/advice?data={token}
  *   No credential. HTTP 200 JSON either way:
  *     {"status":"SUCCESS","receipt":{...}}   a receipt
@@ -44,7 +44,7 @@
  *     mapped: on the one receipt seen they were all 0.0, including the total,
  *     so they look unfilled rather than zero.
  *
- * The token is not decoded or derived: cheki only passes on a token taken
+ * The token is not decoded or derived: chek only passes on a token taken
  * from a receipt link or QR, one per check, under the usual per-IP limits.
  */
 import { BaseParser } from "./base";

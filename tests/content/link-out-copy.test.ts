@@ -1,8 +1,8 @@
 /**
- * Telebirr and M-Pesa block cloud servers, so cheki.et cannot check them: the
+ * Telebirr and M-Pesa block cloud servers, so chek.shees.pro.et cannot check them: the
  * API answers 502 with a fallbackUrl (the official receipt page) and the site
  * opens that page for the merchant. Until a local relay exists, no copy may
- * say cheki.et checks or confirms them, and counts must say how many banks are
+ * say chek.shees.pro.et checks or confirms them, and counts must say how many banks are
  * checked directly. /api/banks keeps status "live" for both (a self-hosted
  * server on an Ethiopian network does check them).
  */
@@ -46,7 +46,7 @@ describe("link-out banks: counts", () => {
   });
 
   it("README and llms.txt state the direct count", () => {
-    expect(read("README.md")).toContain(`From cheki.et, ${DIRECT_BANK_COUNT} are checked directly with the bank`);
+    expect(read("README.md")).toContain(`From chek.shees.pro.et, ${DIRECT_BANK_COUNT} are checked directly with the bank`);
     expect(read("public/llms.txt")).toContain(`The hosted API checks ${DIRECT_BANK_COUNT} directly`);
   });
 
@@ -81,7 +81,7 @@ describe("link-out banks: counts", () => {
       ["sdks/go/types.go", /receipts \([^)]*today\)/],
       ["sdks/php/src/Bank.php", /Live, but[^\n]*today\)/],
       ["sdks/dart/lib/src/models.dart", /Live, but not yet confirmed[^;]*?today\)/],
-      ["python/cheki/client_types.py", /Live, but not yet confirmed[^=]*?today\)/],
+      ["python/chek/client_types.py", /Live, but not yet confirmed[^=]*?today\)/],
       ["README.md", /`beta` is true for [^\n]*today/],
     ];
     for (const [f, re] of lines) {
@@ -93,7 +93,7 @@ describe("link-out banks: counts", () => {
   });
 });
 
-describe("link-out banks: no copy says cheki.et checks them", () => {
+describe("link-out banks: no copy says chek.shees.pro.et checks them", () => {
   it("metadata only names direct banks as checked against the bank's record", () => {
     const desc = String(rootMetadata.description);
     const checked = desc.split("against each bank's own record")[0];
@@ -104,7 +104,7 @@ describe("link-out banks: no copy says cheki.et checks them", () => {
     expect(String(manifest().description)).not.toMatch(/Verify CBE, Telebirr/);
   });
 
-  it("their bank pages say the receipt opens on the official page, never that cheki fetches or confirms it", () => {
+  it("their bank pages say the receipt opens on the official page, never that chek fetches or confirms it", () => {
     for (const code of LINK_OUT) {
       const b = getBank(code)!;
       const c = bankPageContent(b);
@@ -117,7 +117,7 @@ describe("link-out banks: no copy says cheki.et checks them", () => {
       ].join("\n");
       expect(text, code).toMatch(/official receipt (page|link)/);
       expect(text, code).toMatch(/local relay/);
-      expect(text, code).not.toMatch(/cheki (fetches|calls|checks that number with)/i);
+      expect(text, code).not.toMatch(/chek (fetches|calls|checks that number with)/i);
       expect(text, code).not.toMatch(/sometimes fail/i);
       expect(text, code).not.toMatch(/against [^.]*'s record/);
     }
@@ -146,7 +146,7 @@ describe("link-out banks: no copy says cheki.et checks them", () => {
 });
 
 describe("link-out banks: the checker's result", () => {
-  // The shape cheki.et returns today (synthetic reference).
+  // The shape chek.shees.pro.et returns today (synthetic reference).
   const prod = {
     success: false,
     httpStatus: 502,

@@ -2,8 +2,8 @@
  * Post-deploy smoke test.
  *
  *   npm run smoke                              # http://localhost:3000
- *   npm run smoke -- https://cheki.et          # any base URL
- *   SMOKE_BASE_URL=https://cheki.et npm run smoke
+ *   npm run smoke -- https://chek.shees.pro.et          # any base URL
+ *   SMOKE_BASE_URL=https://chek.shees.pro.et npm run smoke
  *
  * Checks the pages people land on, the API health route, that a bad
  * /api/verify request gets a clean 4xx (never "verified"), and that an old
@@ -17,7 +17,7 @@
 type Check = { name: string; run: (base: string) => Promise<string | void> };
 
 const TIMEOUT_MS = 30_000;
-const UA = "cheki-smoke/1 (+https://github.com/1RB/cheki)";
+const UA = "chek-smoke/1 (+https://github.com/Joelorbit/chek)";
 
 function arg(): string {
   const fromArgv = process.argv.slice(2).find((a) => /^https?:\/\//i.test(a));
@@ -81,7 +81,7 @@ function badVerify(name: string, body: string): Check {
 }
 
 const checks: Check[] = [
-  page("/", /cheki/i),
+  page("/", /chek/i),
   page("/banks/cbe", /CBE|Commercial Bank of Ethiopia/i),
   page("/status", /status/i),
   page("/endpoints", /endpoint/i),
@@ -140,7 +140,7 @@ const checks: Check[] = [
 
 async function main() {
   const base = arg();
-  console.log(`cheki smoke test against ${base}\n`);
+  console.log(`chek smoke test against ${base}\n`);
   let failed = 0;
   for (const c of checks) {
     const t0 = Date.now();

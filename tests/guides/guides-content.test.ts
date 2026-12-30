@@ -53,11 +53,11 @@ describe("guides: rate limits, not quotas", () => {
     expect(source).not.toMatch(/no quota/i);
   });
 
-  it("cheki's own pricing rows never say Unlimited", () => {
+  it("chek's own pricing rows never say Unlimited", () => {
     for (const a of articles) {
       for (const b of a.content) {
         if (b.type !== "table") continue;
-        for (const row of b.rows.filter((r) => r[0] === "cheki")) expect(row.join(" | "), a.slug).not.toMatch(/unlimited/i);
+        for (const row of b.rows.filter((r) => r[0] === "chek")) expect(row.join(" | "), a.slug).not.toMatch(/unlimited/i);
       }
     }
   });
@@ -76,7 +76,7 @@ describe("guides: rate limits, not quotas", () => {
 
 describe("guides: bank counts come from bank-counts.ts", () => {
   // Counts that are about someone else (the market, a competitor, eBirr's
-  // partners), each checked by hand. cheki's own counts are never literals.
+  // partners), each checked by hand. chek's own counts are never literals.
   const THIRD_PARTY = [
     "Ethiopia has 30+ licensed banks",
     "only support 6-10",
@@ -96,7 +96,7 @@ describe("guides: bank counts come from bank-counts.ts", () => {
     expect(getArticle("ethiopian-bank-receipt-formats")!.excerpt).toContain(`${LIVE_BANK_COUNT} live banks and wallets`);
     expect(getArticle("contribute-new-bank")!.excerpt).toMatch(new RegExp(`^${IN_DEVELOPMENT_BANK_COUNT} Ethiopian banks`));
     const all = articles.map(corpus).join("\n");
-    for (const m of all.matchAll(/cheki (?:supports|lists) (\d+)/g)) {
+    for (const m of all.matchAll(/chek (?:supports|lists) (\d+)/g)) {
       expect([LIVE_BANK_COUNT, TOTAL_BANK_COUNT]).toContain(Number(m[1]));
     }
   });
@@ -173,7 +173,7 @@ describe("guides: the Telebirr receipt QR guide matches the decoder", () => {
  * a missing record is "not confirmed", and no guide publishes forging
  * parameters or enumeration recipes.
  */
-describe("guides: canonical bank guides match what cheki does", () => {
+describe("guides: canonical bank guides match what chek does", () => {
   const boa = corpus(getArticle("boa-qr-code-receipts")!);
   const cbe = corpus(getArticle("cbe-receipt-qr-code")!);
   const formats = corpus(getArticle("ethiopian-bank-receipt-formats")!);
@@ -181,7 +181,7 @@ describe("guides: canonical bank guides match what cheki does", () => {
 
   it("BOA: no printed key or decryption parameters, the parser is linked instead", () => {
     expect(all).not.toMatch(/ELqVy2g4|1234567890123456|PBKDF2|"salt"|Iterations/);
-    expect(boa).toContain("https://github.com/1RB/cheki/blob/main/src/lib/parsers/boa.ts");
+    expect(boa).toContain("https://github.com/Joelorbit/chek/blob/main/src/lib/parsers/boa.ts");
   });
 
   it("BOA: a decoded QR is never verified, and verified examples come from BOA with masked accounts", () => {
@@ -211,10 +211,10 @@ describe("guides: canonical bank guides match what cheki does", () => {
     expect(formats).not.toMatch(/private form on the Awash|contact us on GitHub/);
   });
 
-  it("formats guide: CBE Birr is in the table, Telebirr and M-Pesa say cheki.et opens the official page", () => {
+  it("formats guide: CBE Birr is in the table, Telebirr and M-Pesa say chek.shees.pro.et opens the official page", () => {
     expect(formats).toMatch(/CBE Birr \(beta\)/);
-    expect(formats).toMatch(/Ethiopian networks only; cheki\.et opens the official page/);
-    expect(formats).toMatch(/Ethiopian networks only; cheki\.et opens the official link/);
+    expect(formats).toMatch(/Ethiopian networks only; chek\.et opens the official page/);
+    expect(formats).toMatch(/Ethiopian networks only; chek\.et opens the official link/);
     expect(formats).not.toMatch(/Transaction reference only/);
     expect(formats).not.toMatch(/Person-to-person transfer|Cheque-related/);
     expect(formats).not.toMatch(/siinqeebank\.com\/receipt\//);

@@ -1,7 +1,7 @@
 /**
  * eBirr transactioninfo.ebirr.com links (seen on a KAAFI receipt).
  *
- * The host is not in public DNS, so cheki's server can never check one. The
+ * The host is not in public DNS, so chek's server can never check one. The
  * link is recognised, rebuilt on the fixed host from the validated tenant and
  * digits, and handed back as fallbackUrl with a "not checked" answer. Nothing
  * is fetched. Synthetic receipt numbers only.
@@ -99,7 +99,7 @@ describe("transactioninfo.ebirr.com through the verifier and API", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     const req = () =>
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         body: JSON.stringify({ bank: "", reference: LINK }),
         headers: { "content-type": "application/json", "x-forwarded-for": "10.77.0.1" },
@@ -124,6 +124,6 @@ describe("transactioninfo.ebirr.com through the verifier and API", () => {
     expect(v.nextStep).toMatch(/amount, the receiver's name and the date/);
     // Telebirr's link-out keeps its own wording.
     const tb = presentVerdict({ success: false, httpStatus: 502, bankCode: "telebirr", fallbackUrl: "https://transactioninfo.ethiotelecom.et/receipt/DET0SAMPLE" });
-    expect(tb.title).toMatch(/blocks cheki's server/);
+    expect(tb.title).toMatch(/blocks chek's server/);
   });
 });

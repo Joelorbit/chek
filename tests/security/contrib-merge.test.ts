@@ -37,7 +37,7 @@ async function route() {
 
 const body = { bank: "nib", consent: true, link: "https://share.zemenbank.com/rt/ABCDEFGH1234567890123456/pdf" };
 const jsonReq = (headers: Record<string, string>) =>
-  new NextRequest("https://cheki.et/api/contribute", {
+  new NextRequest("https://chek.shees.pro.et/api/contribute", {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: JSON.stringify(body),
@@ -83,7 +83,7 @@ describe("/api/contribute", () => {
         else controller.enqueue(chunk);
       },
     });
-    const req = new NextRequest("https://cheki.et/api/contribute", {
+    const req = new NextRequest("https://chek.shees.pro.et/api/contribute", {
       method: "POST",
       headers: { "content-type": "multipart/form-data; boundary=x", "x-real-ip": "198.51.100.12" },
       body: stream,
@@ -104,7 +104,7 @@ describe("/api/contribute", () => {
         c.close();
       },
     });
-    const req = new NextRequest("https://cheki.et/api/contribute", {
+    const req = new NextRequest("https://chek.shees.pro.et/api/contribute", {
       method: "POST",
       headers: { "content-type": "application/json", "x-real-ip": "198.51.100.13" },
       body: stream,
@@ -194,9 +194,9 @@ describe("health check and workflow", () => {
 
   it("the optional Addis runner stays opt-in", () => {
     const addis = read(".github/workflows/endpoint-health-addis.yml");
-    expect(addis).toMatch(/if: vars\.CHEKI_ADDIS_RUNNER == 'true'/);
+    expect(addis).toMatch(/if: vars\.CHEK_ADDIS_RUNNER == 'true'/);
     expect(addis).toMatch(/runs-on: \[self-hosted, addis\]/);
-    expect(wf).toMatch(/if: vars\.CHEKI_ADDIS_RUNNER == 'true'/);
+    expect(wf).toMatch(/if: vars\.CHEK_ADDIS_RUNNER == 'true'/);
   });
 
   it("an offline Addis runner can never hold up the hourly run (CodeRabbit #87)", () => {

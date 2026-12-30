@@ -1,5 +1,5 @@
 /**
- * Concept 4, "The chat": the moment cheki is for, in the app it happens in.
+ * Concept 4, "The chat": the moment chek is for, in the app it happens in.
  * A customer sends a receipt screenshot and "ከፍያለሁ" ("I've paid"); the
  * merchant checks it and the reply is the bank-confirmed result. Telegram's
  * dark theme, so the green check is the only colour that speaks.
@@ -63,7 +63,7 @@ export function ChatCard({ bank }: { bank: CardBank }) {
 
       {/* outgoing: the bank's answer */}
       <div style={{ display: "flex", flexDirection: "column", position: "absolute", right: 300, top: 318, width: 470, padding: "22px 26px 14px", background: T.out, borderRadius: "24px 24px 6px 24px" }}>
-        <div style={{ display: "flex", fontSize: 20, color: T.link, fontWeight: 500 }}>cheki.et</div>
+        <div style={{ display: "flex", fontSize: 20, color: T.link, fontWeight: 500 }}>chek.shees.pro.et</div>
         <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 10 }}>
           <CheckDisc size={58} />
           <span style={{ fontFamily: "Inter Display", fontWeight: 700, fontSize: 68, letterSpacing: "-0.03em", lineHeight: 1 }}>Real</span>
@@ -82,7 +82,7 @@ export function ChatCard({ bank }: { bank: CardBank }) {
       <div style={{ display: "flex", flexDirection: "column", position: "absolute", left: 60, bottom: 52, width: 210 }}>
         <div style={{ display: "flex", fontFamily: "Inter Display", fontWeight: 700, fontSize: 28, lineHeight: 1.15, letterSpacing: "-0.02em" }}>Check before you hand it over.</div>
       </div>
-      <div style={{ display: "flex", position: "absolute", right: 60, bottom: 54, fontSize: 22, color: T.muted }}>cheki.et</div>
+      <div style={{ display: "flex", position: "absolute", right: 60, bottom: 54, fontSize: 22, color: T.muted }}>chek.shees.pro.et</div>
     </div>
   );
 }

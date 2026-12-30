@@ -130,12 +130,12 @@ describe("Dashen 400 = not found, never retried", () => {
 
   it("/api/receipt redirects Dashen to the manifest host and never fetches (or proxies) Dashen's HTML", async () => {
     // Dashen answers with HTML, so /api/receipt sends the user to Dashen's own
-    // page (302) instead of serving bank markup from cheki's origin. A missing
-    // receipt is then Dashen's own "Transaction not found" page, not a cheki 404.
+    // page (302) instead of serving bank markup from chek's origin. A missing
+    // receipt is then Dashen's own "Transaction not found" page, not a chek 404.
     const fetchMock = vi.fn<(url: string | URL) => Promise<Response>>(async () => new Response('{"message":"Transaction not found"}', { status: 400 }));
     vi.stubGlobal("fetch", fetchMock);
     const r = await receiptGET(
-      new NextRequest(`https://cheki.et/api/receipt?bank=dashen&reference=${REF}`, {
+      new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=dashen&reference=${REF}`, {
         headers: { "x-real-ip": "10.77.0.1" },
       })
     );
@@ -155,7 +155,7 @@ describe("Dashen 400 = not found, never retried", () => {
       `//evil.example/${REF}`,
     ]) {
       const r = await receiptGET(
-        new NextRequest(`https://cheki.et/api/receipt?bank=dashen&reference=${encodeURIComponent(ref)}`, {
+        new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=dashen&reference=${encodeURIComponent(ref)}`, {
           headers: { "x-real-ip": "10.77.0.2" },
         })
       );

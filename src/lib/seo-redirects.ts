@@ -111,8 +111,8 @@ export const CONSOLIDATED_URLS: ConsolidatedUrl[] = [
   })),
 
   // Comparison twins: /compare is the one comparison page
-  { source: "/guides/check-et-vs-verify-et-vs-cheki", path: "/compare", headingId: "which-fits", heading: "check.et vs verify.et vs cheki: which one fits you", faq: "Does check.et have access to private bank APIs?" },
-  { source: "/verify/cheki-vs-check-et-vs-verify-et", path: "/compare", headingId: "profiles", heading: "cheki vs the competition, service by service", faq: "Can I self-host check.et, verify.et, qbirr, or tinaverify?" },
+  { source: "/guides/check-et-vs-verify-et-vs-chek", path: "/compare", headingId: "which-fits", heading: "check.et vs verify.et vs chek: which one fits you", faq: "Does check.et have access to private bank APIs?" },
+  { source: "/verify/chek-vs-check-et-vs-verify-et", path: "/compare", headingId: "profiles", heading: "chek vs the competition, service by service", faq: "Can I self-host check.et, verify.et, qbirr, or tinaverify?" },
 
   // API endpoint pages: one section each in the API docs
   { source: "/verify/verify-receipt-api-endpoint", path: "/docs", headingId: "verify", heading: "POST /api/verify: receipt verification API", anchor: true, faq: "Does a 200 response mean the receipt is verified?" },
@@ -121,11 +121,11 @@ export const CONSOLIDATED_URLS: ConsolidatedUrl[] = [
   { source: "/verify/receipt-health-check-api", path: "/docs", headingId: "health", heading: "GET /api/health: bank endpoint health check", anchor: true, faq: "How often is the health check updated?" },
 
   // SDK pages
-  { source: "/verify/receipt-verification-sdk-typescript", path: "/developers", headingId: "typescript-sdk", heading: "TypeScript SDK for receipt verification", anchor: true, faq: "How do I install the cheki TypeScript SDK?" },
-  { source: "/verify/receipt-verification-python-library", path: "/developers", headingId: "python-library", heading: "Python library for receipt verification", anchor: true, faq: "How do I install the cheki Python library?" },
+  { source: "/verify/receipt-verification-sdk-typescript", path: "/developers", headingId: "typescript-sdk", heading: "TypeScript SDK for receipt verification", anchor: true, faq: "How do I install the chek TypeScript SDK?" },
+  { source: "/verify/receipt-verification-python-library", path: "/developers", headingId: "python-library", heading: "Python library for receipt verification", anchor: true, faq: "How do I install the chek Python library?" },
 
   // Business landing page
-  { source: "/verify/receipt-verification-for-business", path: "/", headingId: "business", heading: "Receipt verification for your business", anchor: true, faq: "Can I integrate cheki into my POS system?" },
+  { source: "/verify/receipt-verification-for-business", path: "/", headingId: "business", heading: "Receipt verification for your business", anchor: true, faq: "Can I integrate chek into my POS system?" },
 
   // The /verify index
   { source: "/verify", path: "/guides", headingId: "gx-verify", heading: "Verify a receipt" },

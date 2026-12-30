@@ -4,7 +4,7 @@
  *   - A/B share links ("/?v=a", "/ab/a") are reported as "/ab/{arm}"
  *   - every query string and #fragment is stripped
  *   - /api and /dashboard are never counted
- *   - a path that is not a cheki page (a 404, a reference typed as a path) is
+ *   - a path that is not a chek page (a 404, a reference typed as a path) is
  *     dropped, since the route sent beside the URL would be the raw path
  *   - every page under src/app is accounted for in analyticsPaths()
  *   - no copy claims the site has no analytics, and the home FAQ says what it counts
@@ -21,7 +21,7 @@ import sitemap from "@/app/sitemap";
 import { homeFaqs } from "@/lib/home-faq";
 import { translations } from "@/lib/i18n/translations";
 
-const O = "https://cheki.et";
+const O = "https://chek.shees.pro.et";
 const known = new Set(analyticsPaths());
 const map = (u: string) => analyticsUrl(u, known);
 const root = join(__dirname, "..", "..");
@@ -60,7 +60,7 @@ describe("analytics url", () => {
   });
 
   it("keeps the deployment's own origin", () => {
-    expect(map("https://chekiapp-git-x.vercel.app/banks?trx=1")).toBe("https://chekiapp-git-x.vercel.app/banks");
+    expect(map("https://chekapp-git-x.vercel.app/banks?trx=1")).toBe("https://chekapp-git-x.vercel.app/banks");
   });
 
   it("never counts /api or /dashboard", () => {
@@ -71,7 +71,7 @@ describe("analytics url", () => {
     expect(analyticsUrl(`${O}/dashboard`, new Set(["/dashboard"]))).toBeNull();
   });
 
-  it("drops paths that are not cheki pages, so a reference in the path never leaves", () => {
+  it("drops paths that are not chek pages, so a reference in the path never leaves", () => {
     for (const p of [
       "/FT26SAMPLE01",
       "/DET0SAMPLE",

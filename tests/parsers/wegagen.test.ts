@@ -286,7 +286,7 @@ describe("Verifier: Wegagen", () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(calls.map((c) => c.url)).toEqual([`${API}${SYNTH_WEGAGEN_ID}`]);
-    // cheki asks for JSON, and sends no cookie or credential.
+    // chek asks for JSON, and sends no cookie or credential.
     expect(calls[0].headers["Accept"]).toBe("application/json");
     expect(r.value).toMatchObject({
       verified: true,
@@ -312,7 +312,7 @@ describe("Verifier: Wegagen", () => {
 
   it("an unknown share id is HTTP 200 with the not-found body, and says so", async () => {
     const missing = synthId("MISSING1");
-    // cheki sends Accept: application/json, so the body arrives with a JSON
+    // chek sends Accept: application/json, so the body arrives with a JSON
     // content type and is still not JSON.
     stubFetch(SYNTH_WEGAGEN_NOT_FOUND, 200, "application/json");
     const r = await v.verify({ bank: "wegagen", reference: missing });
@@ -398,7 +398,7 @@ describe("routes: Wegagen", () => {
   it("POST /api/verify: a share link verifies against Wegagen's record", async () => {
     stubFetch(SYNTH_WEGAGEN_BODY);
     const res = await verifyPOST(
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ reference: SYNTH_WEGAGEN_LINK }),
@@ -414,7 +414,7 @@ describe("routes: Wegagen", () => {
   it("POST /api/verify: an unknown share id is 422, not 400 and never verified", async () => {
     stubFetch(SYNTH_WEGAGEN_NOT_FOUND, 200, "application/json");
     const res = await verifyPOST(
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ bank: "wegagen", reference: synthId("NOPE0001") }),
@@ -432,7 +432,7 @@ describe("health probe: Wegagen", () => {
     expect(SYNTH_WEGAGEN_NOT_FOUND).toBe(WEGAGEN_NOT_FOUND);
     const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "wegagen")!;
     expect(t.skip).toBeUndefined();
-    expect(t.url).toBe(`${API}CHEKIPROBE00000000000000`);
+    expect(t.url).toBe(`${API}CHEK0PROBE00000000000000`);
     expect(t.url!.split("/").at(-1)).toHaveLength(24);
     expect(t.headers?.["Accept"]).toBe("application/json");
     const good = { status: 200, contentType: "application/json", body: SYNTH_WEGAGEN_NOT_FOUND };

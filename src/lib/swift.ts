@@ -43,6 +43,6 @@ export function swiftRegistryNote(swift: BankSwift): string {
 export function swiftFaq(bankName: string, bankShortName: string, swift: BankSwift): { q: string; a: string } {
   return {
     q: `What is the SWIFT code for ${bankName}?`,
-    a: `The head-office SWIFT (BIC) code for ${bankName} is ${swift.bic}, sometimes written ${swift.bic}XXX. It is used together with the account number for transfers from abroad. cheki lists it for reference only, last checked ${formatCheckedAt(swift.checkedAt)}${swift.registry === "confirmed" ? ", matching SWIFT's BIC search" : "; the SWIFT registry itself was not checked"}. Confirm transfer details with ${bankShortName} before sending.`,
+    a: `The head-office SWIFT (BIC) code for ${bankName} is ${swift.bic}, sometimes written ${swift.bic}XXX. It is used together with the account number for transfers from abroad. chek lists it for reference only, last checked ${formatCheckedAt(swift.checkedAt)}${swift.registry === "confirmed" ? ", matching SWIFT's BIC search" : "; the SWIFT registry itself was not checked"}. Confirm transfer details with ${bankShortName} before sending.`,
   };
 }

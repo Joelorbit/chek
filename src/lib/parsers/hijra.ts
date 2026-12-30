@@ -20,7 +20,7 @@
  * unknown one is a 404). The shared gate also compares the reference when one
  * is returned: these parsers are not opaque-token parsers.
  *
- * Privacy: refNos look sequential. cheki checks one refNo at a time, never a
+ * Privacy: refNos look sequential. chek checks one refNo at a time, never a
  * range, under the usual per-IP rate limits, and masks any unmasked account
  * (Rammis' newer layout prints full account numbers).
  */

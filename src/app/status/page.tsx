@@ -9,7 +9,7 @@ import "@/components/reference/reference.css";
 
 export const metadata: Metadata = {
   title: "Endpoint Status: Ethiopian Bank Receipt Checks",
-  description: "Can you check a receipt for your bank right now? An hourly health check of every bank receipt endpoint cheki uses, with retries, error codes and 7-day uptime: working, degraded, down, or only reachable from Ethiopian networks. Endpoint health only; it never verifies a receipt.",
+  description: "Can you check a receipt for your bank right now? An hourly health check of every bank receipt endpoint chek uses, with retries, error codes and 7-day uptime: working, degraded, down, or only reachable from Ethiopian networks. Endpoint health only; it never verifies a receipt.",
   alternates: { canonical: "/status" },
 };
 

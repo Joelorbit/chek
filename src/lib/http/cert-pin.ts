@@ -4,7 +4,7 @@
  *
  * On 2026-12-02 Hijra's (receipt.hijradigital.com, since 2026-11-10) and
  * Rammis' (invoice.rammisbank.et, since 2026-11-22) receipt hosts served
- * expired certificates. Node rejects them with CERT_HAS_EXPIRED, so cheki
+ * expired certificates. Node rejects them with CERT_HAS_EXPIRED, so chek
  * could not verify any receipt from either bank.
  *
  * For these two exact hostnames only, and only until PIN_END, a connection
@@ -245,7 +245,7 @@ export function retirePinnedDispatcher(): void {
  * The undici dispatcher used for pinned hostnames only, and only while
  * pinActive(): safeFetch checks that for every request, so after PIN_END no
  * request (not even one reusing an open connection) goes through it. Node's own chain check
- * runs as usual; it reports instead of aborting (the one place cheki sets
+ * runs as usual; it reports instead of aborting (the one place chek sets
  * rejectUnauthorized to false), and decideSocket destroys every connection
  * it does not accept before a byte of the request is written.
  */

@@ -14,16 +14,16 @@ describe("receipt-cache", () => {
   beforeEach(() => {
     clearCache();
     vi.useRealTimers();
-    delete process.env.CHEKI_CACHE;
-    delete process.env.CHEKI_CACHE_TTL_MS;
-    delete process.env.CHEKI_CACHE_MAX_ENTRIES;
+    delete process.env.CHEK_CACHE;
+    delete process.env.CHEK_CACHE_TTL_MS;
+    delete process.env.CHEK_CACHE_MAX_ENTRIES;
   });
 
   afterEach(() => {
     clearCache();
-    delete process.env.CHEKI_CACHE;
-    delete process.env.CHEKI_CACHE_TTL_MS;
-    delete process.env.CHEKI_CACHE_MAX_ENTRIES;
+    delete process.env.CHEK_CACHE;
+    delete process.env.CHEK_CACHE_TTL_MS;
+    delete process.env.CHEK_CACHE_MAX_ENTRIES;
   });
 
   describe("cacheKeyFor", () => {
@@ -122,7 +122,7 @@ describe("receipt-cache", () => {
     it("expires after the configured TTL", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
-      process.env.CHEKI_CACHE_TTL_MS = "1000";
+      process.env.CHEK_CACHE_TTL_MS = "1000";
 
       setCached("k", payload("FT1"));
       expect(getCached("k")).toBeDefined();
@@ -135,7 +135,7 @@ describe("receipt-cache", () => {
     it("keeps serving within the TTL window", () => {
       vi.useFakeTimers();
       vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
-      process.env.CHEKI_CACHE_TTL_MS = "60000";
+      process.env.CHEK_CACHE_TTL_MS = "60000";
 
       setCached("k", payload("FT1"));
       vi.setSystemTime(new Date("2026-01-01T00:00:59Z"));
@@ -144,13 +144,13 @@ describe("receipt-cache", () => {
     });
 
     it("does not store when TTL is zero", () => {
-      process.env.CHEKI_CACHE_TTL_MS = "0";
+      process.env.CHEK_CACHE_TTL_MS = "0";
       setCached("k", payload("FT1"));
       expect(getCached("k")).toBeUndefined();
     });
 
-    it("does not store when CHEKI_CACHE=off", () => {
-      process.env.CHEKI_CACHE = "off";
+    it("does not store when CHEK_CACHE=off", () => {
+      process.env.CHEK_CACHE = "off";
       setCached("k", payload("FT1"));
       expect(getCached("k")).toBeUndefined();
     });
@@ -158,7 +158,7 @@ describe("receipt-cache", () => {
 
   describe("eviction", () => {
     it("evicts the oldest entry once the cap is exceeded", () => {
-      process.env.CHEKI_CACHE_MAX_ENTRIES = "2";
+      process.env.CHEK_CACHE_MAX_ENTRIES = "2";
       setCached("a", payload("A"));
       setCached("b", payload("B"));
       setCached("c", payload("C"));
@@ -170,7 +170,7 @@ describe("receipt-cache", () => {
     });
 
     it("treats a read as a use, so the oldest unused entry goes first", () => {
-      process.env.CHEKI_CACHE_MAX_ENTRIES = "2";
+      process.env.CHEK_CACHE_MAX_ENTRIES = "2";
       setCached("a", payload("A"));
       setCached("b", payload("B"));
       getCached("a"); // promote a

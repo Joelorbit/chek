@@ -39,7 +39,7 @@ export interface DetectedReceipt {
   phoneNumber?: string;
   /**
    * Set for a receipt link that only opens on Ethiopian networks and that
-   * cheki's server cannot check at all (eBirr's transactioninfo.ebirr.com).
+   * chek's server cannot check at all (eBirr's transactioninfo.ebirr.com).
    * The link rebuilt on its fixed host from the validated parts, never the
    * pasted text; the verifier hands it back instead of fetching anything.
    */
@@ -58,7 +58,7 @@ export const EBIRR_LOCAL_HOST = "transactioninfo.ebirr.com";
 
 /**
  * eBirr tenants on transactioninfo.ebirr.com ("{tenant}-Ebirr" in the path)
- * and the bank cheki reports them under. Only kaafimf has been seen; the rest
+ * and the bank chek reports them under. Only kaafimf has been seen; the rest
  * follow the receipt.ebirr.com tenant names. Kaafi, Nib, Wegagen, Ahadu and
  * Coopbank are reported as eBirr (the live entry), Siinqee as itself.
  */

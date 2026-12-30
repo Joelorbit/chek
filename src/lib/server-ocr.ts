@@ -52,7 +52,7 @@ export function parseQrReference(qrData: string): { bank: string; reference: str
   if (!qrData) return null;
 
   // The shared chain first (src/lib/qr/chain.ts): a payload that is one of
-  // the QR formats cheki reads is that format, in the order the verifier and
+  // the QR formats chek reads is that format, in the order the verifier and
   // the input detector read it too. A BOA payload is ciphertext only the BOA
   // branch can decrypt, so it is left to the verifier (null here).
   const qr = readQrPayload(qrData);

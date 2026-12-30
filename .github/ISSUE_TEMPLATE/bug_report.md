@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with cheki
+about: Report a problem with chek
 title: "[BUG] "
 labels: bug
 assignees: ''
@@ -28,10 +28,10 @@ What happened instead.
 
 ## Environment
 
-- cheki version (or SDK + version):
+- chek version (or SDK + version):
 - Bank and reference number tested:
 - Browser / OS / runtime:
-- Self-hosted or cheki.et?
+- Self-hosted or chek.shees.pro.et?
 
 ## Screenshots / logs
 

@@ -159,19 +159,19 @@ jobs:
       - run: mypy
       - run: pytest -q
       # The API client must import and work with only its runtime
-      # dependencies; direct mode explains the cheki[direct] extra.
+      # dependencies; direct mode explains the chek[direct] extra.
       - name: Installs without the direct-mode extras
         if: matrix.python == '3.12'
         run: |
           python -m venv /tmp/slim
           /tmp/slim/bin/pip install --quiet .
-          /tmp/slim/bin/python -c "import cheki, warnings; warnings.simplefilter('ignore'); c = cheki.ChekiClient(); print(c.get_receipt_url('cbe', 'fHCxExampleRcpt01'))
+          /tmp/slim/bin/python -c "import chek, warnings; warnings.simplefilter('ignore'); c = chek.ChekClient(); print(c.get_receipt_url('cbe', 'fHCxExampleRcpt01'))
           try:
-              cheki.verify('cbe', 'FT1')
-          except cheki.DirectModeUnavailableError as e:
+              chek.verify('cbe', 'FT1')
+          except chek.DirectModeUnavailableError as e:
               print('direct mode:', e)
           else:
-              raise SystemExit('direct mode should need cheki[direct]')"
+              raise SystemExit('direct mode should need chek[direct]')"
 
   version-check:
     name: Check version sync

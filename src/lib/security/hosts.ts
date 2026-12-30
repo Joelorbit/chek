@@ -1,9 +1,9 @@
 /**
- * Central allowlist of hosts cheki's server may contact for receipts.
+ * Central allowlist of hosts chek's server may contact for receipts.
  *
  * Derived from the manifest (see allowedHosts). Every bank fetch goes
  * through `assertAllowedUrl`, so a parser bug or a crafted reference can never
- * turn cheki into a proxy for an arbitrary URL (SSRF).
+ * turn chek into a proxy for an arbitrary URL (SSRF).
  *
  * The comparison is on `URL.host` (hostname plus any non-default port), so
  * `awashpay.awashbank.com:8225` is allowed and `awashpay.awashbank.com:22` is

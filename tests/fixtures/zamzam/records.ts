@@ -14,7 +14,7 @@ export const SYNTH_ZAMZAM_ID = "12345678";
 export const SYNTH_ZAMZAM_LINK = `https://receipt.zamzambank.com.et/receipt/${SYNTH_ZAMZAM_ID}`;
 /** Made-up full account number, as ZamZam returns it (unmasked). */
 export const SYNTH_ZAMZAM_ACCOUNT = "0012345670101";
-/** How cheki must show it: first digit and last 4. */
+/** How chek must show it: first digit and last 4. */
 export const SYNTH_ZAMZAM_ACCOUNT_MASKED = "0********0101";
 
 /** A debit (the account holder paid): Telebirr outgoing transfer, no counterparty name. */

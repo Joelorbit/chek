@@ -10,8 +10,8 @@
  *
  * Only the share id after `?id=` is read out of it. The names, the accounts
  * and the amount in the same text are ignored: they are what the QR happens
- * to carry, not what cheki checks. Whoever holds the receipt can make a QR,
- * so a decoded QR only tells cheki which receipt to look up; Wegagen's own
+ * to carry, not what chek checks. Whoever holds the receipt can make a QR,
+ * so a decoded QR only tells chek which receipt to look up; Wegagen's own
  * endpoint decides the verdict, exactly as if the id had been pasted.
  *
  * Defensive by construction: a size cap before any regex (the real text is

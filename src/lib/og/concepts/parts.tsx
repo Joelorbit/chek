@@ -314,11 +314,11 @@ export function RubberStamp({
   );
 }
 
-/** The cheki wordmark in any colour. */
+/** The chek wordmark in any colour. */
 export function Mark({ size = 34, color = P.ink }: { size?: number; color?: string }) {
   return (
     <div style={{ display: "flex", fontFamily: "Inter Display", fontWeight: 700, fontSize: size, letterSpacing: "-0.04em", color, lineHeight: 1 }}>
-      cheki
+      chek
     </div>
   );
 }

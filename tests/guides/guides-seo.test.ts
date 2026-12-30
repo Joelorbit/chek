@@ -13,7 +13,7 @@ describe("Article JSON-LD", () => {
   const ld = guideArticleJsonLd(a);
 
   it("has an image, datePublished and dateModified", () => {
-    expect(GUIDE_IMAGE).toBe("https://cheki.et/opengraph-image");
+    expect(GUIDE_IMAGE).toBe("https://chek.shees.pro.et/opengraph-image");
     expect(ld.image).toEqual([GUIDE_IMAGE]);
     expect(ld.datePublished).toBe(a.date);
     expect(ld.dateModified).toBe(a.updated);
@@ -21,7 +21,7 @@ describe("Article JSON-LD", () => {
   });
 
   it("points at the canonical URL", () => {
-    expect(ld.url).toBe("https://cheki.et/guides/payment-fraud-ethiopia");
+    expect(ld.url).toBe("https://chek.shees.pro.et/guides/payment-fraud-ethiopia");
     expect(ld.mainEntityOfPage).toEqual({ "@type": "WebPage", "@id": ld.url });
     expect(ld["@type"]).toBe("Article");
   });
@@ -32,7 +32,7 @@ describe("ItemList JSON-LD", () => {
     const ld = guidesItemListJsonLd();
     expect(ld["@type"]).toBe("ItemList");
     expect(ld.numberOfItems).toBe(articles.length);
-    expect(ld.itemListElement.map((i) => i.url)).toEqual(orderedGuides().map((a) => `https://cheki.et/guides/${a.slug}`));
+    expect(ld.itemListElement.map((i) => i.url)).toEqual(orderedGuides().map((a) => `https://chek.shees.pro.et/guides/${a.slug}`));
     expect(ld.itemListElement.map((i) => i.position)).toEqual(articles.map((_, i) => i + 1));
   });
 });
@@ -63,14 +63,14 @@ describe("sitemap", () => {
 
   it("uses each article's updated date as lastmod", () => {
     for (const a of articles) {
-      const e = entries.find((x) => x.url === `https://cheki.et/guides/${a.slug}`);
+      const e = entries.find((x) => x.url === `https://chek.shees.pro.et/guides/${a.slug}`);
       expect(e, a.slug).toBeDefined();
       expect(new Date(e!.lastModified!).toISOString().slice(0, 10), a.slug).toBe(a.updated);
     }
   });
 
   it("dates the index by its newest guide", () => {
-    const index = entries.find((x) => x.url === "https://cheki.et/guides")!;
+    const index = entries.find((x) => x.url === "https://chek.shees.pro.et/guides")!;
     const newest = articles.map((a) => a.updated).sort().at(-1);
     expect(new Date(index.lastModified!).toISOString().slice(0, 10)).toBe(newest);
   });

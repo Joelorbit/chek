@@ -9,7 +9,7 @@ import { Icon, CodeIcon, CopyCheckIcon } from "@/components/Icon";
  * correct on whatever domain the visitor arrived on.
  */
 function buildPrompt(origin: string): string {
-  return `Verify an Ethiopian bank receipt with cheki. It is free, needs no signup, and no API key.
+  return `Verify an Ethiopian bank receipt with chek. It is free, needs no signup, and no API key.
 
 1. Read ${origin}/llms.txt. It documents every endpoint, bank code and reference format.
 2. POST ${origin}/api/verify with a JSON body:
@@ -24,14 +24,14 @@ function buildPrompt(origin: string): string {
      result.senderName      who paid
      result.receiverName    who was paid
      result.sourceUrl       the public bank endpoint that produced this
-   Telebirr and M-Pesa block cloud servers: cheki.et answers them with a 502
+   Telebirr and M-Pesa block cloud servers: chek.shees.pro.et answers them with a 502
    and a fallbackUrl (the official receipt page). Send the user there to check
    the amount, receiver and date; never treat it as verified.
 4. To reconcile many receipts, POST ${origin}/api/verify/batch with
    {"receipts": [{...}, ...]}, up to 20 per call.
 5. GET ${origin}/api/health reports per-bank latency if a check is slow.
 
-Source: https://github.com/1RB/cheki`;
+Source: https://github.com/Joelorbit/chek`;
 }
 
 export function AgentPrompt() {

@@ -17,12 +17,12 @@
  *
  * The token is an opaque lookup key that the page never prints (it prints a
  * 12-digit RECEIPT NO instead), so the gate's reference check is skipped and
- * the match rests on the fixed host and the tenant in the path: cheki always
+ * the match rests on the fixed host and the tenant in the path: chek always
  * rebuilds receipt.ebirr.com/kaafimf/{token} itself. KaafiParser also
  * requires KAAFI's own issuer name on the page.
  *
  * Privacy: the page prints the sender's and receiver's wallet (phone)
- * numbers, and the payment reason repeats them. cheki masks them
+ * numbers, and the payment reason repeats them. chek masks them
  * (2519****1234) before anything is returned or cached.
  */
 import { BaseParser } from "./base";

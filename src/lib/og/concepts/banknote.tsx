@@ -108,7 +108,7 @@ function Engraving() {
 }
 
 function Microtext({ top, left, width }: { top: number; left: number; width: number }) {
-  const unit = "cheki.et · verify against the bank’s own record · ";
+  const unit = "chek.shees.pro.et · verify against the bank’s own record · ";
   return (
     <div style={{ display: "flex", position: "absolute", top, left, width, overflow: "hidden", fontFamily: "Inter", fontSize: 8.5, lineHeight: 1, color: N.engrave, whiteSpace: "nowrap" }}>
       {unit.repeat(12)}
@@ -147,7 +147,7 @@ export function BanknoteCard({ bank }: { bank?: CardBank }) {
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 10, position: "absolute", bottom: inner + 22, right: inner + 34, color: N.ink }}>
         <span style={{ fontFamily: "Ethiopic", fontWeight: 900, fontSize: 46 }}>{AM_BIRR}</span>
-        <span style={{ fontSize: 22, color: N.ink2 }}>cheki.et</span>
+        <span style={{ fontSize: 22, color: N.ink2 }}>chek.shees.pro.et</span>
       </div>
     </div>
   );

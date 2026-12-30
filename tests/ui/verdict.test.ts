@@ -140,7 +140,7 @@ describe("amber", () => {
     expect(presentVerdict({ success: false, httpStatus: 422, code: "gate:status", detail: "Pending", error }).kind).toBe("notCompleted");
     expect(presentVerdict({ success: false, httpStatus: 422, code: "notFound", error }).kind).toBe("notFound");
     // An unreadable answer or a QR that contradicts the bank is still red:
-    // cheki has nothing to show for the receipt.
+    // chek has nothing to show for the receipt.
     for (const code of ["unreadable", "qrMismatch"] as const) {
       const v = presentVerdict({ success: false, httpStatus: 422, code, error });
       expect(v.kind).toBe("notFound");
@@ -219,7 +219,7 @@ describe("neutral: couldn't check", () => {
     expect(v.tone).toBe("neutral");
     expect(v.kind).toBe("geoBlocked");
     expect(v.fallbackUrl).toBe("https://cbepay1.cbe.com.et/aureceipt?TID=DTS41AB2C90&PH=251900000000");
-    expect(v.title).toBe("CBE Birr didn't show cheki the receipt");
+    expect(v.title).toBe("CBE Birr didn't show chek the receipt");
     expect(v.subtitle).not.toMatch(/Ethiopian networks/);
     expect(v.subtitle).toMatch(/receipt number and payer phone don't match/);
     // A geo-blocked bank keeps its own copy.
@@ -255,9 +255,9 @@ describe("neutral: couldn't check", () => {
 });
 
 describe("copy text", () => {
-  it("never says 'verified by cheki'", () => {
+  it("never says 'verified by chek'", () => {
     const text = resultText(presentVerdict(verified, { checkedAt: at }), { checkedAt: at });
-    expect(text).not.toMatch(/verified by cheki/i);
+    expect(text).not.toMatch(/verified by chek/i);
     expect(text).toMatch(/^Confirmed with CBE's own receipt record at 14:32/);
     expect(text).toMatch(/Amount: 12,500 ETB/);
   });

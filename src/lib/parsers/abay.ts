@@ -7,7 +7,7 @@
  *   digits. The 11 digits end with the same 3 digits as the masked payer
  *   account on both receipts seen, so they are INFERRED to be the payer
  *   account's last 11 digits; Abay does not document it. The bare reference,
- *   or a token with one digit changed, answers 404 (cheki, 2026-12-01).
+ *   or a token with one digit changed, answers 404 (chek, 2026-12-01).
  *   The same page links /download-pdf/{TOKEN}, /download-png/{TOKEN} and
  *   /vat/{TOKEN}.
  * Response: an HTML page ("Abay Bank Info", about 2 MB because the logo,

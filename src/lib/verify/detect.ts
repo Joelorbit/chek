@@ -180,7 +180,7 @@ export function detectInput(raw: string, opts: { lockedBank?: string; overrideBa
   const candidates = referenceCandidates(value);
   const bank = chosen ?? candidates[0];
   if (!bank) return finish({ ...base, kind: "reference", candidates });
-  // The form of the reference the bank prints (and cheki sends): capitals,
+  // The form of the reference the bank prints (and chek sends): capitals,
   // no spaces or dashes, for banks whose references are uppercase-only.
   const reference = canonicalReference(bank.code, value);
   const primary = primaryFormat(bank);

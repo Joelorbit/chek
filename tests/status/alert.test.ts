@@ -11,9 +11,9 @@ const keys = async () => [jwk];
 const good = () => ({
   iss: "https://token.actions.githubusercontent.com",
   aud: ALERT_AUDIENCE,
-  repository: "1RB/cheki",
+  repository: "Joelorbit/chek",
   ref: "refs/heads/main",
-  workflow_ref: "1RB/cheki/.github/workflows/endpoint-health.yml@refs/heads/main",
+  workflow_ref: "Joelorbit/chek/.github/workflows/endpoint-health.yml@refs/heads/main",
   exp: Math.floor(Date.now() / 1000) + 300,
 });
 const b64 = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
@@ -28,10 +28,10 @@ describe("isHealthCheckToken", () => {
   });
 
   it.each([
-    ["another repository", { repository: "someone/cheki" }],
+    ["another repository", { repository: "someone/chek" }],
     ["another branch", { ref: "refs/heads/x" }],
     ["a pull request", { ref: "refs/pull/1/merge" }],
-    ["another workflow", { workflow_ref: "1RB/cheki/.github/workflows/ci.yml@refs/heads/main" }],
+    ["another workflow", { workflow_ref: "Joelorbit/chek/.github/workflows/ci.yml@refs/heads/main" }],
     ["another audience", { aud: "https://example.com" }],
     ["another issuer", { iss: "https://example.com" }],
     ["an expired token", { exp: Math.floor(Date.now() / 1000) - 600 }],
@@ -50,7 +50,7 @@ describe("isHealthCheckToken", () => {
 
   it("asks GitHub for keys only when the claims fit", async () => {
     const spy = vi.fn(keys);
-    await isHealthCheckToken(jwt({ repository: "someone/cheki" }), Date.now(), spy);
+    await isHealthCheckToken(jwt({ repository: "someone/chek" }), Date.now(), spy);
     expect(spy).not.toHaveBeenCalled();
   });
 });
@@ -58,8 +58,8 @@ describe("isHealthCheckToken", () => {
 describe("alert text", () => {
   it("says what happened in our own words", () => {
     const text = alertText(parseAlert({ down: [{ id: "cbe", code: "HTTP_403" }, { id: "awash", code: "ETIMEDOUT" }], back: ["boa"] })!);
-    expect(text).toContain("🔴 CBE is down (HTTP_403)\nCBE changed how it answers. We may need to fix cheki.");
-    expect(text).toContain("🔴 Awash Bank is down (ETIMEDOUT)\ncheki can't get an answer. Usually Awash Bank's side.");
+    expect(text).toContain("🔴 CBE is down (HTTP_403)\nCBE changed how it answers. We may need to fix chek.");
+    expect(text).toContain("🔴 Awash Bank is down (ETIMEDOUT)\nchek can't get an answer. Usually Awash Bank's side.");
     expect(text).toContain("🟢 Bank of Abyssinia is working again");
   });
 

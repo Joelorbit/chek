@@ -79,10 +79,10 @@ describe("health check", () => {
 
   it("builds probe URLs with the real parsers", () => {
     const t = buildProbeTargets({ checkGeoRestricted: false });
-    expect(t.find((x) => x.id === "dashen")?.url).toBe("https://receipts.dashenbanksc.com/receipt/CHEKIPROBE000000");
-    expect(t.find((x) => x.id === "zemen")?.url).toBe("https://share.zemenbank.com/ft/00000000CHEKIPROBE000000/pdf");
+    expect(t.find((x) => x.id === "dashen")?.url).toBe("https://receipts.dashenbanksc.com/receipt/CHEK0PROBE000000");
+    expect(t.find((x) => x.id === "zemen")?.url).toBe("https://share.zemenbank.com/ft/00000000CHEK0PROBE000000/pdf");
     expect(t.find((x) => x.id === "cbebirr")?.url).toContain("cbepay1.cbe.com.et/aureceipt?TID=");
-    expect(t.find((x) => x.id === "cbe-new")?.url).toBe("https://mbreciept.cbe.com.et/api/receipt/chekiprobe000");
+    expect(t.find((x) => x.id === "cbe-new")?.url).toBe("https://mbreciept.cbe.com.et/api/receipt/chek0probe000");
     expect(t.find((x) => x.id === "cbe-new")?.headers?.Referer).toBe("https://mbreciept.cbe.com.et/");
   });
 

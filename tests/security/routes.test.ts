@@ -28,7 +28,7 @@ describe("/api/receipt", () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     for (const bank of ["constructor", "__proto__", "toString", "hasOwnProperty", "valueOf"]) {
-      const url = "https://cheki.et/api/receipt?bank=" + bank + "&reference=" + encodeURIComponent("http://127.0.0.1:18081/latest/meta-data");
+      const url = "https://chek.shees.pro.et/api/receipt?bank=" + bank + "&reference=" + encodeURIComponent("http://127.0.0.1:18081/latest/meta-data");
       const r = await receiptGET(new NextRequest(url, { headers: freshIp() }));
       expect(r.status, bank).toBe(400);
     }
@@ -44,7 +44,7 @@ describe("/api/receipt", () => {
       "bank=cbe&reference=FT26SAMPLE01",
       "bank=cbe&reference=FT26SAMPLE01&account=" + encodeURIComponent("12#34"),
     ]) {
-      const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?" + q, { headers: freshIp() }));
+      const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?" + q, { headers: freshIp() }));
       expect(r.status, q).toBe(400);
     }
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -53,10 +53,10 @@ describe("/api/receipt", () => {
   it("serves a genuine PDF privately with a fixed filename", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("%PDF-1.4 test", { status: 200 })));
     const r = await receiptGET(
-      new NextRequest('https://cheki.et/api/receipt?bank=zemen&reference=ZB123456"x', { headers: freshIp() })
+      new NextRequest('https://chek.shees.pro.et/api/receipt?bank=zemen&reference=ZB123456"x', { headers: freshIp() })
     );
     expect(r.status).toBe(400); // the quote is rejected by reference validation
-    const ok = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=zemen&reference=ZB123456", { headers: freshIp() }));
+    const ok = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=zemen&reference=ZB123456", { headers: freshIp() }));
     expect(ok.status).toBe(200);
     expect(ok.headers.get("content-disposition")).toBe('attachment; filename="zemen-receipt.pdf"');
     expect(ok.headers.get("content-type")).toBe("application/pdf");
@@ -67,7 +67,7 @@ describe("/api/receipt", () => {
 
   it("never serves a non-PDF body (no more receipt.bin): HTML from a PDF bank is a 502", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html><script>alert(1)</script></html>", { status: 200, headers: { "content-type": "text/html" } })));
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=zemen&reference=ZB123456", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=zemen&reference=ZB123456", { headers: freshIp() }));
     expect(r.status).toBe(502);
     expect(r.headers.get("content-type")).toMatch(/application\/json/);
     expect(await r.text()).not.toContain("<script>");
@@ -76,7 +76,7 @@ describe("/api/receipt", () => {
   it("redirects Dashen (HTML) to Dashen's own receipt page instead of proxying it", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=dashen&reference=B22WDTI00SAMPLE1", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=dashen&reference=B22WDTI00SAMPLE1", { headers: freshIp() }));
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("https://receipts.dashenbanksc.com/receipt/B22WDTI00SAMPLE1");
     expect(r.headers.get("referrer-policy")).toBe("no-referrer");
@@ -86,7 +86,7 @@ describe("/api/receipt", () => {
   it("leads with CBE's current format: a Receipt ID redirects to mbreciept, no account needed", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=v2-hfHCxExample0001", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=v2-hfHCxExample0001", { headers: freshIp() }));
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("https://mbreciept.cbe.com.et/v2-hfHCxExample0001");
     expect(fetchSpy).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe("/api/receipt", () => {
   it("still serves a legacy CBE FT reference + account as the bank's PDF", async () => {
     const fetchSpy = vi.fn(async () => new Response("%PDF-1.4 cbe", { status: 200 }));
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=FT26SAMPLE01&account=1000000006171", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=FT26SAMPLE01&account=1000000006171", { headers: freshIp() }));
     expect(r.status).toBe(200);
     expect(r.headers.get("content-type")).toBe("application/pdf");
     expect(String((fetchSpy.mock.calls[0] as unknown[])[0])).toContain("apps.cbe.com.et:100/?id=FT26SAMPLE0100006171");
@@ -105,7 +105,7 @@ describe("/api/receipt", () => {
 describe("/api/parse", () => {
   const post = (body: unknown) =>
     parsePOST(
-      new NextRequest("https://cheki.et/api/parse", {
+      new NextRequest("https://chek.shees.pro.et/api/parse", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: typeof body === "string" ? body : JSON.stringify(body),
@@ -155,7 +155,7 @@ describe("/api/verify/batch", () => {
   it("caps a batch at 20 receipts", async () => {
     const receipts = Array.from({ length: 21 }, () => ({ bank: "telebirr", reference: "DET1234567" }));
     const r = await batchPOST(
-      new NextRequest("https://cheki.et/api/verify/batch", {
+      new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ receipts }),
@@ -191,7 +191,7 @@ describe("per-IP rate limiter", () => {
     let last = 0;
     for (let i = 0; i < 25; i++) {
       const r = await parsePOST(
-        new NextRequest("https://cheki.et/api/parse", { method: "POST", headers, body: JSON.stringify({ bank: "telebirr", content: "x" }) })
+        new NextRequest("https://chek.shees.pro.et/api/parse", { method: "POST", headers, body: JSON.stringify({ bank: "telebirr", content: "x" }) })
       );
       last = r.status;
     }

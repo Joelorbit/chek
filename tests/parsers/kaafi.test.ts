@@ -117,7 +117,7 @@ describe("Verifier: KAAFI", () => {
 describe("health probe: KAAFI", () => {
   it("probes the kaafimf tenant and expects the Not Found Page", () => {
     const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "kaafi")!;
-    expect(t.url).toBe("https://receipt.ebirr.com/kaafimf/chekiprobe000000");
+    expect(t.url).toBe("https://receipt.ebirr.com/kaafimf/chek0probe000000");
     expect(matchExpectation({ status: 200, contentType: "text/html", body: SYNTH_KAAFI_NOT_FOUND }, t.probe!.expect)).toEqual([]);
     expect(matchExpectation({ status: 200, contentType: "text/html", body: kaafiPage() }, t.probe!.expect)).not.toEqual([]);
   });

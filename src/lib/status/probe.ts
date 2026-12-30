@@ -92,7 +92,7 @@ export function probeTimeoutFor(t: Pick<ProbeTarget, "bank">, opts: Pick<ProbeOp
 }
 
 const MAX_BODY = 64 * 1024;
-const UA = "Mozilla/5.0 (compatible; cheki-health-check; +https://cheki.et/status)";
+const UA = "Mozilla/5.0 (compatible; chek-health-check; +https://chek.shees.pro.et/status)";
 
 /** A code we are willing to publish: upper-case letters, digits and underscores. */
 const CODE_RE = /^[A-Z0-9_]{1,40}$/;

@@ -18,7 +18,7 @@
  * one failed run is "degraded", two in a row "down" (src/lib/status/model.ts).
  *
  * Geo-restricted endpoints (Telebirr, M-Pesa) are "not-checked" unless
- * CHEKI_CHECK_GEO=1 (only on a runner with an Ethiopian IP, see
+ * CHEK_CHECK_GEO=1 (only on a runner with an Ethiopian IP, see
  * docs/status.md) or another vantage's results are passed in.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -48,8 +48,8 @@ async function main() {
   const dryRun = args.includes("--dry-run");
   const strict = args.includes("--strict");
   const onlyGeo = args.includes("--only-geo");
-  const checkGeo = process.env.CHEKI_CHECK_GEO === "1";
-  const runner = process.env.CHEKI_RUNNER || (process.env.GITHUB_ACTIONS ? "GitHub Actions (ubuntu-latest)" : "local");
+  const checkGeo = process.env.CHEK_CHECK_GEO === "1";
+  const runner = process.env.CHEK_RUNNER || (process.env.GITHUB_ACTIONS ? "GitHub Actions (ubuntu-latest)" : "local");
   const publicDir = resolve(__dirname, "../public");
   const outDir = arg(args, "--out-dir") ?? publicDir;
   const prevPath = arg(args, "--previous") ?? resolve(publicDir, "status.json");

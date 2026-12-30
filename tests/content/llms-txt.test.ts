@@ -37,7 +37,7 @@ const prose = (() => {
 
 describe("llms.txt structure (llmstxt.org)", () => {
   it("opens with an H1 and a blockquote summary", () => {
-    expect(lines[0]).toBe("# cheki");
+    expect(lines[0]).toBe("# chek");
     expect(lines[1]).toBe("");
     expect(lines[2]).toMatch(/^> \S/);
   });
@@ -59,10 +59,10 @@ describe("llms.txt structure (llmstxt.org)", () => {
     }
   });
 
-  it("links point at cheki pages that exist", () => {
-    const urls = [...txt.matchAll(/\]\((https:\/\/cheki\.et\/[^)#]*)/g)].map((m) => m[1]);
+  it("links point at chek pages that exist", () => {
+    const urls = [...txt.matchAll(/\]\((https:\/\/chek\.et\/[^)#]*)/g)].map((m) => m[1]);
     for (const u of urls) {
-      const path = u.replace("https://cheki.et/", "");
+      const path = u.replace("https://chek.shees.pro.et/", "");
       if (path.startsWith("api/")) continue;
       const guide = path.match(/^guides\/(.+)$/);
       const bank = path.match(/^banks\/([a-z0-9-]+)$/);
@@ -107,9 +107,9 @@ describe("llms.txt facts", () => {
     const version = JSON.parse(read("sdks/typescript/package.json")).version as string;
     expect(read("python/pyproject.toml")).toContain(`version = "${version}"`);
     expect(read("sdks/dart/pubspec.yaml")).toContain(`version: ${version}`);
-    expect(read("sdks/go/cheki.go")).toContain(`const Version = "${version}"`);
+    expect(read("sdks/go/chek.go")).toContain(`const Version = "${version}"`);
     expect(txt).toContain(`all at version ${version}`);
-    for (const s of ["npm install cheki-verify", "pip install cheki", "composer require cheki/cheki", "go get github.com/1RB/cheki/sdks/go", "dart pub add cheki", "cheki-verify cbe"]) {
+    for (const s of ["npm install @shees/chek", "pip install chek", "composer require chek/chek", "go get github.com/Joelorbit/chek/sdks/go", "dart pub add chek", "@shees/chek cbe"]) {
       expect(txt).toContain(s);
     }
   });

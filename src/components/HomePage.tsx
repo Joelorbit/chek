@@ -29,9 +29,9 @@ const FEATURED_GUIDES = [
   "ethiopian-bank-receipt-formats",
 ];
 
-/** Who checks receipts, and how cheki fits each (the "for business" section). */
+/** Who checks receipts, and how chek fits each (the "for business" section). */
 const BUSINESS_USES = [
-  { title: "Shops and counters", body: "Staff check a transfer on cheki.et before the goods leave the counter. No integration, no accounts to set up." },
+  { title: "Shops and counters", body: "Staff check a transfer on chek.shees.pro.et before the goods leave the counter. No integration, no accounts to set up." },
   { title: "Online orders", body: "Your backend calls POST /api/verify before an order ships, or the SDK for TypeScript, Python, Go, PHP or Dart." },
   { title: "Delivery", body: "Riders check cash-on-delivery transfers at the door, and the day's receipts are checked again in one batch." },
   { title: "Accounting", body: "POST /api/verify/batch checks up to 20 receipts per call for end-of-day reconciliation. Self-host if you need more." },
@@ -43,7 +43,7 @@ const FEATURES = [
   { title: "Honest results", body: "Green only when the bank's record confirms the receipt. A decoded QR or pasted text is marked as not confirmed." },
   { title: "Batch reconciliation", body: "Check up to 20 receipts in one API call, or drop a folder of screenshots on the page." },
   { title: "QR, photo and OCR", body: "Scan the QR with your camera, paste a screenshot, or let OCR read the transaction number." },
-  { title: "Self-host with Docker", body: "Run cheki on an Ethiopian network to reach the wallets that block foreign servers." },
+  { title: "Self-host with Docker", body: "Run chek on an Ethiopian network to reach the wallets that block foreign servers." },
   { title: "Same JSON for every bank", body: "Every bank returns the same response shape. Write the integration once. SDKs for TS, Python, Dart, PHP and Go." },
   { title: "Open source", body: "MIT licensed. Read the code, contribute, fork it. No black box." },
 ];
@@ -61,7 +61,7 @@ function breakableUrl(url: string) {
 
 export function HomePage() {
   const live = banks.filter((b) => b.status === "live");
-  // Telebirr and M-Pesa block cloud servers: cheki.et opens their official
+  // Telebirr and M-Pesa block cloud servers: chek.shees.pro.et opens their official
   // receipt page instead of checking them, so they are not counted as direct.
   const direct = live.filter((b) => !b.geoBlocked);
   const linkOut = live.length - direct.length;
@@ -100,7 +100,7 @@ export function HomePage() {
         <section className="container hp-section">
           <h2 className="hp-h2">The banks publish receipts on public pages</h2>
           <p className="hp-p">
-            Ethiopian banks and wallets publish each transaction receipt at a public address. cheki asks that page,
+            Ethiopian banks and wallets publish each transaction receipt at a public address. chek asks that page,
             reads it, and returns the same JSON for every bank, with the source link so you can open it yourself.
           </p>
           {linkOut > 0 && <p className="hp-p">{linkOutNote()}</p>}
@@ -113,7 +113,7 @@ export function HomePage() {
           <div className="hp-term">
             <div className="hp-term-bar" aria-hidden="true">
               <span /><span /><span />
-              <code>cheki --list-endpoints</code>
+              <code>chek --list-endpoints</code>
             </div>
             <ul className="hp-endpoints">
               {live.map((b) => (
@@ -203,12 +203,12 @@ export function HomePage() {
             <div>
               <h2 className="hp-h2">Built by the community, for the community</h2>
               <p>
-                cheki is MIT licensed and lives on GitHub. No company owns it. If a bank changes its receipt page,
+                chek is MIT licensed and lives on GitHub. No company owns it. If a bank changes its receipt page,
                 anyone can submit a fix.
               </p>
               <div className="hp-community-links">
-                <a href="https://github.com/1RB/cheki" target="_blank" rel="noopener noreferrer" className="hp-cta">Star on GitHub</a>
-                <a href="https://github.com/1RB/cheki/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="hp-cta hp-cta--ghost">Contribute</a>
+                <a href="https://github.com/Joelorbit/chek" target="_blank" rel="noopener noreferrer" className="hp-cta">Star on GitHub</a>
+                <a href="https://github.com/Joelorbit/chek/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="hp-cta hp-cta--ghost">Contribute</a>
               </div>
             </div>
             <dl className="hp-facts">
@@ -216,7 +216,7 @@ export function HomePage() {
                 ["License", "MIT"],
                 ["Banks", linkOut > 0 ? `${banks.length} (${direct.length} checked directly, ${linkOut} via official page)` : `${banks.length} (${live.length} live)`],
                 ["SDKs", "TS, Python, Dart, PHP, Go"],
-                ["CLI", "cheki verify, info, health"],
+                ["CLI", "chek verify, info, health"],
                 ["Self-hosting", "Docker included"],
               ].map(([k, v]) => (
                 <div key={k}><dt>{k}</dt><dd>{v}</dd></div>

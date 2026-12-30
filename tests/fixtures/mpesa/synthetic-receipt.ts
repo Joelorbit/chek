@@ -2,7 +2,7 @@
  * SYNTHETIC M-Pesa Ethiopia receipt PDF, for tests only.
  *
  * This is NOT a real receipt and was NOT copied from one. No real M-Pesa
- * receipt has been observed by cheki (the endpoint is geo-blocked from cloud
+ * receipt has been observed by chek (the endpoint is geo-blocked from cloud
  * egress). The layout follows what other open-source verifiers parse out of
  * the PDF that m-pesabusiness.safaricom.et/api/receipt/getReceipt returns
  * base64-encoded in `base64Data`:
@@ -123,7 +123,7 @@ export function buildSyntheticMpesaPdf(options: SyntheticMpesaOptions = {}): Buf
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
     `<< /Length ${Buffer.byteLength(content, "latin1")} >>\nstream\n${content}\nendstream`,
-    "<< /Title (SYNTHETIC M-Pesa receipt - test fixture, not real) /Producer (cheki tests) >>",
+    "<< /Title (SYNTHETIC M-Pesa receipt - test fixture, not real) /Producer (chek tests) >>",
   ];
 
   let out = "%PDF-1.4\n";

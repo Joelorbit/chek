@@ -3,10 +3,10 @@
  * bank pages' merged content, the home, docs and developers FAQs, docs, translations, README, llms.txt and the SDK
  * READMEs and package manifests.
  *
- *   - no "no quota" / "unlimited" / "no limits" claim about cheki; the hosted
+ *   - no "no quota" / "unlimited" / "no limits" claim about chek; the hosted
  *     API has per-IP rate limits, quoted from rate-limit-config
  *   - competitor prices come from guides-facts and are dated
- *   - cheki's own bank counts come from bank-counts
+ *   - chek's own bank counts come from bank-counts
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { homeFaqs } from "@/lib/home-faq";
 import { banks } from "@/lib/banks";
 import { bankPageContent } from "@/lib/bank-page-content";
-import { compareFaqs, chekiShortfalls, DATA_SOURCE_EVIDENCE } from "@/lib/compare-content";
+import { compareFaqs, chekShortfalls, DATA_SOURCE_EVIDENCE } from "@/lib/compare-content";
 import { docsFaqs, developersFaqs } from "@/lib/api-faq";
 import { translations } from "@/lib/i18n/translations";
 import { IN_DEVELOPMENT_BANK_COUNT, LIVE_BANK_COUNT } from "@/lib/bank-counts";
@@ -71,7 +71,7 @@ const ALL_COPY = [...SOURCE_COPY, ...STATIC_COPY];
 const seoTexts: { where: string; text: string }[] = [
   ...homeFaqs.map((f) => ({ where: `home FAQ: ${f.q}`, text: `${f.q} ${f.a}` })),
   ...[...compareFaqs, ...docsFaqs, ...developersFaqs].map((f) => ({ where: `FAQ: ${f.q}`, text: `${f.q} ${f.a}` })),
-  { where: "compare copy", text: [chekiShortfalls(), ...DATA_SOURCE_EVIDENCE].join("\n") },
+  { where: "compare copy", text: [chekShortfalls(), ...DATA_SOURCE_EVIDENCE].join("\n") },
   ...banks.flatMap((b) => {
     const c = bankPageContent(b);
     return [
@@ -96,7 +96,7 @@ describe("site copy: rate limits, not quotas", () => {
     expect(ALL_COPY.length).toBeGreaterThan(30);
   });
 
-  it('no file claims "no quota", "unlimited" or "no limits" for cheki', () => {
+  it('no file claims "no quota", "unlimited" or "no limits" for chek', () => {
     for (const f of ALL_COPY) expect(stripCompetitorUnlimited(read(f)), f).not.toMatch(NO_LIMIT_CLAIM);
     expect(stripCompetitorUnlimited(rendered)).not.toMatch(NO_LIMIT_CLAIM);
   });
@@ -190,7 +190,7 @@ describe("site copy: competitor prices come from guides-facts and are dated", ()
   });
 });
 
-describe("site copy: cheki's bank counts are derived", () => {
+describe("site copy: chek's bank counts are derived", () => {
   it("static files that can't import bank-counts say the current numbers", () => {
     for (const f of STATIC_COPY) {
       const src = read(f);
@@ -203,7 +203,7 @@ describe("site copy: cheki's bank counts are derived", () => {
     expect(readme).toMatch(new RegExp(`\\b${IN_DEVELOPMENT_BANK_COUNT} in research\\b`));
   });
 
-  it("TS copy outside the guides types no bank count for cheki", () => {
+  it("TS copy outside the guides types no bank count for chek", () => {
     // Counts about someone else, each checked by hand.
     const THIRD_PARTY = [
       "Python library, 6 banks",
@@ -223,7 +223,7 @@ describe("site copy: cheki's bank counts are derived", () => {
   it("/compare's bank row reads the manifest and guides-facts", () => {
     const src = read("src/app/compare/page.tsx");
     expect(src).toContain("`${LIVE_BANK_COUNT} live`");
-    expect(src).not.toMatch(/cheki: "\d+"/);
+    expect(src).not.toMatch(/chek: "\d+"/);
   });
 
   it("in-development banks are not listed as live in llms.txt, and beta banks say beta", () => {
@@ -246,13 +246,13 @@ describe("competitor facts re-checked on 15 October 2026", () => {
       for (const m of src.matchAll(/verify\.et[^.\n]{0,80}blocked AI crawlers[^.\n]*/gi)) expect(m[0], p).toMatch(/June 2026/);
     }
     const compare = read("src/app/compare/page.tsx");
-    expect(compare).toMatch(/feature: "AI crawler access", cheki: check, checket: check, verifyet: check/);
+    expect(compare).toMatch(/feature: "AI crawler access", chek: check, checket: check, verifyet: check/);
   });
 
   it("verify.et is not credited with a published TypeScript SDK", () => {
     const compare = read("src/app/compare/page.tsx");
     expect(compare).not.toMatch(/TypeScript SDK published/);
-    expect(compare).toMatch(/feature: "TypeScript SDK", cheki: check, checket: dash, verifyet: "Planned"/);
+    expect(compare).toMatch(/feature: "TypeScript SDK", chek: check, checket: dash, verifyet: "Planned"/);
   });
 
   it("the re-check date is the one every dated competitor line quotes", () => {
@@ -268,9 +268,9 @@ describe("check.et's free plan is dated, never explained", () => {
   // it dropped its paid plans is not known, so copy states the dated fact only.
   const text = [...ALL_COPY.map(read), rendered].join("\n");
 
-  it("no copy dates the change loosely or credits cheki with it", () => {
+  it("no copy dates the change loosely or credits chek with it", () => {
     expect(text).not.toMatch(/late 2026|dropped its paid plans in/i);
-    expect(text).not.toMatch(/(because of|thanks to|in response to|after) cheki/i);
+    expect(text).not.toMatch(/(because of|thanks to|in response to|after) chek/i);
   });
 
   it("/compare answers 'Is check.et free now?' with the re-check date", () => {

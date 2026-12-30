@@ -75,7 +75,7 @@ const INTERNAL_LIMITERS = new Set(["contribute"]);
 let ip = 0;
 const freshIp = () => ({ "x-real-ip": `10.77.${Math.floor(++ip / 250)}.${ip % 250}` });
 const jsonReq = (url: string, body: unknown, headers: Record<string, string> = freshIp()) =>
-  new NextRequest(`https://cheki.et${url}`, {
+  new NextRequest(`https://chek.shees.pro.et${url}`, {
     method: "POST",
     headers: { "content-type": "application/json", ...headers },
     body: typeof body === "string" ? body : JSON.stringify(body),
@@ -117,7 +117,7 @@ describe("SDK contract fixtures match the route handlers", () => {
   // is read from the route's own 400 message for an unsupported bank.
   it("receiptDownloadBanks matches the banks /api/receipt serves", async () => {
     const r = await receiptGET(
-      new NextRequest("https://cheki.et/api/receipt?bank=telebirr&reference=CHQ0SAMPLE", { headers: freshIp() })
+      new NextRequest("https://chek.shees.pro.et/api/receipt?bank=telebirr&reference=CHQ0SAMPLE", { headers: freshIp() })
     );
     expect(r.status).toBe(400);
     const { error } = await r.json();
@@ -131,7 +131,7 @@ describe("SDK contract fixtures match the route handlers", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("%PDF-1.4 fixture", { status: 200 })));
     for (const c of cases) {
       const q = new URLSearchParams(c.query ?? { bank: c.bank, reference: c.reference, ...(c.account ? { account: c.account } : {}) });
-      const r = await receiptGET(new NextRequest(`https://cheki.et/api/receipt?${q}`, { headers: freshIp() }));
+      const r = await receiptGET(new NextRequest(`https://chek.shees.pro.et/api/receipt?${q}`, { headers: freshIp() }));
       if (c.error) {
         // SDK-side rejections the server must also refuse (no bank request).
         if (c.query === undefined && ["cbe", "zemen", "dashen", "zamzam"].includes(c.bank.toLowerCase()) && !/[/.]/.test(c.reference)) {
@@ -157,7 +157,7 @@ describe("SDK contract fixtures match the route handlers", () => {
     vi.spyOn(Verifier.prototype, "verify").mockResolvedValue(ok(receiptOf(f.body, ref)));
     const r = await verifyPOST(jsonReq("/api/verify", { bank: "cbe", reference: ref, accountNumber: "1000000006171" }));
     expect(r.status).toBe(f.status);
-    expect(r.headers.get("x-cheki-cache")).toBe("miss");
+    expect(r.headers.get("x-chek-cache")).toBe("miss");
     const body = await r.json();
     expectShape(body, f.body, RECEIPT_OPTIONAL, "verify_verified");
     expect(body.success).toBe(true);
@@ -172,7 +172,7 @@ describe("SDK contract fixtures match the route handlers", () => {
     const input = { bank: "cbe", reference: ref, accountNumber: "1000000006171" };
     await verifyPOST(jsonReq("/api/verify", input));
     const r = await verifyPOST(jsonReq("/api/verify", input));
-    expect(r.headers.get("x-cheki-cache")).toBe("hit");
+    expect(r.headers.get("x-chek-cache")).toBe("hit");
     const body = await r.json();
     expectShape(body, f.body, RECEIPT_OPTIONAL, "verify_cached");
     expect(body.cached).toBe(true);

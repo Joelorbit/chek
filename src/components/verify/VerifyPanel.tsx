@@ -445,7 +445,7 @@ export function VerifyPanel({ lockedBank, inputId = "verify-reference" }: Props)
     focusInput();
   }, [focusInput]);
 
-  // A re-check link (cheki.et/#r=…, see src/lib/verify/share-link.ts):
+  // A re-check link (chek.shees.pro.et/#r=…, see src/lib/verify/share-link.ts):
   // fill the form from the fragment and ask the bank again, in this browser.
   // Runs on load and when a new link is opened in the same tab.
   useEffect(() => {

@@ -41,7 +41,7 @@ export function generateMetadata({ params }: { params: Promise<{ code: string }>
         title: bank.seo.title,
         description: bank.seo.description,
         type: "article",
-        url: `https://cheki.et/banks/${bank.code}`,
+        url: `https://chek.shees.pro.et/banks/${bank.code}`,
       },
       twitter: {
         card: "summary_large_image",
@@ -189,7 +189,7 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
                       <strong>{f.label}</strong> ({f.status}
                       {f.deprecatedAt ? `, retired ${f.deprecatedAt}` : ""}).{" "}
                       {f.status === "deprecated"
-                        ? "Old links are still recognised: cheki reads the reference from them and checks it on the current receipt page."
+                        ? "Old links are still recognised: chek reads the reference from them and checks it on the current receipt page."
                         : `Needs ${f.inputs.map((i) => (i.digits ? `${i.label.toLowerCase()}` : i.label)).join(" and ")}. ${f.notes ?? ""}`}
                     </li>
                   ))}
@@ -213,7 +213,7 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
             <p>Placeholders, error shapes and gotchas are in the <Link href={`/endpoints#${bank.code}`}>{bank.shortName} endpoint reference</Link>.</p>
             <p>This is a public URL that returns {withArticle(receiptTypeLabel(bank))} containing the official transaction data. {bank.endpointAuth ?? "No authentication is required."}</p>
             {geoNote && (
-              <p><strong>Note:</strong> {linkOutLine(bank.shortName)} A cheki server self-hosted on an Ethiopian network checks it directly.</p>
+              <p><strong>Note:</strong> {linkOutLine(bank.shortName)} A chek server self-hosted on an Ethiopian network checks it directly.</p>
             )}
 
             <h2>Who uses {bank.shortName} verification</h2>
@@ -224,8 +224,8 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
             </ul>
 
             <h2>Verifying {bank.shortName} via API</h2>
-            <p>cheki provides a free REST API for {bank.shortName} verification:</p>
-            <p><code>POST https://cheki.et/api/verify</code></p>
+            <p>chek provides a free REST API for {bank.shortName} verification:</p>
+            <p><code>POST https://chek.shees.pro.et/api/verify</code></p>
             <p>Request body: <code>{apiExampleBody(bank)}</code></p>
             {olderFormats.some((f) => f.parser && f.status === "legacy" && formatNeeds(f, "account")) && (
               <p>
@@ -238,7 +238,7 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
               </p>
             )}
             {bank.geoBlocked && (
-              <p>From cheki.et this returns <code>success: false</code> with a <code>fallbackUrl</code>: the official receipt page, to open in the user&apos;s browser. A self-hosted server on an Ethiopian network returns the parsed receipt.</p>
+              <p>From chek.shees.pro.et this returns <code>success: false</code> with a <code>fallbackUrl</code>: the official receipt page, to open in the user&apos;s browser. A self-hosted server on an Ethiopian network returns the parsed receipt.</p>
             )}
             <p>See the <Link href="/docs">API documentation</Link> for full details.</p>
 

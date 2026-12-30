@@ -14,7 +14,7 @@ import { WEGAGEN_SHARE_URL } from "@/lib/parsers/wegagen";
 
 /** Made-up payer account as the record returns it (13 digits, unmasked). */
 export const SYNTH_WEGAGEN_SENDER_ACCOUNT = "1000000000001";
-/** How cheki must show it: Wegagen's own rule keeps the first digit and last 7. */
+/** How chek must show it: Wegagen's own rule keeps the first digit and last 7. */
 export const SYNTH_WEGAGEN_SENDER_MASKED = "1*****0000001";
 /** Made-up payee account of a length Wegagen masks differently (12 characters). */
 export const SYNTH_WEGAGEN_RECEIVER_ACCOUNT = "200000000009";

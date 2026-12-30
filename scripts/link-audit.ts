@@ -4,18 +4,18 @@
  * (nav and footer links do not count). Exits 1 and lists the orphans if not.
  *
  *   npm run link-audit                          # http://localhost:3000
- *   npm run link-audit -- https://cheki.et      # any base URL
+ *   npm run link-audit -- https://chek.shees.pro.et      # any base URL
  *   npm run link-audit -- --verbose             # also print each page's inbound count
  *
- * The sitemap's <loc>s point at https://cheki.et; their paths are fetched from
+ * The sitemap's <loc>s point at https://chek.shees.pro.et; their paths are fetched from
  * the given base, so it also runs against `next start` in CI. Read-only.
  */
 import { normalizePath, parseSitemapLocs } from "./lib/sitemap";
 import { extractMainLinks, findOrphans, inboundLinks } from "./lib/link-graph";
 
 const TIMEOUT_MS = 30_000;
-const UA = "cheki-link-audit/1 (+https://github.com/1RB/cheki)";
-const CANONICAL_HOST = "cheki.et";
+const UA = "chek-link-audit/1 (+https://github.com/Joelorbit/chek)";
+const CANONICAL_HOST = "chek.shees.pro.et";
 
 async function text(url: string): Promise<string> {
   const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });

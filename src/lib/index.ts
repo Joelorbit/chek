@@ -1,8 +1,8 @@
 /**
- * cheki - verify ethiopian receipts for free.
+ * chek - verify ethiopian receipts for free.
  *
  * Public API. Import from here:
- *   import { Verifier, Receipt, ChekiError } from "@/lib";
+ *   import { Verifier, Receipt, ChekError } from "@/lib";
  *
  * Architecture:
  *   lib/core/      → domain types, Result, errors, Verifier (pure, no I/O deps)
@@ -16,8 +16,8 @@ export { Verifier } from "./core/verifier";
 export type {
   Result,
   Receipt,
-  ChekiError,
-  ChekiErrorCode,
+  ChekError,
+  ChekErrorCode,
   VerifyRequest,
   ParserPort,
   ParsedReceipt,

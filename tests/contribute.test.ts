@@ -165,7 +165,7 @@ describe("RateLimiter", () => {
 
 describe("POST /api/contribute", () => {
   const makeReq = (body: unknown, ip = "9.9.9.9") =>
-    new NextRequest("https://cheki.et/api/contribute", {
+    new NextRequest("https://chek.shees.pro.et/api/contribute", {
       method: "POST",
       headers: { "content-type": "application/json", "x-forwarded-for": ip },
       body: JSON.stringify(body),
@@ -197,7 +197,7 @@ describe("POST /api/contribute", () => {
     const form = new FormData();
     for (const [k, v] of Object.entries(fields)) form.append(k, v);
     if (image) form.append("image", image, "receipt.jpg");
-    return new NextRequest("https://cheki.et/api/contribute", {
+    return new NextRequest("https://chek.shees.pro.et/api/contribute", {
       method: "POST",
       headers: { "x-forwarded-for": ip },
       body: form,

@@ -5,7 +5,7 @@
  * reference, amount and date below is made up. Only the shape follows the
  * real receipts the maintainer shared (2026-10-31): the labels, their order,
  * Siinqee's account mask, the dd/mm/yyyy date, "-" for an empty fee, the
- * customer block cheki must never return, and the incoming instant payment
+ * customer block chek must never return, and the incoming instant payment
  * (IIPS) variant with "Amount" instead of "Transferred Amount". The markup is
  * invented, twice over (a table and divs), because the parser must not depend
  * on it.

@@ -20,7 +20,7 @@ export function guidesItemListJsonLd(list: readonly Article[] = orderedGuides())
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "cheki guides",
+    name: "chek guides",
     url: `${SITE}/guides`,
     numberOfItems: list.length,
     itemListElement: list.map((a, i) => ({

@@ -3,7 +3,7 @@
  * from the manifest. Kept in one place so a re-check updates every page at
  * once.
  *
- * cheki's own bank counts never live here: they come from ./bank-counts.
+ * chek's own bank counts never live here: they come from ./bank-counts.
  * No server imports either: /compare is a client component.
  */
 import { RATE_LIMITS } from "./rate-limit-config";
@@ -30,7 +30,7 @@ export type Competitor = keyof typeof COMPETITOR_BANKS_LISTED;
  * "All rights reserved." with no public source (https://check.et/, fetched
  * 7 December 2026). When it dropped its paid plans is not known, so copy dates
  * the fact by this re-check and never says when or why it changed. Its old
- * paid plans are no longer quoted anywhere on cheki.
+ * paid plans are no longer quoted anywhere on chek.
  */
 export const CHECK_ET_RECHECKED = "7 December 2026";
 
@@ -94,8 +94,8 @@ export const COMPETITOR_PRICING: Record<Competitor, CompetitorPricing> = {
   },
 };
 
-/** cheki's own row in the same shape. The hosted API is rate limited, and the row says so. */
-export const CHEKI_PRICING = {
+/** chek's own row in the same shape. The hosted API is rate limited, and the row says so. */
+export const CHEK_PRICING = {
   price: "Free",
   freeTier: "No signup, no key; per-IP rate limits",
   perVerification: "0 ETB",
@@ -109,7 +109,7 @@ export function competitorPrices(services: Competitor[]): string {
   return `${sentences} Prices as listed on each service's site on ${COMPETITORS_CHECKED}${recheck}.`;
 }
 
-/** Services that list more banks than cheki has live, in table order. */
+/** Services that list more banks than chek has live, in table order. */
 export function servicesListingMoreBanks(liveCount: number): Competitor[] {
   return (Object.keys(COMPETITOR_BANKS_LISTED) as Competitor[]).filter((c) => COMPETITOR_BANKS_LISTED[c] > liveCount);
 }

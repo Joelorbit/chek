@@ -15,7 +15,7 @@ import { banks } from "@/lib/banks";
 
 const root = path.resolve(__dirname, "../..");
 const sitemapPaths = new Set(sitemap().map((e) => new URL(e.url).pathname.replace(/\/$/, "") || "/"));
-const HOSTS = ["cheki.et", "localhost:3000"];
+const HOSTS = ["chek.shees.pro.et", "localhost:3000"];
 
 describe("extractMainLinks", () => {
   const html = `<html><body>
@@ -23,11 +23,11 @@ describe("extractMainLinks", () => {
     <main class="x">
       <a href="/banks/cbe">CBE</a>
       <a class="row" href='/guides/x/'>X</a>
-      <a href="https://cheki.et/docs#auth">Docs</a>
+      <a href="https://chek.shees.pro.et/docs#auth">Docs</a>
       <a href="http://localhost:3000/developers">Dev</a>
       <a href="#top">Top</a>
       <a href="/guides/self">Self</a>
-      <a href="https://github.com/1RB/cheki">GitHub</a>
+      <a href="https://github.com/Joelorbit/chek">GitHub</a>
       <a href="/status" rel="nofollow noopener">Status</a>
       <a href="mailto:x@example.com">Mail</a>
       <a name="anchor">No href</a>
@@ -37,7 +37,7 @@ describe("extractMainLinks", () => {
   </body></html>`;
 
   it("keeps same-site <main> links only, normalized, without self, fragments, nofollow or other hosts", () => {
-    expect(extractMainLinks(html, "https://cheki.et/guides/self", HOSTS)).toEqual([
+    expect(extractMainLinks(html, "https://chek.shees.pro.et/guides/self", HOSTS)).toEqual([
       "/a",
       "/banks/cbe",
       "/developers",
@@ -48,7 +48,7 @@ describe("extractMainLinks", () => {
 
   it("ignores pages without <main>", () => {
     expect(mainContent("<div><a href='/x'>x</a></div>")).toBe("");
-    expect(extractMainLinks("<div><a href='/x'>x</a></div>", "https://cheki.et/", HOSTS)).toEqual([]);
+    expect(extractMainLinks("<div><a href='/x'>x</a></div>", "https://chek.shees.pro.et/", HOSTS)).toEqual([]);
   });
 });
 

@@ -1,6 +1,6 @@
 /**
  * Site-wide structured data (src/lib/site-schema.ts): the brand entity Google
- * should resolve "cheki.et" to, its raster logo, and the maintainer byline.
+ * should resolve "chek.shees.pro.et" to, its raster logo, and the maintainer byline.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -29,17 +29,17 @@ function pngSize(path: string): { w: number; h: number } {
 }
 
 describe("Organization", () => {
-  it("is named cheki.et, with cheki first among the alternate names", () => {
-    expect(organizationJsonLd.name).toBe("cheki.et");
-    expect(organizationJsonLd.alternateName).toEqual(["cheki", "cheki.et", "checki", "Cheki Ethiopia"]);
+  it("is named chek.shees.pro.et, with chek first among the alternate names", () => {
+    expect(organizationJsonLd.name).toBe("chek.shees.pro.et");
+    expect(organizationJsonLd.alternateName).toEqual(["chek", "chek.shees.pro.et", "checki", "Chek Ethiopia"]);
     expect(websiteJsonLd.alternateName).toEqual(organizationJsonLd.alternateName);
     expect(webApplicationJsonLd.alternateName.slice(0, 4)).toEqual(organizationJsonLd.alternateName);
     expect(organizationJsonLd["@id"]).toBe(ORGANIZATION_ID);
-    expect(websiteJsonLd.name).toBe("cheki.et");
+    expect(websiteJsonLd.name).toBe("chek.shees.pro.et");
   });
 
   it("has a square raster logo of at least 112px that exists in public/", () => {
-    expect(LOGO.url).toBe("https://cheki.et/logo.png");
+    expect(LOGO.url).toBe("https://chek.shees.pro.et/logo.png");
     expect(organizationJsonLd.logo.url).toBe(LOGO.url);
     const { w, h } = pngSize(join(ROOT, "public/logo.png"));
     expect(w).toBe(h);
@@ -48,12 +48,12 @@ describe("Organization", () => {
   });
 
   it("lists only profiles the project owns, the repository first", () => {
-    expect(SAME_AS[0]).toBe("https://github.com/1RB/cheki");
-    for (const u of SAME_AS) expect(u).toMatch(/^https:\/\/(github\.com\/1RB\/cheki|www\.npmjs\.com\/package\/cheki-verify|pypi\.org\/project\/cheki\/|packagist\.org\/packages\/cheki\/cheki|pkg\.go\.dev\/github\.com\/1RB\/cheki\/)/);
+    expect(SAME_AS[0]).toBe("https://github.com/Joelorbit/chek");
+    for (const u of SAME_AS) expect(u).toMatch(/^https:\/\/(github\.com\/1RB\/chek|www\.npmjs\.com\/package\/@shees/chek|pypi\.org\/project\/chek\/|packagist\.org\/packages\/chek\/chek|pkg\.go\.dev\/github\.com\/1RB\/chek\/)/);
   });
 
   it("declares the code MIT and open", () => {
-    expect(sourceCodeJsonLd.codeRepository).toBe("https://github.com/1RB/cheki");
+    expect(sourceCodeJsonLd.codeRepository).toBe("https://github.com/Joelorbit/chek");
     expect(sourceCodeJsonLd.license).toBe("https://opensource.org/licenses/MIT");
   });
 });
@@ -62,7 +62,7 @@ describe("maintainer byline", () => {
   it("is the Person Ray (alternateName 1RB) on GitHub, with no surname or photo", () => {
     expect(MAINTAINER_PERSON).toEqual({
       "@type": "Person",
-      "@id": "https://cheki.et/#maintainer",
+      "@id": "https://chek.shees.pro.et/#maintainer",
       name: "Ray",
       alternateName: "1RB",
       url: "https://github.com/1RB",
@@ -75,7 +75,7 @@ describe("maintainer byline", () => {
     expect(sourceCodeJsonLd.author).toBe(MAINTAINER_PERSON);
   });
 
-  it("every guide's Article names Ray (1RB) as author, cheki.et as publisher, and carries its review date", () => {
+  it("every guide's Article names Ray (1RB) as author, chek.shees.pro.et as publisher, and carries its review date", () => {
     for (const a of articles) {
       const ld = guideArticleJsonLd(a);
       expect(ld.author, a.slug).toBe(MAINTAINER_PERSON);
@@ -86,10 +86,10 @@ describe("maintainer byline", () => {
     expect(guideArticleJsonLd(getArticle("payment-fraud-ethiopia")!).dateModified).toBe("2026-12-07");
   });
 
-  it("no JSON-LD in the app still credits a bare 'cheki' Organization", () => {
+  it("no JSON-LD in the app still credits a bare 'chek' Organization", () => {
     for (const p of ["src/app/layout.tsx", "src/app/endpoints/page.tsx", "src/lib/guides-seo.ts"]) {
       const src = readFileSync(join(ROOT, p), "utf8");
-      expect(src, p).not.toMatch(/"@type": "Organization", name: "cheki"/);
+      expect(src, p).not.toMatch(/"@type": "Organization", name: "chek"/);
       expect(src, p).not.toMatch(/logo: `\$\{SITE_URL\}\/favicon\.ico`/);
     }
   });

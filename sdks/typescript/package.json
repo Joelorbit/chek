@@ -1,7 +1,7 @@
 {
-  "name": "cheki-verify",
+  "name": "@shees/chek",
   "version": "1.6.0",
-  "description": "Free Ethiopian receipt verification SDK for the cheki API. Verify bank transfers from CBE, Telebirr, BOA, Dashen, M-Pesa, Awash, Siinqee, eBirr, ZamZam, CBE Birr, Bunna, Wegagen, KAAFI, Abay, Hijra, Rammis, Amhara and Zemen.",
+  "description": "Free Ethiopian receipt verification SDK for the chek API. Verify bank transfers from CBE, Telebirr, BOA, Dashen, M-Pesa, Awash, Siinqee, eBirr, ZamZam, CBE Birr, Bunna, Wegagen, KAAFI, Abay, Hijra, Rammis, Amhara and Zemen.",
   "type": "commonjs",
   "main": "index.js",
   "module": "index.mjs",
@@ -26,7 +26,7 @@
     "prepublishOnly": "npm run build"
   },
   "keywords": [
-    "cheki",
+    "chek",
     "ethiopia",
     "ethiopian",
     "receipt",
@@ -47,14 +47,14 @@
     "api-client"
   ],
   "license": "MIT",
-  "homepage": "https://cheki.et",
+  "homepage": "https://chek.shees.pro.et",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/1RB/cheki.git",
+    "url": "git+https://github.com/Joelorbit/chek.git",
     "directory": "sdks/typescript"
   },
   "bugs": {
-    "url": "https://github.com/1RB/cheki/issues"
+    "url": "https://github.com/Joelorbit/chek/issues"
   },
   "author": "1RB",
   "engines": {

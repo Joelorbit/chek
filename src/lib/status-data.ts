@@ -29,7 +29,7 @@ export function getBankHealth(id: string, file: StatusFile = statusFile): BankHe
 /** Health status for a bank, falling back to its manifest status when it has not been checked yet. */
 export function healthStatusFor(bank: BankManifestEntry, file: StatusFile = statusFile): HealthStatus {
   const checked = index(file).get(bank.id)?.status;
-  // The manifest decides whether cheki verifies a bank. An older status.json
+  // The manifest decides whether chek verifies a bank. An older status.json
   // can't make an in-development bank look live (or the reverse).
   if (bank.status !== "live") return checked === "degraded" || checked === "down" ? checked : "in-development";
   if (checked === "in-development") return "live";

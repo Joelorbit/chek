@@ -6,7 +6,7 @@ import { DIRECT_BANK_COUNT, IN_DEVELOPMENT_BANK_COUNT, LINK_OUT_BANK_COUNT, LIVE
 import {
   CHECK_ET_AS_OF,
   CHECK_ET_RECHECKED,
-  CHEKI_PRICING,
+  CHEK_PRICING,
   COMPETITORS_CHECKED,
   COMPETITOR_BANKS_LISTED,
   COMPETITOR_FACTS_AS_OF,
@@ -16,7 +16,7 @@ import {
 import { useTranslation } from "@/lib/i18n/use-translation";
 import { Icon, ArrowRight01Icon } from "@/components/Icon";
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
-import { DATA_SOURCE_EVIDENCE, FIT_ROWS, chekiShortfalls, compareFaqs } from "@/lib/compare-content";
+import { DATA_SOURCE_EVIDENCE, FIT_ROWS, chekShortfalls, compareFaqs } from "@/lib/compare-content";
 
 const check = "\u2713";
 const dash = "-";
@@ -53,9 +53,9 @@ function Cell({ value, highlight }: { value: string; highlight?: boolean }) {
   return <span style={{ color: highlight ? "var(--green-dark)" : "var(--ink-2)", fontWeight: highlight ? 600 : 400 }}>{value}</span>;
 }
 
-/** Table columns, cheki first. */
+/** Table columns, chek first. */
 const services = [
-  { key: "cheki", name: "cheki", href: "/", color: "var(--green-dark)" },
+  { key: "chek", name: "chek", href: "/", color: "var(--green-dark)" },
   { key: "checket", name: "check.et", href: "https://check.et" },
   { key: "verifyet", name: "verify.et", href: "https://verify.et" },
   { key: "qbirr", name: "qbirr", href: "https://qbirr.com" },
@@ -97,7 +97,7 @@ function Table({ rows, noted }: { rows: Row[]; noted?: boolean }) {
                       price, like verify.et's three plans, can't push every other
                       column off screen. */}
                   <div style={{ minWidth: "72px", maxWidth: "168px" }}>
-                    <Cell value={row[s.key]} highlight={s.key === "cheki"} />
+                    <Cell value={row[s.key]} highlight={s.key === "chek"} />
                   </div>
                 </td>
               ))}
@@ -113,36 +113,36 @@ export default function ComparePage() {
   const { t } = useTranslation();
 
   const pricingData: Row[] = [
-    { feature: "Price", cheki: CHEKI_PRICING.price, ...byService((c) => COMPETITOR_PRICING[c].price) },
-    { feature: "Free tier", cheki: CHEKI_PRICING.freeTier, ...byService((c) => COMPETITOR_PRICING[c].freeTier) },
-    { feature: "Per-verify cost", cheki: CHEKI_PRICING.perVerification, ...byService((c) => COMPETITOR_PRICING[c].perVerification) },
-    { feature: "Signup required", cheki: "No", checket: "Yes (phone+SMS)", verifyet: "Yes (Telegram)", qbirr: "Yes (email)", tinaverify: "Yes (email)", tally: "Yes (Telegram)" },
-    { feature: "API key required", cheki: "No", checket: "Yes (business)", verifyet: "Yes", qbirr: "Yes", tinaverify: dash, tally: dash },
+    { feature: "Price", chek: CHEK_PRICING.price, ...byService((c) => COMPETITOR_PRICING[c].price) },
+    { feature: "Free tier", chek: CHEK_PRICING.freeTier, ...byService((c) => COMPETITOR_PRICING[c].freeTier) },
+    { feature: "Per-verify cost", chek: CHEK_PRICING.perVerification, ...byService((c) => COMPETITOR_PRICING[c].perVerification) },
+    { feature: "Signup required", chek: "No", checket: "Yes (phone+SMS)", verifyet: "Yes (Telegram)", qbirr: "Yes (email)", tinaverify: "Yes (email)", tally: "Yes (Telegram)" },
+    { feature: "API key required", chek: "No", checket: "Yes (business)", verifyet: "Yes", qbirr: "Yes", tinaverify: dash, tally: dash },
   ];
 
   const platformData: Row[] = [
-    { feature: "Banks and wallets listed", cheki: LINK_OUT_BANK_COUNT ? `${LIVE_BANK_COUNT} (${DIRECT_BANK_COUNT} checked directly)` : `${LIVE_BANK_COUNT} live`, ...byService((c) => String(COMPETITOR_BANKS_LISTED[c])) },
-    { feature: "REST API", cheki: check, checket: check, verifyet: check, qbirr: check, tinaverify: dash, tally: dash },
-    { feature: "QR code scanning", cheki: check, checket: check, verifyet: check, qbirr: "Upload", tinaverify: check, tally: check },
-    { feature: "BOA QR decryption", cheki: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
-    { feature: "Batch verification", cheki: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
-    { feature: "Mobile app", cheki: "PWA", checket: "PWA", verifyet: "Android", qbirr: dash, tinaverify: "iOS+Android", tally: "Android (staff)" },
-    { feature: "Geo-block bypass", cheki: dash, checket: dash, verifyet: dash, qbirr: check, tinaverify: dash, tally: check },
-    { feature: "Duplicate detection", cheki: dash, checket: "Per-branch", verifyet: "History", qbirr: "Per-merchant", tinaverify: "Audit trail", tally: dash },
-    { feature: "Amount tolerance check", cheki: dash, checket: dash, verifyet: dash, qbirr: check, tinaverify: dash, tally: dash },
+    { feature: "Banks and wallets listed", chek: LINK_OUT_BANK_COUNT ? `${LIVE_BANK_COUNT} (${DIRECT_BANK_COUNT} checked directly)` : `${LIVE_BANK_COUNT} live`, ...byService((c) => String(COMPETITOR_BANKS_LISTED[c])) },
+    { feature: "REST API", chek: check, checket: check, verifyet: check, qbirr: check, tinaverify: dash, tally: dash },
+    { feature: "QR code scanning", chek: check, checket: check, verifyet: check, qbirr: "Upload", tinaverify: check, tally: check },
+    { feature: "BOA QR decryption", chek: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
+    { feature: "Batch verification", chek: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
+    { feature: "Mobile app", chek: "PWA", checket: "PWA", verifyet: "Android", qbirr: dash, tinaverify: "iOS+Android", tally: "Android (staff)" },
+    { feature: "Geo-block bypass", chek: dash, checket: dash, verifyet: dash, qbirr: check, tinaverify: dash, tally: check },
+    { feature: "Duplicate detection", chek: dash, checket: "Per-branch", verifyet: "History", qbirr: "Per-merchant", tinaverify: "Audit trail", tally: dash },
+    { feature: "Amount tolerance check", chek: dash, checket: dash, verifyet: dash, qbirr: check, tinaverify: dash, tally: dash },
   ];
 
   const openData: Row[] = [
-    { feature: "Open source", cheki: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
-    { feature: "Self-hosting", cheki: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
-    { feature: "Source URL shown", cheki: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
+    { feature: "Open source", chek: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
+    { feature: "Self-hosting", chek: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
+    { feature: "Source URL shown", chek: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
     // Every robots.txt re-checked on COMPETITORS_CHECKED: all five allow AI crawlers now.
-    { feature: "AI crawler access", cheki: check, checket: check, verifyet: check, qbirr: check, tinaverify: check, tally: check },
-    { feature: "Python library", cheki: check, checket: dash, verifyet: dash, qbirr: "Own git server", tinaverify: dash, tally: dash },
-    { feature: "TypeScript SDK", cheki: check, checket: dash, verifyet: "Planned", qbirr: "Own git server", tinaverify: dash, tally: dash },
-    { feature: "Dart / Flutter SDK", cheki: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
-    { feature: "PHP SDK", cheki: check, checket: dash, verifyet: dash, qbirr: "Own git server", tinaverify: dash, tally: dash },
-    { feature: "Go SDK", cheki: check, checket: dash, verifyet: dash, qbirr: "Own git server", tinaverify: dash, tally: dash },
+    { feature: "AI crawler access", chek: check, checket: check, verifyet: check, qbirr: check, tinaverify: check, tally: check },
+    { feature: "Python library", chek: check, checket: dash, verifyet: dash, qbirr: "Own git server", tinaverify: dash, tally: dash },
+    { feature: "TypeScript SDK", chek: check, checket: dash, verifyet: "Planned", qbirr: "Own git server", tinaverify: dash, tally: dash },
+    { feature: "Dart / Flutter SDK", chek: check, checket: dash, verifyet: dash, qbirr: dash, tinaverify: dash, tally: dash },
+    { feature: "PHP SDK", chek: check, checket: dash, verifyet: dash, qbirr: "Own git server", tinaverify: dash, tally: dash },
+    { feature: "Go SDK", chek: check, checket: dash, verifyet: dash, qbirr: "Own git server", tinaverify: dash, tally: dash },
   ];
 
 
@@ -201,8 +201,8 @@ export default function ComparePage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://cheki.et/" },
-      { "@type": "ListItem", position: 2, name: "Compare", item: "https://cheki.et/compare" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chek.shees.pro.et/" },
+      { "@type": "ListItem", position: 2, name: "Compare", item: "https://chek.shees.pro.et/compare" },
     ],
   };
 
@@ -243,7 +243,7 @@ export default function ComparePage() {
         </div>
 
         {/* Who each service fits */}
-        <h2 id="which-fits" style={h2Style}>check.et vs verify.et vs cheki: which one fits you</h2>
+        <h2 id="which-fits" style={h2Style}>check.et vs verify.et vs chek: which one fits you</h2>
         <p style={proseStyle}>
           Choose by the job, not the longest feature list. Most people need one thing: to confirm the payment happened.
         </p>
@@ -265,7 +265,7 @@ export default function ComparePage() {
             </tbody>
           </table>
         </div>
-        <p style={noteStyle}>{chekiShortfalls()} The check.et row is as listed on its homepage on {CHECK_ET_RECHECKED}.</p>
+        <p style={noteStyle}>{chekShortfalls()} The check.et row is as listed on its homepage on {CHECK_ET_RECHECKED}.</p>
 
         {/* Pricing */}
         <h2 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "16px" }}>{t("compare.pricing")}</h2>
@@ -278,7 +278,7 @@ export default function ComparePage() {
         <h2 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "16px" }}>{t("compare.platform")}</h2>
         <Table rows={platformData} noted />
         <p style={noteStyle}>
-          Bank counts are what each service listed on its own site on {COMPETITORS_CHECKED}; cheki also lists {IN_DEVELOPMENT_BANK_COUNT} more banks and wallets as in development. The other rows are as of {COMPETITOR_FACTS_AS_OF}, except QR scanning and mobile apps, re-checked on {COMPETITORS_CHECKED}.
+          Bank counts are what each service listed on its own site on {COMPETITORS_CHECKED}; chek also lists {IN_DEVELOPMENT_BANK_COUNT} more banks and wallets as in development. The other rows are as of {COMPETITOR_FACTS_AS_OF}, except QR scanning and mobile apps, re-checked on {COMPETITORS_CHECKED}.
         </p>
 
         {/* Openness */}
@@ -305,7 +305,7 @@ export default function ComparePage() {
         </div>
 
         {/* Competitor profiles */}
-        <h2 id="profiles" style={{ fontSize: "22px", fontWeight: 800, marginBottom: "8px" }}>cheki vs the competition, service by service</h2>
+        <h2 id="profiles" style={{ fontSize: "22px", fontWeight: 800, marginBottom: "8px" }}>chek vs the competition, service by service</h2>
         <p style={{ fontSize: "13px", color: "var(--ink-3)", lineHeight: 1.5, marginBottom: "20px", maxWidth: "720px" }}>
           Prices and bank counts as listed on {COMPETITORS_CHECKED}. Strengths, limitations and stacks are as of {COMPETITOR_FACTS_AS_OF}, except mobile apps, SDKs, AI crawler access and tally&apos;s site, re-checked on {COMPETITORS_CHECKED}. check.et&apos;s price, signup, API key and licence were re-checked on its homepage on {CHECK_ET_RECHECKED}.
         </p>
@@ -349,13 +349,13 @@ export default function ComparePage() {
         {/* The shared geo-block */}
         <h2 id="geo-blocking" style={h2Style}>Geo-blocking: the shared problem</h2>
         <p style={proseStyle}>
-          Telebirr and M-Pesa block non-Ethiopian IP addresses at the network level. That affects every service without an Ethiopian relay or server, cheki&apos;s hosted version included. No service has a private line to Ethio Telecom or Safaricom.
+          Telebirr and M-Pesa block non-Ethiopian IP addresses at the network level. That affects every service without an Ethiopian relay or server, chek&apos;s hosted version included. No service has a private line to Ethio Telecom or Safaricom.
         </p>
         <p style={proseStyle}>
-          cheki.et does not check Telebirr or M-Pesa receipts itself today: it opens the official receipt page for you to check the amount and receiver yourself, on a phone on an Ethiopian network, and you can paste the receipt text back. A pasted or decoded receipt is marked as not confirmed: only the bank&apos;s record turns a result green. Direct checks return once a local relay is live.
+          chek.shees.pro.et does not check Telebirr or M-Pesa receipts itself today: it opens the official receipt page for you to check the amount and receiver yourself, on a phone on an Ethiopian network, and you can paste the receipt text back. A pasted or decoded receipt is marked as not confirmed: only the bank&apos;s record turns a result green. Direct checks return once a local relay is live.
         </p>
         <p style={{ ...proseStyle, marginBottom: "40px" }}>
-          The permanent fixes are to self-host cheki on an Ethiopian server, or to use a service that has an Ethiopian relay or server: as of {COMPETITOR_FACTS_AS_OF}, qbirr offered a relay and tally ran on an Ethio Telecom IP.
+          The permanent fixes are to self-host chek on an Ethiopian server, or to use a service that has an Ethiopian relay or server: as of {COMPETITOR_FACTS_AS_OF}, qbirr offered a relay and tally ran on an Ethio Telecom IP.
         </p>
 
         {/* Where the data comes from */}
@@ -388,7 +388,7 @@ export default function ComparePage() {
           ))}
         </div>
         <p style={{ marginTop: "16px", fontSize: "14px", color: "var(--ink-2)" }}>
-          cheki combines these approaches: a web UI, REST API, batch verification, TypeScript SDK, Python library, Docker, {DIRECT_BANK_COUNT} banks checked directly, guide pages, and BOA QR decryption. All free and open source.
+          chek combines these approaches: a web UI, REST API, batch verification, TypeScript SDK, Python library, Docker, {DIRECT_BANK_COUNT} banks checked directly, guide pages, and BOA QR decryption. All free and open source.
         </p>
 
         {/* Visible FAQ: the FAQPage JSON-LD above is built from these exact objects. */}

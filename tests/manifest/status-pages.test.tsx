@@ -128,7 +128,7 @@ describe("format tags and sections on /endpoints", async () => {
   const count = (needle: string) => html.split(needle).length - 1;
   const sections = (title: string) => html.split(title).slice(1).map((s) => s.split("</details>")[0]);
 
-  it("marks exactly the formats cheki fetches as checked, and no others", () => {
+  it("marks exactly the formats chek fetches as checked, and no others", () => {
     expect(count('ep-format-tag">Still checked')).toBe(others.filter((f) => isSupportedFormat(f)).length);
     expect(count('ep-format-tag">Newer, not supported yet')).toBe(
       others.filter((f) => f.status === "current" && !isSupportedFormat(f)).length

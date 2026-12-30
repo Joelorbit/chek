@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /**
- * cheki CLI - verify ethiopian receipts from the terminal.
+ * chek CLI - verify ethiopian receipts from the terminal.
  *
  * Usage:
- *   cheki info                                    List supported banks
- *   cheki verify cbe https://mbreciept.cbe.com.et/<id>  Verify a CBE receipt (Receipt ID link)
- *   cheki verify cbe FT26SAMPLE01 -a 1000000006171  Older CBE receipt (legacy FT reference)
- *   cheki verify telebirr CHQ0SAMPLE                 Verify a Telebirr receipt
- *   cheki verify boa AB12345 -a 1234567890           Verify a BOA receipt
- *   cheki verify cbebirr DTS41AB2C90 -p 09XXXXXXXX   Verify a CBE Birr receipt (payer phone)
- *   cheki verify wegagen 000SAMP26000000000000001    Verify a Wegagen receipt (share id or link)
- *   cheki health                                     Check endpoint health
+ *   chek info                                    List supported banks
+ *   chek verify cbe https://mbreciept.cbe.com.et/<id>  Verify a CBE receipt (Receipt ID link)
+ *   chek verify cbe FT26SAMPLE01 -a 1000000006171  Older CBE receipt (legacy FT reference)
+ *   chek verify telebirr CHQ0SAMPLE                 Verify a Telebirr receipt
+ *   chek verify boa AB12345 -a 1234567890           Verify a BOA receipt
+ *   chek verify cbebirr DTS41AB2C90 -p 09XXXXXXXX   Verify a CBE Birr receipt (payer phone)
+ *   chek verify wegagen 000SAMP26000000000000001    Verify a Wegagen receipt (share id or link)
+ *   chek health                                     Check endpoint health
  */
 import { Verifier, getAllBanks, errorToMessage, type BankManifestEntry } from "../lib";
 import { cliVerdict } from "./verdict";
@@ -20,37 +20,37 @@ async function main() {
   const command = args[0];
 
   if (!command || command === "--help" || command === "-h") {
-    console.log(`cheki - verify ethiopian receipts for free
+    console.log(`chek - verify ethiopian receipts for free
 
 Usage:
-  cheki info                                      List supported banks
-  cheki verify <bank> <ref> [-a <account>] [-p <phone>]
+  chek info                                      List supported banks
+  chek verify <bank> <ref> [-a <account>] [-p <phone>]
                                                   Verify a receipt (-p: payer phone, CBE Birr)
-  cheki verify-qr [bank] <qr-data>                Verify from QR code (bank optional for a
+  chek verify-qr [bank] <qr-data>                Verify from QR code (bank optional for a
                                                   Telebirr, CBE Birr, Bunna, Wegagen, Abay, Hijra, Rammis or Amhara receipt QR)
-  cheki health                                    Check endpoint health
-  cheki --version                                 Show version
+  chek health                                    Check endpoint health
+  chek --version                                 Show version
 
 Examples:
-  cheki verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01
-  cheki verify dashen B22WDTI00SAMPLE1
-  cheki verify telebirr CHQ0SAMPLE
-  cheki verify boa AB12345 -a 1234567890
-  cheki verify cbebirr DTS41AB2C90 -p 09XXXXXXXX     (CBE Birr: receipt number + payer phone)
-  cheki verify siinqee SYN000a000000001              (Siinqee: the SMS "Ref:", exactly as printed)
-  cheki verify-qr boa <base64-qr-payload>
-  cheki verify-qr telebirr <telebirr-receipt-qr>     (reads the transaction number, then checks it)
-  cheki verify-qr "<cbe-birr-receipt-qr>"            (a cbepay1 receipt link: receipt number + payer phone)
-  cheki verify-qr "<bunna-receipt-qr>"               (an online.bunnabanksc.com receipt link)
-  cheki verify-qr "<wegagen-receipt-qr>"             (reads the share link's ?id= out of the QR)
-  cheki verify wegagen 000SAMP26000000000000001      (Wegagen: the share id, or the whole share link)
-  cheki verify cbe FT26SAMPLE01 -a 1000000006171   (older CBE receipt, legacy format)
+  chek verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01
+  chek verify dashen B22WDTI00SAMPLE1
+  chek verify telebirr CHQ0SAMPLE
+  chek verify boa AB12345 -a 1234567890
+  chek verify cbebirr DTS41AB2C90 -p 09XXXXXXXX     (CBE Birr: receipt number + payer phone)
+  chek verify siinqee SYN000a000000001              (Siinqee: the SMS "Ref:", exactly as printed)
+  chek verify-qr boa <base64-qr-payload>
+  chek verify-qr telebirr <telebirr-receipt-qr>     (reads the transaction number, then checks it)
+  chek verify-qr "<cbe-birr-receipt-qr>"            (a cbepay1 receipt link: receipt number + payer phone)
+  chek verify-qr "<bunna-receipt-qr>"               (an online.bunnabanksc.com receipt link)
+  chek verify-qr "<wegagen-receipt-qr>"             (reads the share link's ?id= out of the QR)
+  chek verify wegagen 000SAMP26000000000000001      (Wegagen: the share id, or the whole share link)
+  chek verify cbe FT26SAMPLE01 -a 1000000006171   (older CBE receipt, legacy format)
 `);
     process.exit(0);
   }
 
   if (command === "--version" || command === "-v") {
-    console.log("cheki v1.0.0");
+    console.log("chek v1.0.0");
     process.exit(0);
   }
 
@@ -87,7 +87,7 @@ Examples:
         const url = b.endpoint.replace("{ref}", "test").replace("{account}", "00000000").replace("{phone}", "0000000000");
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 5000);
-        await fetch(url, { signal: controller.signal, headers: { "User-Agent": "cheki-health" } });
+        await fetch(url, { signal: controller.signal, headers: { "User-Agent": "chek-health" } });
         clearTimeout(timeout);
         console.log(`  OK    ${b.id.padEnd(12)} ${b.name} (${Date.now() - start}ms)`);
       } catch {
@@ -107,7 +107,7 @@ Examples:
     const phoneNumber = phoneIdx > -1 ? args[phoneIdx + 1] : undefined;
 
     if (!bank || !reference) {
-      console.error("Usage: cheki verify <bank> <ref> [-a <account>] [-p <phone>]");
+      console.error("Usage: chek verify <bank> <ref> [-a <account>] [-p <phone>]");
       process.exit(1);
     }
 
@@ -144,7 +144,7 @@ Examples:
     const qrData = args.length >= 3 ? args[2] : args[1];
 
     if (!qrData) {
-      console.error("Usage: cheki verify-qr [bank] <qr-data>");
+      console.error("Usage: chek verify-qr [bank] <qr-data>");
       process.exit(1);
     }
 
@@ -173,7 +173,7 @@ Examples:
     process.exit(verdict.exitCode);
   }
 
-  console.error(`Unknown command: ${command}. Run 'cheki --help' for usage.`);
+  console.error(`Unknown command: ${command}. Run 'chek --help' for usage.`);
   process.exit(1);
 }
 

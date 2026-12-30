@@ -23,7 +23,7 @@ export function PaidCard({ bank }: { bank?: CardBank }) {
         <Mark size={32} />
       </div>
       <div style={{ display: "flex", position: "absolute", right: 60, bottom: 54, fontSize: 22, color: P.ink3 }}>
-        cheki.et
+        chek.shees.pro.et
       </div>
     </div>
   );

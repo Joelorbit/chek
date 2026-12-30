@@ -3,7 +3,7 @@
  *
  * People type references the way they read them: "ft26sample01", "DET 0SAMPLE",
  * "CHQ-0SAMPLE". Where a bank's reference is letters and digits only and the
- * bank prints it in capitals, cheki trims it, drops spaces and dashes, and
+ * bank prints it in capitals, chek trims it, drops spaces and dashes, and
  * uppercases it before anything else reads it (format choice, validation, the
  * URL, the cache key, the receipt link a browser opens).
  *
@@ -102,12 +102,12 @@ export function canonicalBunnaToken(value: string): string {
   return m[1] + "=".repeat((4 - (m[1].length % 4)) % 4);
 }
 
-/** True when cheki uppercases this bank's typed references. */
+/** True when chek uppercases this bank's typed references. */
 export function isCaseInsensitiveBank(bank: string | undefined | null): boolean {
   return Object.hasOwn(CASE_RULES, canonicalBankCode(bank));
 }
 
-/** Banks cheki uppercases references for (manifest ids). */
+/** Banks chek uppercases references for (manifest ids). */
 export const CASE_INSENSITIVE_BANKS: readonly string[] = Object.freeze(Object.keys(CASE_RULES));
 
 function compact(value: string): string {

@@ -21,8 +21,8 @@ const SECTIONS: ReadonlyArray<Omit<GuideSection, "guides">> = [
   { id: "verify", title: "Verify a receipt", blurb: "Step by step, bank by bank." },
   { id: "fraud", title: "Spot fraud", blurb: "For merchants: the tricks, and what to check before you hand over the goods." },
   { id: "developers", title: "For developers", blurb: "The API, self-hosting, receipt formats and QR internals." },
-  { id: "open-source", title: "Open source", blurb: "How cheki is built, and how to add a bank or a language." },
-  { id: "comparisons", title: "Comparisons", blurb: "cheki next to the paid services." },
+  { id: "open-source", title: "Open source", blurb: "How chek is built, and how to add a bank or a language." },
+  { id: "comparisons", title: "Comparisons", blurb: "chek next to the paid services." },
 ];
 
 /** Which job an article serves. Exhaustive over Article["category"]. */

@@ -1,7 +1,7 @@
 /**
  * M-Pesa Ethiopia: getReceipt answers with a JSON envelope carrying a base64
  * PDF. All receipts here are SYNTHETIC (tests/fixtures/mpesa/synthetic-receipt.ts):
- * cheki has never observed a real M-Pesa receipt because the endpoint is
+ * chek has never observed a real M-Pesa receipt because the endpoint is
  * geo-blocked; the envelope and the labels are inferred from other verifiers.
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
@@ -268,7 +268,7 @@ describe("Verifier with M-Pesa (fetch stubbed, envelope through the shared gate)
     stub(JSON.stringify({ responseCode: "0", base64Data: "A".repeat(MAX_BASE64_CHARS + 4) }));
     const r = await v.verify({ bank: "mpesa", reference: ref("UCKF") });
     expect(r.ok).toBe(false);
-    if (!r.ok && "message" in r.error) expect(r.error.message).toMatch(/larger than cheki accepts/);
+    if (!r.ok && "message" in r.error) expect(r.error.message).toMatch(/larger than chek accepts/);
   });
 });
 
@@ -276,7 +276,7 @@ describe("/api/parse with M-Pesa (paste fallback, never verified)", () => {
   let ip = 0;
   const post = (body: unknown, contentType = "application/json") =>
     parsePOST(
-      new NextRequest("https://cheki.et/api/parse", {
+      new NextRequest("https://chek.shees.pro.et/api/parse", {
         method: "POST",
         headers: { "content-type": contentType, "x-forwarded-for": `10.77.0.${++ip}` },
         body: typeof body === "string" ? body : JSON.stringify(body),

@@ -6,7 +6,7 @@ import { latestGuideUpdate } from "@/lib/guides-index";
 import { TRUST_PAGES } from "@/lib/trust-pages";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = "https://cheki.et";
+  const base = "https://chek.shees.pro.et";
   const now = new Date();
   // The last real content change of / and /compare (the check.et re-check and
   // the homepage copy pass). Bump it with the next content change there.

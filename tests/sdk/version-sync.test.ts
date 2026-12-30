@@ -14,12 +14,12 @@ const sources: Array<[file: string, pattern: RegExp]> = [
   ["sdks/typescript/src/index.ts", /^const VERSION = "([^"]+)";/m],
   ["sdks/typescript/index.js", /^const VERSION = "([^"]+)";/m],
   ["python/pyproject.toml", /^version = "([^"]+)"/m],
-  ["python/cheki/_version.py", /^__version__ = "([^"]+)"/m],
+  ["python/chek/_version.py", /^__version__ = "([^"]+)"/m],
   ["sdks/php/src/VerifyOptions.php", /public const VERSION = '([^']+)';/],
   ["sdks/dart/pubspec.yaml", /^version: (\S+)/m],
-  ["sdks/dart/lib/src/cheki_client.dart", /^const String chekiSdkVersion = '([^']+)';/m],
-  ["sdks/go/cheki.go", /^const Version = "([^"]+)"/m],
-  ["sdks/go/README.md", /github\.com\/1RB\/cheki\/sdks\/go@v(\d+\.\d+\.\d+)/],
+  ["sdks/dart/lib/src/chek_client.dart", /^const String chekSdkVersion = '([^']+)';/m],
+  ["sdks/go/chek.go", /^const Version = "([^"]+)"/m],
+  ["sdks/go/README.md", /github\.com\/1RB\/chek\/sdks\/go@v(\d+\.\d+\.\d+)/],
 ];
 
 describe("package and SDK versions", () => {
@@ -49,7 +49,7 @@ describe("package and SDK versions", () => {
     const strip = (c: Record<string, unknown>) => Object.fromEntries(Object.entries(c).filter(([k]) => !pathKeys.has(k)));
     expect(strip(root)).toEqual(strip(sdk));
     expect(root.version).toBeUndefined();
-    expect(root.autoload).toEqual({ "psr-4": { "Cheki\\": "sdks/php/src/" } });
-    expect(sdk.autoload).toEqual({ "psr-4": { "Cheki\\": "src/" } });
+    expect(root.autoload).toEqual({ "psr-4": { "Chek\\": "sdks/php/src/" } });
+    expect(sdk.autoload).toEqual({ "psr-4": { "Chek\\": "src/" } });
   });
 });

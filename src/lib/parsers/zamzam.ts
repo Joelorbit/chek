@@ -4,7 +4,7 @@
  * Receipt link (what people share): https://receipt.zamzambank.com.et/receipt/{id}
  *   {id} is a numeric receipt id (8 digits on the receipts seen so far). The
  *   page is a React single-page app with no receipt data in its HTML.
- * Data endpoint (what cheki fetches):
+ * Data endpoint (what chek fetches):
  *   https://receipt-backend.zamzambank.com.et/api/v1/invoice/{id}
  *   JSON object for a known id, HTTP 200 with the body `null` for an unknown
  *   one, HTTP 401 without the Authorization header below.
@@ -47,7 +47,7 @@
  *     as an opaque lookup key (core/gate.ts) and parseRecord checks instead
  *     that the record's own `id` equals the id requested.
  *
- * The ids are sequential. cheki only accepts one id (or one link) per check,
+ * The ids are sequential. chek only accepts one id (or one link) per check,
  * never a range, and the per-IP rate limits apply as for every bank.
  */
 import { BaseParser } from "./base";
@@ -57,7 +57,7 @@ import { parseMoney } from "../core/money";
 
 /** Host of the public receipt page (the only host whose links are read). */
 export const ZAMZAM_RECEIPT_HOST = "receipt.zamzambank.com.et";
-/** Host of the JSON endpoint cheki fetches (allowlisted via banks.json). */
+/** Host of the JSON endpoint chek fetches (allowlisted via banks.json). */
 export const ZAMZAM_API_HOST = "receipt-backend.zamzambank.com.et";
 
 /**

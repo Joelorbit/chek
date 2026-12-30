@@ -15,7 +15,7 @@ export default function BanksPage() {
   const { t } = useTranslation();
   const [showInDevelopment, setShowInDevelopment] = useState(false);
   const live = banks.filter((b) => b.status === "live");
-  // Grouped by what cheki.et does with the receipt, so the section heading
+  // Grouped by what chek.shees.pro.et does with the receipt, so the section heading
   // carries the meaning a chip on every card used to.
   const direct = live.filter((b) => !b.geoBlocked);
   const linkOut = live.filter((b) => b.geoBlocked);
@@ -43,8 +43,8 @@ export default function BanksPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://cheki.et/" },
-      { "@type": "ListItem", position: 2, name: "Banks", item: "https://cheki.et/banks" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chek.shees.pro.et/" },
+      { "@type": "ListItem", position: 2, name: "Banks", item: "https://chek.shees.pro.et/banks" },
     ],
   };
 
@@ -118,7 +118,7 @@ export default function BanksPage() {
             {t("banks.contribute")}
           </h2>
           <p style={{ fontSize: "15px", color: "var(--ink-2)", lineHeight: 1.7, marginBottom: "20px", maxWidth: "60ch" }}>
-            {inDev.length} Ethiopian banks still need receipt endpoints. If you use one of these banks and can share a receipt with a QR code or receipt URL, we can reverse-engineer the endpoint and add it to cheki for free. No technical knowledge needed, just send us a screenshot or link.
+            {inDev.length} Ethiopian banks still need receipt endpoints. If you use one of these banks and can share a receipt with a QR code or receipt URL, we can reverse-engineer the endpoint and add it to chek for free. No technical knowledge needed, just send us a screenshot or link.
           </p>
           <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
             <a href={NEW_BANK_ISSUE_URL} target="_blank" rel="noopener" style={{
@@ -127,7 +127,7 @@ export default function BanksPage() {
             }}>
               Submit a bank on GitHub
             </a>
-            <a href="https://t.me/raysterminalbot" target="_blank" rel="noopener" style={{
+            <a href="https://github.com/Joelorbit/chek/issues" target="_blank" rel="noopener" style={{
               padding: "12px 24px", borderRadius: "8px", border: "1px solid var(--border)",
               color: "var(--ink)", fontSize: "14px", fontWeight: 600,
             }}>

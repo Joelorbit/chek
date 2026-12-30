@@ -113,7 +113,7 @@ export default function CommandPalette({ onClose }: Props) {
     <div className="cp-root">
       <div className="cp-backdrop" onClick={onClose} aria-hidden="true" />
       <div ref={dialogRef} className="cp" role="dialog" aria-modal="true" aria-labelledby={labelId} onKeyDown={onKeyDown}>
-        <h2 id={labelId} className="sr-only">Search cheki</h2>
+        <h2 id={labelId} className="sr-only">Search chek</h2>
         <div className="cp-search">
           <Icon icon={Search01Icon} size={18} color="var(--ink-3)" />
           <input

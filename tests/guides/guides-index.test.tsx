@@ -132,7 +132,7 @@ describe("GuidesPage (server render)", () => {
     const list = blocks.find((b) => b["@type"] === "ItemList");
     expect(list).toBeDefined();
     expect(list.numberOfItems).toBe(articles.length);
-    expect(list.itemListElement.map((i: { url: string }) => i.url)).toEqual(rows.map((r) => `https://cheki.et${r.querySelector("a")!.getAttribute("href")}`));
+    expect(list.itemListElement.map((i: { url: string }) => i.url)).toEqual(rows.map((r) => `https://chek.shees.pro.et${r.querySelector("a")!.getAttribute("href")}`));
     expect(list.itemListElement.map((i: { position: number }) => i.position)).toEqual(rows.map((_, i) => i + 1));
     expect(blocks.some((b) => b["@type"] === "BreadcrumbList")).toBe(true);
   });

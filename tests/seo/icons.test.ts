@@ -1,7 +1,7 @@
 /**
  * Site icons (src/app file conventions): favicon.ico, icon.png and
  * apple-icon.png, derived from public/logo.png. They replace the default
- * Next.js favicon, so /icon.png and /apple-icon.png resolve on cheki.et.
+ * Next.js favicon, so /icon.png and /apple-icon.png resolve on chek.shees.pro.et.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";

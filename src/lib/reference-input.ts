@@ -10,7 +10,7 @@
  *
  *   1. A receipt link is read into (bank, reference, accountNumber,
  *      phoneNumber). Anything with URL syntax that is not a proper http(s)
- *      link to a host cheki knows is rejected here: never fetched, never
+ *      link to a host chek knows is rejected here: never fetched, never
  *      used as a reference. "http:/x", "http:evil.com" and "//x" all land
  *      on `unrecognised-link`.
  *   2. The reference is put in its bank's canonical form (see
@@ -56,16 +56,16 @@ export interface ResolvedReference {
 }
 
 export type ReferenceRead =
-  /** A receipt link cheki recognises; `link` is what the link itself said. */
+  /** A receipt link chek recognises; `link` is what the link itself said. */
   | { kind: "link"; link: DetectedReceipt; input: ResolvedReference }
   /** No URL syntax: a typed reference, or one a QR printed. */
   | { kind: "not-a-link"; input: ResolvedReference }
-  /** URL syntax cheki does not recognise: reject, never fetch. */
+  /** URL syntax chek does not recognise: reject, never fetch. */
   | { kind: "unrecognised-link" };
 
 /**
  * Read the reference out of a request, or report that its URL syntax is not
- * a receipt link cheki knows. Pure: the verifier and the cache key call it
+ * a receipt link chek knows. Pure: the verifier and the cache key call it
  * on the same input and get the same answer.
  */
 export function resolveReference(input: ReferenceInput): ReferenceRead {

@@ -9,7 +9,7 @@ import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { analyticsPaths } from "@/lib/analytics/paths";
 import { organizationJsonLd, sourceCodeJsonLd, webApplicationJsonLd, websiteJsonLd } from "@/lib/site-schema";
 
-const SITE_URL = "https://cheki.et";
+const SITE_URL = "https://chek.shees.pro.et";
 
 // Latin subset of Inter (46 KB, wght 400-800), built by scripts/subset-font.sh
 // from the full 352 KB variable font. `display: optional` means a slow
@@ -28,22 +28,22 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    // The brand first ("cheki": 1,412 impressions at position 3.4, Search
+    // The brand first ("chek": 1,412 impressions at position 3.4, Search
     // Console 28 days to 2026-12-04), then the head term "verify an
     // Ethiopian bank receipt free", then the two banks buyers name most.
     // 60 characters, so search results show it whole.
-    default: "cheki: Verify an Ethiopian Bank Receipt Free (CBE, Telebirr)",
-    template: "%s | cheki",
+    default: "chek: Verify an Ethiopian Bank Receipt Free (CBE, Telebirr)",
+    template: "%s | chek",
   },
   description:
     // The head term first, then three names and a derived count: the full
     // direct list ran past 240 characters, which search results cut off at
     // about 160.
     `Verify an Ethiopian bank receipt free: CBE, Dashen, CBE Birr and ${DIRECT_BANK_COUNT - 3} more against each bank's own record. ${linkOutBankList()} open on their official receipt pages.`,
-  applicationName: "cheki",
+  applicationName: "chek",
   category: "finance",
-  creator: "cheki open source",
-  publisher: "cheki open source",
+  creator: "chek open source",
+  publisher: "chek open source",
   authors: [{ name: "Ray (@1RB)", url: "https://github.com/1RB" }],
   keywords: [
     "ethiopian receipt verification",
@@ -53,7 +53,7 @@ export const metadata: Metadata = {
     "free receipt verification ethiopia",
     "CBE FT reference verify",
     "telebirr transaction check",
-    "cheki",
+    "chek",
     "ethiopian payment verification API",
     "bank receipt checker ethiopia",
     "verify Amhara Bank receipt",
@@ -68,17 +68,17 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "cheki: Verify an Ethiopian Bank Receipt Free",
+    title: "chek: Verify an Ethiopian Bank Receipt Free",
     description:
       `Check CBE, BOA and ${DIRECT_BANK_COUNT - 2} more Ethiopian bank and wallet receipts against the bank's own record. ${linkOutBankList()} open on their official receipt pages. Free, open source.`,
     type: "website",
-    siteName: "cheki",
+    siteName: "chek",
     locale: "en_US",
     url: SITE_URL,
   },
   twitter: {
     card: "summary_large_image",
-    title: "cheki: Verify an Ethiopian Bank Receipt Free",
+    title: "chek: Verify an Ethiopian Bank Receipt Free",
     description:
       `Check CBE, BOA and ${DIRECT_BANK_COUNT - 2} more Ethiopian bank and wallet receipts against the bank's own record. ${linkOutBankList()} open on their official receipt pages. Free, open source.`,
   },
@@ -137,8 +137,8 @@ export default function RootLayout({
         {/* Theme and language-control state before first paint. A plain inline script, not next/script:
             beforeInteractive defers inline code to the Next runtime, so a
             stored theme that differed from the OS flashed the wrong palette. */}
-        <script id="cheki-theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-        <script id="cheki-locale-init" dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+        <script id="chek-theme-init" dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script id="chek-locale-init" dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
       </head>
       <body>
         <I18nProvider>{children}</I18nProvider>

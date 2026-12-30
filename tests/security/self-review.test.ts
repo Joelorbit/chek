@@ -46,7 +46,7 @@ describe("batch response counts", () => {
       { bank: "nope", reference: "X1" },
     ];
     const res = await batchPOST(
-      new NextRequest("https://cheki.et/api/verify/batch", {
+      new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ receipts }),

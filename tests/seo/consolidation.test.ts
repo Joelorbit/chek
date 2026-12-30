@@ -107,7 +107,7 @@ describe("removed pages are gone", () => {
     // A removed path as a link: not part of a longer path (so "/api/verify"
     // never matches "/verify"), optionally after the site's own host.
     const longestFirst = [...REMOVED_PATHS].sort((x, y) => y.length - x.length).map(escape).join("|");
-    const re = new RegExp(`(?<=^|[^\\w/.-]|cheki\\.et)(${longestFirst})(?=$|[^\\w/-])`, "gm");
+    const re = new RegExp(`(?<=^|[^\\w/.-]|chek\\.et)(${longestFirst})(?=$|[^\\w/-])`, "gm");
     const hits = files.flatMap((f) => [...linkable(f).matchAll(re)].map((m) => `${f}: ${m[1]}`));
     expect(hits).toEqual([]);
   });

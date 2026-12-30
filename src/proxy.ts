@@ -1,6 +1,6 @@
 /**
- * One URL per page: every route on cheki.et is lowercase, so a path with a
- * capital letter (https://cheki.et/Guides, which Google indexed from a typed
+ * One URL per page: every route on chek.shees.pro.et is lowercase, so a path with a
+ * capital letter (https://chek.shees.pro.et/Guides, which Google indexed from a typed
  * link and served as a 404) answers one 301 to its lowercase form, query
  * kept. Lowercase paths pass straight through. Files with an extension, the
  * API and Next's own assets are not matched (see `config.matcher`).

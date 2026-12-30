@@ -19,18 +19,18 @@ import "@/components/reference/reference.css";
 
 const TITLE = "Ethiopian Bank Receipt Endpoints: Reference for Developers";
 const DESCRIPTION =
-  "Every public receipt endpoint cheki uses, generated from its bank manifest: current format first, legacy formats, where to find each placeholder, unknown-reference error shapes, gotchas, and a dated changelog.";
+  "Every public receipt endpoint chek uses, generated from its bank manifest: current format first, legacy formats, where to find each placeholder, unknown-reference error shapes, gotchas, and a dated changelog.";
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/endpoints" },
   openGraph: {
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "cheki - verify Ethiopian receipts for free" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "chek - verify Ethiopian receipts for free" }],
     title: TITLE,
     description: DESCRIPTION,
     type: "article",
-    url: "https://cheki.et/endpoints",
+    url: "https://chek.shees.pro.et/endpoints",
   },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };
@@ -116,14 +116,14 @@ function FormatSummary({ f, bankId, status }: { f: ReceiptFormat; bankId: string
       </p>
       <p>
         {template ? <code>{template}</code> : <>Host: <code>{(f.linkHosts ?? []).join(", ")}</code></>}
-        {f.endpoint && f.link && templateHost(f.endpoint) !== templateHost(f.link) && <> (cheki fetches <code>{f.endpoint}</code>)</>}
+        {f.endpoint && f.link && templateHost(f.endpoint) !== templateHost(f.link) && <> (chek fetches <code>{f.endpoint}</code>)</>}
       </p>
       <p>
         Needs: {f.inputs.map((i) => i.label).join(" + ")}. Response: {fmtLabel(f.responseType)}.
         {f.since ? ` Since ${f.since}.` : ""}
         {f.deprecatedAt ? ` Retired ${f.deprecatedAt}.` : ""}
         {f.replacedBy ? " Replaced by the current format." : ""}
-        {f.status === "legacy" && f.parser ? " cheki still checks it." : f.status === "deprecated" ? " cheki never fetches it; links are read for their reference only." : !f.parser ? " cheki does not read it yet." : ""}
+        {f.status === "legacy" && f.parser ? " chek still checks it." : f.status === "deprecated" ? " chek never fetches it; links are read for their reference only." : !f.parser ? " chek does not read it yet." : ""}
         {f.notes ? <> {f.notes}</> : null}
       </p>
       <p>Evidence: {f.evidence}</p>
@@ -153,7 +153,7 @@ function EndpointPanel({ row, status }: { row: EndpointRow; status: StatusFile }
   const current = primaryFormat(bank);
   const others = secondaryFormats(bank);
   // Support decides the section, not the status alone (isSupportedFormat):
-  // a format cheki fetches never lands under "not supported yet", and a
+  // a format chek fetches never lands under "not supported yet", and a
   // current format it cannot fetch never lands under "Older receipts". The
   // tag each format gets comes from the same rule (formatStatusTag).
   const newerUnsupported = others.filter((f) => f.status === "current" && !isSupportedFormat(f));
@@ -190,7 +190,7 @@ function EndpointPanel({ row, status }: { row: EndpointRow; status: StatusFile }
       {current && older.length > 0 && <p className="ep-note" style={{ marginBottom: 8 }}><strong>{current.label}</strong>. {current.notes}</p>}
       {hasEndpoint(row) ? <UrlTemplate template={template} /> : <p className="ep-note">No public receipt endpoint is known yet.</p>}
       {current?.endpoint && current.link && templateHost(current.endpoint) !== templateHost(current.link) && (
-        <p className="ep-note" style={{ marginTop: 8 }}>cheki reads it from <code>{current.endpoint}</code>.</p>
+        <p className="ep-note" style={{ marginTop: 8 }}>chek reads it from <code>{current.endpoint}</code>.</p>
       )}
       {doc.redactedExample && <p className="ep-note" style={{ marginTop: 8 }}>Redacted example: <code>{doc.redactedExample}</code></p>}
 
@@ -313,7 +313,7 @@ export default async function EndpointsPage() {
     "@type": "TechArticle",
     headline: TITLE,
     description: DESCRIPTION,
-    url: "https://cheki.et/endpoints",
+    url: "https://chek.shees.pro.et/endpoints",
     dateModified: status.generatedAt,
     proficiencyLevel: "Expert",
     inLanguage: "en",
@@ -323,7 +323,7 @@ export default async function EndpointsPage() {
   };
 
   const navGroups = [
-    { label: "Checked by cheki", rows: liveRows },
+    { label: "Checked by chek", rows: liveRows },
     { label: "In development", rows: devRows },
   ];
 
@@ -342,13 +342,13 @@ export default async function EndpointsPage() {
         <div className="ep-intro">
           <h1 className="ref-h1">Ethiopian bank receipt endpoints</h1>
           <p className="ref-small">
-            Only live banks are verified; in-development banks are documented here but cheki does not check their receipts yet. Hourly endpoint health, with 7-day uptime, is on the <Link href="/status">status page</Link> (<code>GET /api/health</code> gives a fresh reading by the same rule, cached for 5 minutes).
+            Only live banks are verified; in-development banks are documented here but chek does not check their receipts yet. Hourly endpoint health, with 7-day uptime, is on the <Link href="/status">status page</Link> (<code>GET /api/health</code> gives a fresh reading by the same rule, cached for 5 minutes).
           </p>
           <p className="ref-small">
-            Calling cheki instead of the banks? See the <Link href="/docs">API docs</Link>. Requests are rate limited per IP (verify 30 per minute, batch 5 per minute with up to 20 receipts each); over the limit you get a 429 with a Retry-After header.
+            Calling chek instead of the banks? See the <Link href="/docs">API docs</Link>. Requests are rate limited per IP (verify 30 per minute, batch 5 per minute with up to 20 receipts each); over the limit you get a 429 with a Retry-After header.
           </p>
           <p className="ref-small">
-            Formats marked inferred rest on another public source, mostly the <a href={THIRD_PARTY_PROVIDER_LIST} target="_blank" rel="noopener noreferrer">links.et provider list</a>, rather than a receipt cheki has checked itself.
+            Formats marked inferred rest on another public source, mostly the <a href={THIRD_PARTY_PROVIDER_LIST} target="_blank" rel="noopener noreferrer">links.et provider list</a>, rather than a receipt chek has checked itself.
           </p>
         </div>
 

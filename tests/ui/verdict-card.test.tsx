@@ -66,14 +66,14 @@ describe("VerdictCard", () => {
     expect(screen.getByRole("heading", { name: "Couldn't check that" })).toBeTruthy();
   });
 
-  it("copy result writes text without 'verified by cheki'", async () => {
+  it("copy result writes text without 'verified by chek'", async () => {
     const writeText = vi.fn(async () => {});
     Object.assign(navigator, { clipboard: { writeText } });
     card({ success: true, verified: true, bankCode: "cbe", reference: "FT1", amount: 5 });
     await act(async () => { screen.getByRole("button", { name: /Copy result/ }).click(); });
     expect(writeText).toHaveBeenCalledTimes(1);
     const text = (writeText.mock.calls[0] as unknown as [string])[0];
-    expect(text).not.toMatch(/verified by cheki/i);
+    expect(text).not.toMatch(/verified by chek/i);
     expect(text).toMatch(/Confirmed with CBE's own receipt record/);
   });
   it("a receipt with no receiver gets no To row, and shows its fee rows", () => {

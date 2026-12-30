@@ -1,13 +1,13 @@
 # Telebirr receipt QR ("Payment QR Code")
 
-The in-app Telebirr receipt shows a **Payment QR Code**. cheki reads the
+The in-app Telebirr receipt shows a **Payment QR Code**. chek reads the
 transaction number out of it and then handles that number exactly as if it had
-been typed. Telebirr blocks cloud servers, so on cheki.et that means opening
+been typed. Telebirr blocks cloud servers, so on chek.shees.pro.et that means opening
 Telebirr's official receipt page; a server on an Ethiopian network checks it
 directly. Decoder: [`src/lib/qr/telebirr.ts`](../src/lib/qr/telebirr.ts).
 
 **The QR is not proof of payment.** It holds the transaction number and
-nothing else cheki uses: no amount, no names. Anyone who knows a transaction
+nothing else chek uses: no amount, no names. Anyone who knows a transaction
 number can make a valid QR for it. A result is only ever verified when
 Telebirr's own receipt page confirms it and the post-parse gate passes, the
 same as for a typed reference.
@@ -32,7 +32,7 @@ characters.
 
 | Tag | Length | Value | Meaning |
 |-----|--------|-------|---------|
-| `80` | `18` | `000206010291020131` | Unknown. 9 bytes that parse cleanly under neither the EMVCo rule nor a byte TLV. cheki ignores it. |
+| `80` | `18` | `000206010291020131` | Unknown. 9 bytes that parse cleanly under neither the EMVCo rule nor a byte TLV. chek ignores it. |
 | `81` | `24` | `000A41424331443245334634` | Hex bytes holding a byte-level TLV (1-byte tag, 1-byte length in bytes): tag `00`, length `0x0A`, value `ABC1D2E3F4` in ASCII = **the transaction number**. |
 | `63` | `04` | `E969` | CRC (below). |
 
@@ -62,7 +62,7 @@ different value. Over the decoded bytes, or without `6304`, nothing matched
 either (CRC-16 variants tried: CCITT-FALSE, XMODEM, KERMIT, X-25, MCRF4XX,
 ARC, MODBUS).
 
-Because it validated on the real receipt, cheki **enforces** the CRC: a QR
+Because it validated on the real receipt, chek **enforces** the CRC: a QR
 whose CRC does not match is rejected ("type the transaction number instead").
 Hex is otherwise parsed case-insensitively.
 
@@ -99,11 +99,11 @@ Hex is otherwise parsed case-insensitively.
   telebirr-receipt-html`, no parser, never fetched). `GET /api/banks` lists
   it with `inputs: ["qr"]`.
 
-- **Bank page**: [`/banks/telebirr`](https://cheki.et/banks/telebirr#how-to-verify) (the checker and the step-by-step how-to)
+- **Bank page**: [`/banks/telebirr`](https://chek.shees.pro.et/banks/telebirr#how-to-verify) (the checker and the step-by-step how-to)
   walks merchants through the upload, camera and paste paths and repeats that
   the QR alone is never proof (`src/lib/guides.ts`).
 
-- **Guide**: [`/guides/telebirr-receipt-qr-code`](https://cheki.et/guides/telebirr-receipt-qr-code)
+- **Guide**: [`/guides/telebirr-receipt-qr-code`](https://chek.shees.pro.et/guides/telebirr-receipt-qr-code)
   walks through the format and a Python decoder for readers outside the repo.
 
 Recent checks store only the transaction number, never the QR text.

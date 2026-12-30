@@ -1,7 +1,7 @@
 /**
  * Regression tests for the eBirr/Siinqee SSRF + forged-receipt bug and the
  * host-allowlist defences. Ported from the review PoCs (poc.mts, ssrf-poc.ts,
- * misc.mts): each input below used to make cheki fetch an attacker URL and
+ * misc.mts): each input below used to make chek fetch an attacker URL and
  * report the page as verified.
  */
 import http from "node:http";
@@ -68,7 +68,7 @@ describe("eBirr / Siinqee SSRF (review C1)", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("rejects qrData that is a URL cheki does not recognise instead of using it as a reference", async () => {
+  it("rejects qrData that is a URL chek does not recognise instead of using it as a reference", async () => {
     const r = await v.verify({ bank: "telebirr", qrData: "https://example.com/receipt/DET1234567" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("MISSING_INPUT");

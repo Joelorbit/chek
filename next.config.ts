@@ -55,12 +55,12 @@ const nextConfig: NextConfig = {
       ...mergedBankRedirects,
       ...consolidatedRedirects,
       {
-        // cheki.et is the canonical home. chekiapp.vercel.app was only ever
+        // chek.shees.pro.et is the canonical home. chek.vercel.app was only ever
         // the deployment address, so permanent-redirect it rather than serve
         // a second copy of the site from two hosts.
         source: "/:path*",
-        has: [{ type: "host", value: "chekiapp.vercel.app" }],
-        destination: "https://cheki.et/:path*",
+        has: [{ type: "host", value: "chek.vercel.app" }],
+        destination: "https://chek.shees.pro.et/:path*",
         permanent: true,
       },
     ];

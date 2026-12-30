@@ -6,7 +6,7 @@
  *    legacy words ("live" | "soon") exactly once, and every bank maps;
  *  - status.json rows speak HealthStatus, whose one list (HEALTH_STATUSES,
  *    src/lib/health.ts) the committed file is checked against;
- *  - the /endpoints format tag says whether cheki fetches a format, which is
+ *  - the /endpoints format tag says whether chek fetches a format, which is
  *    isSupportedFormat's call (has a parser, not retired), never the status
  *    alone. The old tag read the status only, so it called a current format
  *    with a parser "Newer, not supported yet" and a legacy format without

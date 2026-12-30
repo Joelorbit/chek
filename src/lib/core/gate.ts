@@ -17,7 +17,7 @@
  *   4. The transaction status, when the bank gives one, is not a known
  *      failure or non-final state (Failed, Reversed, Pending, Cancelled, ...).
  */
-import type { ChekiErrorCode, ParsedReceipt } from "./types";
+import type { ChekErrorCode, ParsedReceipt } from "./types";
 import { classifyStatus } from "./status";
 
 export type GateFailure = "amount" | "reference" | "party" | "status";
@@ -117,12 +117,12 @@ export function gateFailureMessage(result: Extract<GateResult, { ok: false }>): 
 }
 
 /**
- * The same failure as a ChekiErrorCode, for error payloads. The record below
+ * The same failure as a ChekErrorCode, for error payloads. The record below
  * is exhaustive on purpose: a new GateFailure does not compile until
- * ChekiErrorCode (and so every consumer of a code) has a case for it.
+ * ChekErrorCode (and so every consumer of a code) has a case for it.
  */
-export function gateErrorCode(reason: GateFailure): ChekiErrorCode {
-  const codes: Record<GateFailure, ChekiErrorCode> = {
+export function gateErrorCode(reason: GateFailure): ChekErrorCode {
+  const codes: Record<GateFailure, ChekErrorCode> = {
     amount: "gate:amount",
     reference: "gate:reference",
     party: "gate:party",

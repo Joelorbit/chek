@@ -19,7 +19,7 @@ afterEach(() => {
 const KAAFI = "https://transactioninfo.ebirr.com/kaafimf-Ebirr/receipt/800000000001";
 let ip = 0;
 const req = (body: unknown) =>
-  new NextRequest("https://cheki.et/api/verify", {
+  new NextRequest("https://chek.shees.pro.et/api/verify", {
     method: "POST",
     headers: { "content-type": "application/json", "x-real-ip": `10.77.${Math.floor(++ip / 250)}.${ip % 250}` },
     body: JSON.stringify(body),

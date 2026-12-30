@@ -18,7 +18,7 @@
 export type ThemePref = "light" | "dark" | "system";
 export type ResolvedTheme = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "cheki-theme";
+export const THEME_STORAGE_KEY = "chek-theme";
 export const THEME_PREFS: readonly ThemePref[] = ["light", "dark", "system"] as const;
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 

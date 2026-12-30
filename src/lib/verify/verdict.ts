@@ -74,7 +74,7 @@ export interface Verdict {
   sourceUrl?: string;
   /** The bank's own receipt page, for geo-blocked banks. https only. */
   fallbackUrl?: string;
-  /** The bank page cheki asked when the bank did not confirm the receipt. https only. */
+  /** The bank page chek asked when the bank did not confirm the receipt. https only. */
   checkedUrl?: string;
   nextStep?: string;
   /**
@@ -250,7 +250,7 @@ export function presentVerdict(result: VerifyResult | null | undefined, opts: Pr
       return neutral("geoBlocked", t("verify.verdict.openAtBank.title", { bank: short }), t("verify.verdict.openAtBank.subtitle", { bank: short }), { fallbackUrl });
     }
     // A link only Ethiopian networks can open (eBirr's transactioninfo
-    // host): no bank blocked anything, cheki's server just can't reach it.
+    // host): no bank blocked anything, chek's server just can't reach it.
     if (fallbackUrl && hostOf(fallbackUrl) === EBIRR_LOCAL_HOST) {
       return neutral("geoBlocked", t("verify.verdict.localOnly.title"), t("verify.verdict.localOnly.subtitle", { bank: short }), {
         fallbackUrl,
@@ -258,7 +258,7 @@ export function presentVerdict(result: VerifyResult | null | undefined, opts: Pr
       });
     }
     if (fallbackUrl || (bank?.geoBlocked && (status === 502 || status === 504))) {
-      // Never green, never a judgement: cheki did not see the receipt. The
+      // Never green, never a judgement: chek did not see the receipt. The
       // card's one primary action opens the official page, and the next step
       // says what the merchant checks there.
       return neutral("geoBlocked", t("verify.verdict.geoBlocked.title", { bank: short }), t("verify.verdict.geoBlocked.subtitle", { bank: short }), {
@@ -287,7 +287,7 @@ export function presentVerdict(result: VerifyResult | null | undefined, opts: Pr
           // when a typed account found nothing.
           return red("notFound", t("verify.verdict.notFound.title"), t("verify.verdict.notFound.subtitle", { bank: short }), t("verify.verdict.notFound.nextBoa"), { checkedUrl, referenceHint });
         default:
-          // "notFound", "unreadable", "qrMismatch": cheki has nothing to show
+          // "notFound", "unreadable", "qrMismatch": chek has nothing to show
           // for the receipt either way, so they share one next step.
           return red("notFound", t("verify.verdict.notFound.title"), t("verify.verdict.notFound.subtitle", { bank: short }), t("verify.verdict.notFound.next"), { checkedUrl, referenceHint });
       }

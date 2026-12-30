@@ -34,7 +34,7 @@ export const docsFaqs: ApiFaq[] = [
   },
   {
     q: "Can /api/banks tell me which bank a reference belongs to?",
-    a: "Not from that endpoint: it does not return reference formats. If you have the receipt link (from a QR code or a shared receipt), send it as the reference without a bank and cheki detects the bank from the link.",
+    a: "Not from that endpoint: it does not return reference formats. If you have the receipt link (from a QR code or a shared receipt), send it as the reference without a bank and chek detects the bank from the link.",
   },
   {
     q: "How often is the health check updated?",
@@ -44,28 +44,28 @@ export const docsFaqs: ApiFaq[] = [
 
 export const developersFaqs: ApiFaq[] = [
   {
-    q: "How do I install the cheki TypeScript SDK?",
-    a: 'Run npm install cheki-verify, then import { Cheki } from "cheki-verify". It has no runtime dependencies; it uses the platform\'s fetch (Node.js 20+).',
+    q: "How do I install the chek TypeScript SDK?",
+    a: 'Run npm install @shees/chek, then import { Chek } from "@shees/chek". It has no runtime dependencies; it uses the platform\'s fetch (Node.js 20+).',
   },
   {
     q: "Can I use the TypeScript SDK in the browser?",
-    a: `Call it from your server. The hosted API does not send CORS headers on the verify routes, so browser calls to cheki.et are blocked. Your backend also keeps your users' requests under its own per-IP rate limit (verify: ${verifyPerMinute} per minute).`,
+    a: `Call it from your server. The hosted API does not send CORS headers on the verify routes, so browser calls to chek.shees.pro.et are blocked. Your backend also keeps your users' requests under its own per-IP rate limit (verify: ${verifyPerMinute} per minute).`,
   },
   {
     q: "How does the TypeScript SDK report errors?",
-    a: "Any non-2xx response throws ChekiAPIError with the HTTP status, the server's error text and, for geo-blocked banks, a fallbackUrl. 429 throws ChekiRateLimitError (with the Retry-After seconds) and 413 throws ChekiPayloadTooLargeError. Bad input throws ChekiValidationError before any request, and network failures and timeouts throw ChekiNetworkError and ChekiTimeoutError. A receipt the bank does not have is a 422 ChekiAPIError.",
+    a: "Any non-2xx response throws ChekAPIError with the HTTP status, the server's error text and, for geo-blocked banks, a fallbackUrl. 429 throws ChekRateLimitError (with the Retry-After seconds) and 413 throws ChekPayloadTooLargeError. Bad input throws ChekValidationError before any request, and network failures and timeouts throw ChekNetworkError and ChekTimeoutError. A receipt the bank does not have is a 422 ChekAPIError.",
   },
   {
-    q: "How do I install the cheki Python library?",
-    a: "Install it with pip install cheki (Python 3.10+). It uses the requests library for HTTP calls and also installs the cheki-verify command-line tool.",
+    q: "How do I install the chek Python library?",
+    a: "Install it with pip install chek (Python 3.10+). It uses the requests library for HTTP calls and also installs the @shees/chek command-line tool.",
   },
   {
     q: "Does the Python library parse receipts itself?",
-    a: "No. ChekiClient calls the cheki API, which fetches the receipt from the bank, parses it and applies the verification gate on the server. You get structured fields back (amount, sender, receiver, date) without parsing anything locally.",
+    a: "No. ChekClient calls the chek API, which fetches the receipt from the bank, parses it and applies the verification gate on the server. You get structured fields back (amount, sender, receiver, date) without parsing anything locally.",
   },
   {
     q: "Can I use the Python library without the API?",
-    a: "The old direct mode, which fetched banks from your own machine, is deprecated: its parsers lack the server's verification gate and hardening, and it will be removed in the next major version. If you cannot use the hosted API, self-host the cheki server (on an Ethiopian IP if you need the geo-blocked banks) and point ChekiClient at it.",
+    a: "The old direct mode, which fetched banks from your own machine, is deprecated: its parsers lack the server's verification gate and hardening, and it will be removed in the next major version. If you cannot use the hosted API, self-host the chek server (on an Ethiopian IP if you need the geo-blocked banks) and point ChekClient at it.",
   },
 ];
 

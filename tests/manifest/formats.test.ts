@@ -55,11 +55,11 @@ describe("format data in banks.json", () => {
   it("never marks a format verified when its evidence comes only from another verifier", () => {
     for (const bank of getAllBanks()) {
       for (const f of formatsOf(bank)) {
-        if (/another verifier/i.test(f.evidence) && !/cheki/.test(f.evidence)) expect(f.confidence, `${bank.id}/${f.id}`).toBe("inferred");
+        if (/another verifier/i.test(f.evidence) && !/chek/.test(f.evidence)) expect(f.confidence, `${bank.id}/${f.id}`).toBe("inferred");
       }
     }
     for (const f of formatsOf(getBank("mpesa"))) expect(f.confidence, `mpesa/${f.id}`).toBe("inferred");
-    // Siinqee: built from real receipts but not yet fetched by cheki, so never "verified".
+    // Siinqee: built from real receipts but not yet fetched by chek, so never "verified".
     for (const f of formatsOf(getBank("siinqee"))) expect(f.confidence, `siinqee/${f.id}`).not.toBe("verified");
     expect(formatsOf(getBank("siinqee"))[0]).toMatchObject({ id: "siinqee-bank-receipt", status: "current", confidence: "observed", parser: "siinqee" });
   });
@@ -299,7 +299,7 @@ describe("GET /api/receipt", () => {
       ["cbe", "fHCxExampleRcpt01", "mbreciept.cbe.com.et"],
       ["dashen", "B22WDTI00SAMPLE1", "receipts.dashenbanksc.com"],
     ] as const) {
-      const r = await receiptGET(new NextRequest(`https://cheki.et/api/receipt?bank=${bank}&reference=${ref}`, { headers: freshIp() }));
+      const r = await receiptGET(new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=${bank}&reference=${ref}`, { headers: freshIp() }));
       expect(r.status, bank).toBe(302);
       const loc = new URL(r.headers.get("location")!);
       expect(loc.protocol).toBe("https:");
@@ -323,7 +323,7 @@ describe("GET /api/receipt", () => {
     ];
     for (const bank of ["cbe", "dashen"]) {
       for (const ref of evil) {
-        const r = await receiptGET(new NextRequest(`https://cheki.et/api/receipt?bank=${bank}&reference=${encodeURIComponent(ref)}`, { headers: freshIp() }));
+        const r = await receiptGET(new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=${bank}&reference=${encodeURIComponent(ref)}`, { headers: freshIp() }));
         if (r.status === 302) {
           expect(new URL(r.headers.get("location")!).host, `${bank} ${ref}`).toBe(bank === "cbe" ? "mbreciept.cbe.com.et" : "receipts.dashenbanksc.com");
         } else {
@@ -336,7 +336,7 @@ describe("GET /api/receipt", () => {
 
   it("answers 502 (never the body) when a PDF format returns something that is not a PDF", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("<html><script>alert(1)</script></html>", { status: 200, headers: { "content-type": "application/pdf" } })));
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=FT26SAMPLE01&account=1000000006171", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=FT26SAMPLE01&account=1000000006171", { headers: freshIp() }));
     expect(r.status).toBe(502);
     expect(r.headers.get("content-type")).toMatch(/application\/json/);
     expect(await r.text()).not.toContain("<script>");
@@ -344,7 +344,7 @@ describe("GET /api/receipt", () => {
 
   it("serves a real PDF as an inert attachment", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("%PDF-1.4 legacy", { status: 200, headers: { "content-type": "text/html" } })));
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=FT26SAMPLE01&account=1000000006171", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=FT26SAMPLE01&account=1000000006171", { headers: freshIp() }));
     expect(r.status).toBe(200);
     expect(r.headers.get("content-type")).toBe("application/pdf");
     expect(r.headers.get("content-disposition")).toBe('attachment; filename="cbe-receipt.pdf"');
@@ -356,7 +356,7 @@ describe("GET /api/receipt", () => {
   it("refuses an FT reference without the account (400, no bank request)", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=FT26SAMPLE01", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=FT26SAMPLE01", { headers: freshIp() }));
     expect(r.status).toBe(400);
     expect(fetchSpy).not.toHaveBeenCalled();
   });

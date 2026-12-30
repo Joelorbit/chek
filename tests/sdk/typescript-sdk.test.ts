@@ -8,15 +8,15 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import {
-  Cheki,
+  Chek,
   isVerified,
   parseRetryAfter,
-  ChekiAPIError,
-  ChekiRateLimitError,
-  ChekiPayloadTooLargeError,
-  ChekiValidationError,
-  ChekiNetworkError,
-  ChekiTimeoutError,
+  ChekAPIError,
+  ChekRateLimitError,
+  ChekPayloadTooLargeError,
+  ChekValidationError,
+  ChekNetworkError,
+  ChekTimeoutError,
   DEFAULT_TIMEOUT_MS,
   MAX_BATCH_SIZE,
   RECOMMENDED_BATCH_CHUNK,
@@ -48,7 +48,7 @@ function serve(...answers: (Case | Error | (() => Response))[]) {
   return calls;
 }
 
-const client = () => new Cheki("https://api.test");
+const client = () => new Chek("https://api.test");
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -108,7 +108,7 @@ describe("TS SDK: models decode the contract fixtures", () => {
     const body = { success: false, error: "[Bank of Abyssinia] not found", checkedUrl: "https://cs.bankofabyssinia.com/api/onlineSlip/getDetails/?id=FT26SAMPLE0706171" };
     serve(() => new Response(JSON.stringify(body), { status: 422, headers: { "content-type": "application/json" } }));
     const e = await client().verify("boa", "FT26SAMPLE07", { accountNumber: "06171" }).catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiAPIError);
+    expect(e).toBeInstanceOf(ChekAPIError);
     expect(e.checkedUrl).toBe("https://cs.bankofabyssinia.com/api/onlineSlip/getDetails/?id=FT26SAMPLE0706171");
     serve(() =>
       new Response(
@@ -181,7 +181,7 @@ describe("TS SDK: errors and retries", () => {
     it(`${name}: thrown once, never retried, server message kept`, async () => {
       const calls = serve(fx(name));
       const e = await client().verify("cbe", "X").catch((x) => x);
-      expect(e).toBeInstanceOf(ChekiAPIError);
+      expect(e).toBeInstanceOf(ChekAPIError);
       expect(e.statusCode).toBe(fx(name).status);
       expect(e.serverMessage).toBe((fx(name).body as { error: string }).error);
       expect(e.message).toContain(e.serverMessage);
@@ -189,18 +189,18 @@ describe("TS SDK: errors and retries", () => {
     });
   }
 
-  it("413 is a ChekiPayloadTooLargeError and is not retried", async () => {
+  it("413 is a ChekPayloadTooLargeError and is not retried", async () => {
     const calls = serve(fx("error_413_body_too_large"));
     const e = await client().verify("cbe", "X").catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiPayloadTooLargeError);
+    expect(e).toBeInstanceOf(ChekPayloadTooLargeError);
     expect(e.statusCode).toBe(413);
     expect(calls).toHaveLength(1);
   });
 
-  it("429 twice: one retry, then ChekiRateLimitError with retryAfterSeconds", async () => {
+  it("429 twice: one retry, then ChekRateLimitError with retryAfterSeconds", async () => {
     const calls = serve(() => respond(fx("error_429_rate_limited"), { "retry-after": "0" }));
     const e = await client().verify("cbe", "X").catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiRateLimitError);
+    expect(e).toBeInstanceOf(ChekRateLimitError);
     expect(e.retryAfterSeconds).toBe(0);
     expect(calls).toHaveLength(2);
   });
@@ -215,7 +215,7 @@ describe("TS SDK: errors and retries", () => {
   it("502 geo-blocked: never retried, fallbackUrl exposed", async () => {
     const calls = serve(() => respond(fx("error_502_geo_blocked"), { "retry-after": "0" }));
     const e = await client().verify("telebirr", "CHQ0SAMPLE").catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiAPIError);
+    expect(e).toBeInstanceOf(ChekAPIError);
     expect(e.fallbackUrl).toMatch(/^https:\/\/transactioninfo/);
     expect(calls).toHaveLength(1);
   });
@@ -240,7 +240,7 @@ describe("TS SDK: errors and retries", () => {
                 ? c.getBanks()
                 : c.getHealth();
         const e = await run.catch((x) => x);
-        expect(e).toBeInstanceOf(ChekiAPIError);
+        expect(e).toBeInstanceOf(ChekAPIError);
         expect(e.statusCode).toBe(rc.status);
         expect(calls[0].init.method).toBe(rc.method);
         expect(calls).toHaveLength(rc.retried ? 2 : 1);
@@ -250,7 +250,7 @@ describe("TS SDK: errors and retries", () => {
 
   it("maxRetries above 1 is capped at 1", async () => {
     const calls = serve(() => respond(fx("error_500_internal"), { "retry-after": "0" }));
-    await new Cheki({ baseUrl: "https://api.test", maxRetries: 5 }).getHealth().catch(() => {});
+    await new Chek({ baseUrl: "https://api.test", maxRetries: 5 }).getHealth().catch(() => {});
     expect(calls).toHaveLength(2);
   });
 
@@ -263,18 +263,18 @@ describe("TS SDK: errors and retries", () => {
   it("network errors are retried once for GET and verify", async () => {
     let calls = serve(new TypeError("fetch failed"));
     let e = await client().getBanks().catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiNetworkError);
+    expect(e).toBeInstanceOf(ChekNetworkError);
     expect(calls).toHaveLength(2);
     calls = serve(new TypeError("fetch failed"));
     e = await client().verify("cbe", "X").catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiNetworkError);
+    expect(e).toBeInstanceOf(ChekNetworkError);
     expect(calls).toHaveLength(2);
   }, 10_000);
 
   it("a batch is not replayed after a network error", async () => {
     const calls = serve(new TypeError("fetch failed"));
     const e = await client().verifyBatch([{ bank: "cbe", reference: "X" }]).catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiNetworkError);
+    expect(e).toBeInstanceOf(ChekNetworkError);
     expect(calls).toHaveLength(1);
   });
 
@@ -288,16 +288,16 @@ describe("TS SDK: errors and retries", () => {
         new Promise<Response>((_, reject) => init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))))
     );
     vi.stubGlobal("fetch", fn);
-    const e = await new Cheki({ baseUrl: "https://api.test", timeoutMs: 20 }).verify("cbe", "X").catch((x) => x);
-    expect(e).toBeInstanceOf(ChekiTimeoutError);
+    const e = await new Chek({ baseUrl: "https://api.test", timeoutMs: 20 }).verify("cbe", "X").catch((x) => x);
+    expect(e).toBeInstanceOf(ChekTimeoutError);
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
   it("batch over 20 receipts fails client-side without a request", async () => {
     const calls = serve(fx("batch_mixed"));
     const receipts = Array.from({ length: 21 }, (_, i) => ({ bank: "telebirr", reference: `R${i}` }));
-    await expect(client().verifyBatch(receipts)).rejects.toBeInstanceOf(ChekiValidationError);
-    await expect(client().verifyBatch([])).rejects.toBeInstanceOf(ChekiValidationError);
+    await expect(client().verifyBatch(receipts)).rejects.toBeInstanceOf(ChekValidationError);
+    await expect(client().verifyBatch([])).rejects.toBeInstanceOf(ChekValidationError);
     expect(calls).toHaveLength(0);
   });
 
@@ -317,7 +317,7 @@ describe("TS SDK: getReceiptUrl matches /api/receipt validation", () => {
     expect(urlCases.length).toBeGreaterThan(5);
     for (const c of urlCases) {
       if (c.error) {
-        expect(() => client().getReceiptUrl(c.bank, c.reference, c.account), c.name).toThrow(ChekiValidationError);
+        expect(() => client().getReceiptUrl(c.bank, c.reference, c.account), c.name).toThrow(ChekValidationError);
         continue;
       }
       const u = new URL(client().getReceiptUrl(c.bank, c.reference, c.account));

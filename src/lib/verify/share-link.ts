@@ -1,6 +1,6 @@
 /**
  * Re-check links. A shared result is only as good as its source: text that
- * says "verified by cheki" can be typed by anyone, exactly like an edited
+ * says "verified by chek" can be typed by anyone, exactly like an edited
  * screenshot. So the share carries a link instead, holding only what was
  * entered (the receipt link or reference, the bank, and the account digits or
  * phone the bank asks for). Opening it runs the check again with the bank, in
@@ -29,7 +29,7 @@ const MAX_EXTRA = 32;
 
 const LIVE_CODES = new Set(liveBanks.map((b) => b.code));
 
-export function buildShareLink(s: ShareInput, origin = "https://cheki.et"): string {
+export function buildShareLink(s: ShareInput, origin = "https://chek.shees.pro.et"): string {
   const params = new URLSearchParams();
   params.set("r", s.input.trim());
   if (s.bank && LIVE_CODES.has(s.bank)) params.set("b", s.bank);

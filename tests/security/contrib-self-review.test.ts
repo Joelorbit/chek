@@ -24,7 +24,7 @@ describe("tidy", () => {
   });
 
   it("keeps Amharic and other visible text", () => {
-    expect(tidy("ሰላም cheki")).toBe("ሰላም cheki");
+    expect(tidy("ሰላም chek")).toBe("ሰላም chek");
   });
 });
 

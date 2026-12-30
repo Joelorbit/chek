@@ -11,7 +11,7 @@
  *     Date (Java's "Tue Jun 17 17:59:39 EAT 2025"), serviceType.
  *   - December 2025: also TNX-REF (the refNo itself), Destination Bank,
  *     External RefNo, Channel, Total Debit Amount, Service Type, and FULL
- *     account numbers, which cheki masks (first digit and last 4).
+ *     account numbers, which chek masks (first digit and last 4).
  * When the receipt prints TNX-REF it must equal the refNo asked for; the
  * older layout prints no reference, so the bank answering that refNo is the
  * match.

@@ -28,7 +28,7 @@ export function trustPageMetadata(p: TrustPage): Metadata {
       description: p.description,
       type: "website",
       url: `${SITE}${p.path}`,
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "cheki.et" }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "chek.shees.pro.et" }],
     },
     twitter: { card: "summary_large_image", title: p.title, description: p.description },
   };

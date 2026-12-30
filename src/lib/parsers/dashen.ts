@@ -14,6 +14,7 @@
  * PDFs. That host now returns 502, which is why Dashen checks broke.
  * parsePdfText is kept for PDFs users upload or paste.
  */
+import { hasRepeatedLabel } from "../core/ambiguity";
 import { BaseParser } from "./base";
 import type { ParsedReceipt } from "../core/types";
 import { removeScriptsAndStyles, TAG_RE } from "../core/html";
@@ -22,6 +23,33 @@ import { parseMoney } from "../core/money";
 /** Shown when Dashen answers 400/404: it has no receipt for this reference. */
 export const DASHEN_NOT_FOUND =
   "Dashen has no receipt for this reference. Use the FT Ref (e.g. B22WDTI00SAMPLE1), not the longer Transaction Ref.";
+
+/** The fields a payment is judged by. */
+const CRITICAL_LABELS = [
+  "Sender Name:",
+  "Receiver Name:",
+  "Receiver Account Number:",
+  "Transaction Reference:",
+  "Transaction Date:",
+  "Transaction Amount",
+] as const;
+
+/**
+ * The payer types the narrative, and Dashen prints it above the receiver and
+ * the amount, so labels inside it would be read first. Each critical label may
+ * appear once, and the first one after the narrative must be the receiver's
+ * name, which is what Dashen prints there. A label in the narrative breaks one
+ * of the two, including one that the real receipt leaves out.
+ */
+function narrativeHoldsLabels(text: string): boolean {
+  if (hasRepeatedLabel(text, [...CRITICAL_LABELS, "Narrative:"])) return true;
+  const narrativeAt = text.indexOf("Narrative:");
+  if (narrativeAt === -1) return false;
+  const after = CRITICAL_LABELS.map((label) => ({ label, at: text.indexOf(label, narrativeAt) }))
+    .filter((x) => x.at !== -1)
+    .sort((a, b) => a.at - b.at);
+  return after.length > 0 && after[0].label !== "Receiver Name:";
+}
 
 export class DashenParser extends BaseParser {
   readonly bankId = "dashen";
@@ -64,6 +92,8 @@ export class DashenParser extends BaseParser {
     if (!text || !text.includes("Dashen Bank")) {
       return { verified: false };
     }
+
+    if (narrativeHoldsLabels(text)) return { verified: false };
 
     // The Dashen PDF is extracted as one long line by unpdf. We extract values
     // by finding the position of each known label and slicing up to the next label.

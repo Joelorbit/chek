@@ -200,18 +200,18 @@ export function ResultCard({ code, shortName }: { code: string; shortName: strin
   );
 }
 
-/** The cheki wordmark, as the nav sets it. */
+/** The chek wordmark, as the nav sets it. */
 export function Wordmark({ size = 34 }: { size?: number }) {
   return (
     <div style={{ display: "flex", fontFamily: "Inter Display", fontWeight: 700, fontSize: size, letterSpacing: "-0.04em", color: C.ink }}>
-      cheki
+      chek
     </div>
   );
 }
 
 /**
  * The card frame: wordmark top-left, `left` (the headline) and `right` (the
- * product) side by side, cheki.et and an optional quiet note at the foot.
+ * product) side by side, chek.shees.pro.et and an optional quiet note at the foot.
  */
 export function Frame({ left, right, foot }: { left: ReactNode; right?: ReactNode; foot?: ReactNode }) {
   return (
@@ -233,7 +233,7 @@ export function Frame({ left, right, foot }: { left: ReactNode; right?: ReactNod
         {right}
       </div>
       <div style={{ display: "flex", alignItems: "baseline", gap: 20, fontSize: 21, color: C.ink3 }}>
-        <span>cheki.et</span>
+        <span>chek.shees.pro.et</span>
         {foot}
       </div>
     </div>

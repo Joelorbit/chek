@@ -1,5 +1,5 @@
 /**
- * A 422 must say *what it means* as data (ChekiErrorCode), because the
+ * A 422 must say *what it means* as data (ChekErrorCode), because the
  * verdict card classifies on it. Before this contract, the card recovered
  * "failed / pending / mismatch / not found" by regexing the English message,
  * so rewording a gate or parser copy silently changed what a receipt was

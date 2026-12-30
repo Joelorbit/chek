@@ -1,5 +1,5 @@
 /**
- * cheki core - Result types, Receipt entity, errors.
+ * chek core - Result types, Receipt entity, errors.
  *
  * This module has ZERO runtime dependencies. It defines the domain model
  * and the contracts (ports) that adapters implement.
@@ -12,7 +12,7 @@
 
 // ─── Result Type (discriminated union, Matt Pocock style) ───────────
 
-export type Result<T, E = ChekiError> =
+export type Result<T, E = ChekError> =
   | { ok: true; value: T }
   | { ok: false; error: E };
 
@@ -33,16 +33,16 @@ export type Reference = Brand<string, "Reference">;
  * `message` is copy for humans and must never be pattern-matched: rewording
  * a message may not change what a result means.
  *
- *   gate:*     the bank answered, cheki's gate refused to confirm it:
+ *   gate:*     the bank answered, chek's gate refused to confirm it:
  *              amount / reference / party / status map 1:1 to GateFailure.
  *   notFound   the bank has no such receipt.
  *   notFound:otherAccount  BOA files some receipts under the payer's
  *              account, so a miss says which other account to try.
- *   unreadable the bank (or the QR) answered, but not in a shape cheki can
+ *   unreadable the bank (or the QR) answered, but not in a shape chek can
  *              read; it is not a claim that the receipt does not exist.
  *   qrMismatch the QR's own numbers contradict the bank's record.
  */
-export type ChekiErrorCode =
+export type ChekErrorCode =
   | "gate:amount"
   | "gate:reference"
   | "gate:party"
@@ -54,11 +54,11 @@ export type ChekiErrorCode =
   | "qrMismatch";
 
 /** True for the codes that mean "the bank has no such receipt". */
-export function isNotFoundCode(code: ChekiErrorCode | undefined): boolean {
+export function isNotFoundCode(code: ChekErrorCode | undefined): boolean {
   return code === "notFound" || code === "notFound:otherAccount";
 }
 
-export type ChekiError =
+export type ChekError =
   | { kind: "BANK_NOT_SUPPORTED"; bank: string; suggestion?: string; message?: string }
   | { kind: "REF_ERROR"; bank: string; message: string }
   | {
@@ -77,17 +77,17 @@ export type ChekiError =
       kind: "EXTRACTION_ERROR";
       bank: string;
       message: string;
-      /** What this failure means (see ChekiErrorCode). Set by every producer. */
-      code?: ChekiErrorCode;
+      /** What this failure means (see ChekErrorCode). Set by every producer. */
+      code?: ChekErrorCode;
       /** Bank-supplied detail for a code, e.g. the status word a gate:status shows. */
       detail?: string;
       /**
-       * The bank page cheki asked, when the bank answered but did not confirm
+       * The bank page chek asked, when the bank answered but did not confirm
        * the receipt, so anyone can open it and see the bank's answer.
        */
       checkedUrl?: string;
       /**
-       * Internal: cheki failed this before asking the bank (a BOA QR it could
+       * Internal: chek failed this before asking the bank (a BOA QR it could
        * not decrypt or that lacks a checkable reference or account), so it
        * says nothing about the bank's endpoint. Keeps it out of the traffic
        * counters (src/lib/status/traffic.ts); never sent in a response.
@@ -97,7 +97,7 @@ export type ChekiError =
   | { kind: "MISSING_INPUT"; field: string; message: string }
   | { kind: "INTERNAL_ERROR"; message: string };
 
-export function errorToHttpStatus(error: ChekiError): number {
+export function errorToHttpStatus(error: ChekError): number {
   switch (error.kind) {
     case "BANK_NOT_SUPPORTED": return 404;
     case "REF_ERROR": return 400;
@@ -112,7 +112,7 @@ export function errorToHttpStatus(error: ChekiError): number {
   }
 }
 
-export function errorToMessage(error: ChekiError): string {
+export function errorToMessage(error: ChekError): string {
   switch (error.kind) {
     case "BANK_NOT_SUPPORTED":
       if (error.message) return error.message;
@@ -141,7 +141,7 @@ export function errorToMessage(error: ChekiError): string {
  * humans. Built here so a new field is added once and the two routes can
  * never drift apart.
  */
-export function errorPayload(error: ChekiError): Record<string, unknown> {
+export function errorPayload(error: ChekError): Record<string, unknown> {
   return {
     success: false,
     error: errorToMessage(error),
@@ -161,6 +161,11 @@ export interface Receipt {
   bank: string;
   bankCode: string;
   reference: string;
+  /**
+   * The reference as printed on the bank's own record. Absent when the bank
+   * printed none and `reference` is only what the caller asked for.
+   */
+  bankReference?: string;
   sourceUrl: string;
   senderName?: string;
   senderAccount?: string;
@@ -328,16 +333,16 @@ export interface ReceiptFormat {
   id: string;
   status: ReceiptFormatStatus;
   label: string;
-  /** Registered parser that fetches this format. Absent: cheki does not fetch it (not supported yet, or deprecated). */
+  /** Registered parser that fetches this format. Absent: chek does not fetch it (not supported yet, or deprecated). */
   parser?: string;
   /**
-   * Input-only format: cheki reads the reference out of it (on the device or
+   * Input-only format: chek reads the reference out of it (on the device or
    * the server) and checks it through the format with this id, exactly as if
    * the reference had been typed. Never fetched, never proof on its own.
    * Telebirr's receipt QR is one.
    */
   via?: string;
-  /** URL template cheki fetches. Its host is allowlisted when the format has a parser and is not deprecated. */
+  /** URL template chek fetches. Its host is allowlisted when the format has a parser and is not deprecated. */
   endpoint?: string;
   /** URL template of the receipt page people share or open. */
   link?: string;
@@ -362,9 +367,9 @@ export interface ReceiptFormat {
   deprecatedAt?: string;
   replacedBy?: string;
   /**
-   * "verified": checked by cheki against the live endpoint; "observed": seen
+   * "verified": checked by chek against the live endpoint; "observed": seen
    * on real receipts (link shape and content) but not yet fetched from
-   * cheki's server; "inferred": from another source. See evidence.
+   * chek's server; "inferred": from another source. See evidence.
    */
   confidence: "verified" | "observed" | "inferred";
   evidence: string;

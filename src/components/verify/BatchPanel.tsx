@@ -207,7 +207,7 @@ export default function BatchPanel({ files, t, onClear, onPick }: Props) {
     const url = URL.createObjectURL(new Blob([batchCsv(rows)], { type: "text/csv;charset=utf-8" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `cheki-batch-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `chek-batch-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };

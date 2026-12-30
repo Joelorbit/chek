@@ -9,7 +9,7 @@
  */
 import { translations, type Locale } from "./translations";
 
-export const LOCALE_STORAGE_KEY = "cheki-locale";
+export const LOCALE_STORAGE_KEY = "chek-locale";
 export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALES = Object.keys(translations) as Locale[];
 

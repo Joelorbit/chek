@@ -5,7 +5,7 @@
  * Requires: transaction reference (receipt number) + payer phone number
  *
  * Confirmed 2026-10-16 against two real receipts (a wallet-to-wallet "Send
- * Money" and a wallet-to-bank transfer), fetched from cheki's egress outside
+ * Money" and a wallet-to-bank transfer), fetched from chek's egress outside
  * Ethiopia, so the endpoint is not geo-blocked:
  *   - A matching TID/PH pair returns HTTP 200 application/pdf (~0.5 MB, one
  *     page, PDF 1.6) titled "VAT Invoice/ Customer Receipt", CBEBirr.
@@ -26,7 +26,7 @@
  *     still reports the shell as "could not confirm" with the receipt link,
  *     never as "fake", because a typo in the phone gives the same page.
  *
- * The payer and receiver phone numbers are printed in full on the PDF; cheki
+ * The payer and receiver phone numbers are printed in full on the PDF; chek
  * masks them (09****1234) before anything leaves the parser.
  *
  * Text comes in three shapes, all handled by parseText:
@@ -344,6 +344,12 @@ export class CBEBirrParser extends BaseParser {
     if (!input) return { verified: false };
     const text = input.length > MAX_TEXT ? input.slice(0, MAX_TEXT) : input;
     const lower = text.toLowerCase();
+    // The payer's note can wrap onto rows of its own. A party row printed
+    // twice means one of them may be the note, so the receipt is refused.
+    const rows = lower.split("\n").map((l) => l.trim());
+    if (["credit account", "receiver name", "transaction status"].some((l) => rows.filter((r) => r.startsWith(l)).length > 1)) {
+      return { verified: false };
+    }
     const f = CBEBirrParser.lineFields(text);
     const get = (label: string) => clean(f[label.toLowerCase()]);
     // The payer types the note on the Reference row, so it can look like any

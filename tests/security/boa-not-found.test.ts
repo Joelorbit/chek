@@ -1,6 +1,6 @@
 /**
  * When BOA answers but has no receipt: the typed-input hint (try the source
- * account) and the bank page cheki checked (checkedUrl), through the API,
+ * account) and the bank page chek checked (checkedUrl), through the API,
  * the batch route and the verdict card.
  */
 import { describe, it, expect, afterEach, vi } from "vitest";
@@ -57,7 +57,7 @@ describe("BOA not found", () => {
 
   it("POST /api/verify returns 422 with checkedUrl", async () => {
     vi.stubGlobal("fetch", invalid());
-    const res = await verifyPOST(post("https://cheki.et/api/verify", { bank: "boa", reference: "FT26SAMPLE07", accountNumber: "06171" }));
+    const res = await verifyPOST(post("https://chek.shees.pro.et/api/verify", { bank: "boa", reference: "FT26SAMPLE07", accountNumber: "06171" }));
     expect(res.status).toBe(422);
     const body = await res.json();
     expect(body).toMatchObject({ success: false, checkedUrl: CHECKED, code: "notFound:otherAccount" });
@@ -66,7 +66,7 @@ describe("BOA not found", () => {
 
   it("the batch route carries checkedUrl and the code on the failed receipt", async () => {
     vi.stubGlobal("fetch", invalid());
-    const res = await batchPOST(post("https://cheki.et/api/verify/batch", { receipts: [{ bank: "boa", reference: "FT26SAMPLE07", accountNumber: "06171" }] }));
+    const res = await batchPOST(post("https://chek.shees.pro.et/api/verify/batch", { receipts: [{ bank: "boa", reference: "FT26SAMPLE07", accountNumber: "06171" }] }));
     const body = await res.json();
     expect(body.results[0]).toMatchObject({ success: false, status: 422, checkedUrl: CHECKED, code: "notFound:otherAccount" });
   });

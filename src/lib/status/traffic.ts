@@ -8,7 +8,7 @@
  * user agent or error text ever reaches the store; the write function only
  * accepts a known bank id and an outcome from a fixed list.
  *
- *   ok             the bank answered (a receipt, or an answer cheki could not confirm)
+ *   ok             the bank answered (a receipt, or an answer chek could not confirm)
  *   notFound       the bank answered that it has no such receipt
  *   endpointError  the bank refused, failed (5xx) or could not be reached
  *                  (a BOA QR shown decoded-only counts here: BOA did not answer)
@@ -20,7 +20,7 @@
  * no-op. Writes are fire-and-forget with a short timeout: a slow or broken
  * store can never slow down or fail a verification.
  */
-import type { ChekiError, Receipt, Result } from "../core/types";
+import type { ChekError, Receipt, Result } from "../core/types";
 import { isNotFoundCode } from "../core/types";
 import { getAllBanks, getBank } from "../manifest/loader";
 import { getParser, getRegisteredBankIds } from "../parsers/registry";
@@ -28,7 +28,7 @@ import { getParser, getRegisteredBankIds } from "../parsers/registry";
 export const TRAFFIC_OUTCOMES = ["ok", "notFound", "endpointError", "timeout"] as const;
 export type TrafficOutcome = (typeof TRAFFIC_OUTCOMES)[number];
 
-const KEY_PREFIX = "cheki:traffic:v1:";
+const KEY_PREFIX = "chek:traffic:v1:";
 /** Buckets live 8 days: enough for a 24-hour view with room to spare. */
 const TTL_SECONDS = 8 * 24 * 60 * 60;
 const WRITE_TIMEOUT_MS = 1500;
@@ -58,7 +58,7 @@ export function hourBucket(d: Date): string {
  * check never reached a bank (bad input, a QR rejected before any request,
  * unknown bank, internal error).
  */
-export function trafficOutcome(result: Result<Receipt, ChekiError>): TrafficOutcome | undefined {
+export function trafficOutcome(result: Result<Receipt, ChekError>): TrafficOutcome | undefined {
   // A BOA QR shown decoded-only means BOA could not be reached (the verifier
   // only returns it after the lookup's ENDPOINT_ERROR), so it is an endpoint
   // failure, never an answer.
@@ -66,7 +66,7 @@ export function trafficOutcome(result: Result<Receipt, ChekiError>): TrafficOutc
   const e = result.error;
   switch (e.kind) {
     case "EXTRACTION_ERROR":
-      // Failed before any request (a BOA QR cheki could not use): no bank was asked.
+      // Failed before any request (a BOA QR chek could not use): no bank was asked.
       if (e.local) return undefined;
       return isNotFoundCode(e.code) ? "notFound" : "ok";
     case "ENDPOINT_ERROR":
@@ -78,7 +78,7 @@ export function trafficOutcome(result: Result<Receipt, ChekiError>): TrafficOutc
 
 let nameToId: Map<string, string> | undefined;
 
-/** Bank display name (as on ChekiError.bank) -> manifest bank id. */
+/** Bank display name (as on ChekError.bank) -> manifest bank id. */
 function bankIdForName(label: string): string | undefined {
   if (!nameToId) {
     const map = new Map<string, string>();
@@ -103,9 +103,9 @@ function bankIdForName(label: string): string | undefined {
  * the result names wins over the typed one: a receipt's bankCode, or the bank
  * an error is labelled with. The typed bank is kept when the error names the
  * same bank (cbe-new and cbe share a name), and used only when the result
- * names no bank cheki knows.
+ * names no bank chek knows.
  */
-export function trafficBankId(inputBank: string | undefined, result: Result<Receipt, ChekiError>): string | undefined {
+export function trafficBankId(inputBank: string | undefined, result: Result<Receipt, ChekError>): string | undefined {
   const known = (id: string | undefined) => (id && BANK_ID_RE.test(id) && getBank(id) ? getBank(id)!.id : undefined);
   const fromInput = known(inputBank?.trim().toLowerCase());
   if (result.ok) return known(result.value.bankCode?.toLowerCase()) ?? fromInput;
@@ -157,7 +157,7 @@ export function recordTraffic(bankId: string | undefined, outcome: TrafficOutcom
 }
 
 /** Record a verify result without ever delaying or failing the response. */
-export function recordVerifyOutcome(inputBank: string | undefined, result: Result<Receipt, ChekiError>): void {
+export function recordVerifyOutcome(inputBank: string | undefined, result: Result<Receipt, ChekError>): void {
   try {
     if (!trafficStore()) return;
     const p = recordTraffic(trafficBankId(inputBank, result), trafficOutcome(result));

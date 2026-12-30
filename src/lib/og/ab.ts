@@ -4,8 +4,8 @@
  * Platforms (Telegram, WhatsApp, X, Facebook) fetch og:image once per URL and
  * cache it, so the split is by link, not by visitor:
  *
- *   https://cheki.et/?v=a   -> OG_AB.a card
- *   https://cheki.et/?v=b   -> OG_AB.b card
+ *   https://chek.shees.pro.et/?v=a   -> OG_AB.a card
+ *   https://chek.shees.pro.et/?v=b   -> OG_AB.b card
  *
  * next.config.ts rewrites those to /ab/{a,b} (the URL in the address bar stays
  * "/?v=a"). The page is the normal home page, noindexed with canonical "/".

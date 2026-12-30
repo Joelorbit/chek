@@ -4,7 +4,7 @@
  *
  * Hysteresis, so one transient failure never paints a bank down for a day:
  *
- *   a good run                      -> live (in-development for a bank cheki does not check yet)
+ *   a good run                      -> live (in-development for a bank chek does not check yet)
  *   1 failed run (after a good one) -> degraded
  *   2+ failed runs in a row         -> down
  *

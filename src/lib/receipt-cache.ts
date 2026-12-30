@@ -6,7 +6,7 @@
  * round trip to a bank endpoint that may be slow, rate-limited, or geo-blocked,
  * so repeat checks are served from memory instead.
  *
- * Deliberately pulls in no third-party dependency. cheki must stay runnable
+ * Deliberately pulls in no third-party dependency. chek must stay runnable
  * with `docker-compose up` and free on a serverless host, so this is a plain
  * per-process Map, not Redis and not a database. It warms per instance and
  * resets on cold start, which is the right trade for an immutable-value cache:
@@ -34,17 +34,17 @@ interface CacheStore {
 }
 
 /** Survive Next.js dev HMR and duplicated module instances. */
-const globalStore = globalThis as unknown as { __chekiReceiptCache?: CacheStore };
+const globalStore = globalThis as unknown as { __chekReceiptCache?: CacheStore };
 
 function store(): CacheStore {
-  if (!globalStore.__chekiReceiptCache) {
-    globalStore.__chekiReceiptCache = { map: new Map(), hits: 0, misses: 0, evictions: 0 };
+  if (!globalStore.__chekReceiptCache) {
+    globalStore.__chekReceiptCache = { map: new Map(), hits: 0, misses: 0, evictions: 0 };
   }
-  return globalStore.__chekiReceiptCache;
+  return globalStore.__chekReceiptCache;
 }
 
 function ttlMs(): number {
-  const raw = process.env.CHEKI_CACHE_TTL_MS;
+  const raw = process.env.CHEK_CACHE_TTL_MS;
   if (raw) {
     const parsed = Number(raw);
     if (Number.isFinite(parsed) && parsed >= 0) return parsed;
@@ -53,7 +53,7 @@ function ttlMs(): number {
 }
 
 function maxEntries(): number {
-  const raw = process.env.CHEKI_CACHE_MAX_ENTRIES;
+  const raw = process.env.CHEK_CACHE_MAX_ENTRIES;
   if (raw) {
     const parsed = Number(raw);
     if (Number.isFinite(parsed) && parsed > 0) return parsed;
@@ -62,7 +62,7 @@ function maxEntries(): number {
 }
 
 function cacheEnabled(): boolean {
-  return process.env.CHEKI_CACHE !== "off";
+  return process.env.CHEK_CACHE !== "off";
 }
 
 /**
@@ -103,7 +103,7 @@ export function verificationCacheKey(input: {
   qrData?: string;
 }): string {
   const read = resolveReference(input);
-  // A URL cheki does not recognise is rejected by the verifier before it
+  // A URL chek does not recognise is rejected by the verifier before it
   // ever fetches, so nothing is ever stored under its key: keep the input
   // as it arrived rather than inventing a canonical form for it.
   return cacheKeyFor(read.kind === "unrecognised-link" ? input : { ...input, ...read.input });

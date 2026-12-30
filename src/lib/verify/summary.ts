@@ -2,7 +2,7 @@
  * The plain-text result a merchant copies, shares or prints.
  *
  * It states who confirmed the payment (the bank's own record), never "verified
- * by cheki": this text gets pasted into chats as proof, and cheki is only the
+ * by chek": this text gets pasted into chats as proof, and chek is only the
  * messenger. Unconfirmed results start with NOT VERIFIED and carry no amount
  * or names (see Verdict.showDetails).
  */

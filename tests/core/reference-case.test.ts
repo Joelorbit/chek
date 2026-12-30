@@ -202,7 +202,7 @@ describe("API routes", () => {
   it("POST /api/verify sends the canonical reference (SDK and API callers get it too)", async () => {
     const urls = notFoundFetch();
     const res = await verifyPOST(
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ bank: "dashen", reference: "b22wdti00sample2" }),
@@ -213,20 +213,20 @@ describe("API routes", () => {
   });
 
   it("GET /api/receipt redirects a lowercase Dashen FT Ref to the uppercase receipt page", async () => {
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=dashen&reference=b22wdti00sample1", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=dashen&reference=b22wdti00sample1", { headers: freshIp() }));
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("https://receipts.dashenbanksc.com/receipt/B22WDTI00SAMPLE1");
   });
 
   it("GET /api/receipt keeps a CBE Receipt ID's case", async () => {
-    const r = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=fHCxExampleRcpt01", { headers: freshIp() }));
+    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=fHCxExampleRcpt01", { headers: freshIp() }));
     expect(r.status).toBe(302);
     expect(r.headers.get("location")).toBe("https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
   });
 
   it("GET /api/receipt takes a lowercase older CBE FT reference as the FT format", async () => {
     const urls = notFoundFetch();
-    await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=cbe&reference=ft26sample01&account=1000000006171", { headers: freshIp() }));
+    await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=ft26sample01&account=1000000006171", { headers: freshIp() }));
     expect(urls[0]).toBe("https://apps.cbe.com.et:100/?id=FT26SAMPLE0100006171");
   });
 });

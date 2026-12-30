@@ -84,7 +84,7 @@ BT /F1 8 Tf 406 231 Td (Fee) Tj ET
 endstream
 endobj
 7 0 obj
-<< /Title (SYNTHETIC CBE Birr receipt - test fixture, not real) /Producer (cheki tests) >>
+<< /Title (SYNTHETIC CBE Birr receipt - test fixture, not real) /Producer (chek tests) >>
 endobj
 xref
 0 8
@@ -99,5 +99,5 @@ xref
 trailer
 << /Size 8 /Root 1 0 R /Info 7 0 R >>
 startxref
-3653
+3652
 %%EOF

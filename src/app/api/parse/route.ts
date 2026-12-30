@@ -22,11 +22,11 @@ const CORS_HEADERS = {
  *   1. Bookmarklet: reads document.documentElement.outerHTML on the bank page,
  *      sends it here with the bank code and page URL.
  *   2. Copy-paste (mobile): user opens the receipt page, selects all, copies,
- *      pastes into cheki's textarea. Input may be plain text (Telebirr, or
+ *      pastes into chek's textarea. Input may be plain text (Telebirr, or
  *      the text of an M-Pesa receipt PDF) or M-Pesa's raw getReceipt JSON
  *      envelope (base64 PDF inside). This endpoint auto-detects the format.
  *
- * This bypasses geo-blocking entirely because cheki's server never contacts
+ * This bypasses geo-blocking entirely because chek's server never contacts
  * the bank. The user's browser is the one that fetched the receipt.
  *
  * Because the content comes from the caller, the result is NEVER verified:
@@ -192,7 +192,7 @@ export async function POST(request: NextRequest) {
           success: false,
           verified: false,
           error: errorMsg,
-          // Same code vocabulary as /api/verify: cheki could not read it,
+          // Same code vocabulary as /api/verify: chek could not read it,
           // which is not a claim that the receipt does not exist.
           code: "unreadable",
           bank: parser.bankName,

@@ -25,7 +25,7 @@
  * (src/lib/qr/dashen.ts). The bank endpoint refuses the raw token, so the
  * reference is decoded first and then looked up like a typed one.
  */
-import type { Result, Receipt, VerifyRequest, ChekiError, ParsedReceipt, BankManifestEntry } from "./types";
+import type { Result, Receipt, VerifyRequest, ChekError, ParsedReceipt, BankManifestEntry } from "./types";
 import { ok, err, isNotFoundCode } from "./types";
 import { getParser, type RegisteredParser } from "../parsers/registry";
 import { getBank, suggestBank } from "../manifest/loader";
@@ -58,8 +58,8 @@ const QR_RECEIPT_NAME = { telebirr: "Telebirr", dashen: "Dashen", wegagen: "Wega
 /** BOA has no receipt under this reference + account pair (typed input). */
 export const BOA_NOT_FOUND =
   "BOA has no receipt with this reference and account. BOA files some receipts under the payer's account: if you entered the receiving account, try the last 5 digits of the source account.";
-/** BOA answered, but not in a shape cheki can read: not a "no record". */
-export const BOA_UNREADABLE = "BOA sent an answer cheki could not read, so the receipt is not confirmed. Try again in a minute.";
+/** BOA answered, but not in a shape chek can read: not a "no record". */
+export const BOA_UNREADABLE = "BOA sent an answer chek could not read, so the receipt is not confirmed. Try again in a minute.";
 /** BOA has no receipt under either account a QR names. */
 export const BOA_QR_NOT_FOUND = "BOA has no receipt for the reference and accounts on this QR code.";
 const MAX_BANK_LENGTH = 32;
@@ -83,7 +83,7 @@ function publicFields(parsed: ParsedReceipt): Omit<ParsedReceipt, "raw" | "verif
 
 
 /**
- * CBE Birr sent an empty receipt page. From cheki's servers that is not proof
+ * CBE Birr sent an empty receipt page. From chek's servers that is not proof
  * of a fake: a real receipt fetched from outside Ethiopia looked the same.
  */
 export const CBEBIRR_EMPTY_SHELL_MESSAGE =
@@ -95,7 +95,7 @@ export const CBEBIRR_EMPTY_SHELL_MESSAGE =
  * errorToMessage appends the link.
  */
 export const LOCAL_ONLY_MESSAGE =
-  "This receipt link only opens on Ethiopian networks, so cheki's server can't check it. Open it on a phone on an Ethiopian network and compare the amount, the receiver and the date:";
+  "This receipt link only opens on Ethiopian networks, so chek's server can't check it. Open it on a phone on an Ethiopian network and compare the amount, the receiver and the date:";
 
 /** Siinqee's page answered, but not with a successful receipt for this reference. */
 export const SIINQEE_NOT_CONFIRMED =
@@ -106,7 +106,7 @@ export class Verifier {
    * Verify a single receipt. Never throws: unexpected failures become
    * INTERNAL_ERROR so one bad item cannot sink a batch.
    */
-  async verify(request: VerifyRequest): Promise<Result<Receipt, ChekiError>> {
+  async verify(request: VerifyRequest): Promise<Result<Receipt, ChekError>> {
     const startTime = Date.now();
     try {
       return await this.resolve(request, startTime, 0);
@@ -119,8 +119,8 @@ export class Verifier {
    * Verify multiple receipts, at most BATCH_CONCURRENCY at a time, keeping
    * the input order.
    */
-  async verifyBatch(requests: VerifyRequest[]): Promise<Result<Receipt, ChekiError>[]> {
-    const results: Result<Receipt, ChekiError>[] = new Array(requests.length);
+  async verifyBatch(requests: VerifyRequest[]): Promise<Result<Receipt, ChekError>[]> {
+    const results: Result<Receipt, ChekError>[] = new Array(requests.length);
     let next = 0;
     const worker = async () => {
       while (next < requests.length) {
@@ -141,7 +141,7 @@ export class Verifier {
    * src/lib/reference-input.ts, which is the one place that reads a link
    * and the one place that canonicalises a reference.
    */
-  private async resolve(request: VerifyRequest, startTime: number, depth: number): Promise<Result<Receipt, ChekiError>> {
+  private async resolve(request: VerifyRequest, startTime: number, depth: number): Promise<Result<Receipt, ChekError>> {
     if (depth > 2) {
       return err({ kind: "MISSING_INPUT", field: "reference", message: "Could not resolve this receipt." });
     }
@@ -198,7 +198,7 @@ export class Verifier {
         return err({
           kind: "MISSING_INPUT",
           field: "qrData",
-          message: "This QR code is not a receipt link cheki recognises.",
+          message: "This QR code is not a receipt link chek recognises.",
         });
       }
       // A link only Ethiopian networks can open (eBirr's transactioninfo
@@ -246,8 +246,8 @@ export class Verifier {
     return this.verifyReference(read.input, startTime);
   }
 
-  /** A receipt link cheki's server cannot open at all: hand the link back, never a verdict. */
-  private localOnly(bankId: string, url: string): Result<Receipt, ChekiError> {
+  /** A receipt link chek's server cannot open at all: hand the link back, never a verdict. */
+  private localOnly(bankId: string, url: string): Result<Receipt, ChekError> {
     const entry = getBank(bankId);
     if (!entry || entry.status !== "live") return err({ kind: "BANK_NOT_SUPPORTED", bank: bankId });
     return err({ kind: "ENDPOINT_ERROR", bank: entry.name, message: LOCAL_ONLY_MESSAGE, fallbackUrl: url });
@@ -261,7 +261,7 @@ export class Verifier {
    * left here is the gates, the fetch, the parse and the verification gate.
    * `input.fromLink` is not read again; it was applied to the reference.
    */
-  private async verifyReference(input: ResolvedReference, startTime: number): Promise<Result<Receipt, ChekiError>> {
+  private async verifyReference(input: ResolvedReference, startTime: number): Promise<Result<Receipt, ChekError>> {
     const bank = input.bank;
     if (!bank) {
       return err({ kind: "MISSING_INPUT", field: "bank", message: "Bank is required." });
@@ -363,11 +363,11 @@ export class Verifier {
     }
 
     // The page that shows what the bank answered: the format's receipt page
-    // when it has one people can open, otherwise the URL cheki fetched. A
+    // when it has one people can open, otherwise the URL chek fetched. A
     // "not found" carries it, so the user can see the bank's own answer.
     const checkedUrl = format?.link ? fillTemplate(format.link, { ref, account, phone }) : fallbackUrl;
     /** The bank answered but did not confirm: say where. A bank that did not answer has nothing to show. */
-    const withCheckedUrl = (e: ChekiError): ChekiError =>
+    const withCheckedUrl = (e: ChekError): ChekError =>
       e.kind === "EXTRACTION_ERROR" && /^https:\/\//i.test(checkedUrl) ? { ...e, checkedUrl } : e;
 
     const fetchResult = await parser.fetchReceipt(ref, account, phone, { fallbackUrl });
@@ -403,6 +403,7 @@ export class Verifier {
       bank: manifestEntry.name,
       bankCode: manifestEntry.id,
       reference: parsed.reference || ref,
+      ...(parsed.reference ? { bankReference: parsed.reference } : {}),
       // The bank's own receipt page when the format has one people can open
       // (CBE's mbreciept link, Dashen's receipt page); otherwise the URL fetched.
       sourceUrl: format?.receiptPage === "redirect" && format.link ? fillTemplate(format.link, { ref, account, phone }) : fallbackUrl,
@@ -418,7 +419,7 @@ export class Verifier {
     contentType: string,
     requestedReference: string,
     receiptUrl?: string
-  ): Promise<Result<ParsedReceipt, ChekiError>> {
+  ): Promise<Result<ParsedReceipt, ChekError>> {
     // Keyed by the parser, not the bank: one bank can have a PDF format
     // (CBE legacy) and a JSON one (CBE current).
     const id = parser.bankId.toLowerCase();
@@ -521,9 +522,9 @@ export class Verifier {
           envelope.reason === "upstream-error"
             ? `M-Pesa did not return a receipt for this transaction number${envelope.description ? ` (${envelope.description})` : ""}. Check the transaction number.`
             : envelope.reason === "too-large"
-              ? "M-Pesa returned a receipt larger than cheki accepts."
+              ? "M-Pesa returned a receipt larger than chek accepts."
               : "M-Pesa did not return a valid receipt.";
-        // The upstream has no such receipt; anything else is an answer cheki
+        // The upstream has no such receipt; anything else is an answer chek
         // could not read.
         return err({ kind: "EXTRACTION_ERROR", bank: manifestEntry.name, message, code: envelope.reason === "upstream-error" ? "notFound" : "unreadable" });
       }
@@ -718,7 +719,7 @@ export class Verifier {
    * one. The decrypted reference and receiver account are only used to look
    * the receipt up at BOA; the result shown is BOA's, not the QR's.
    */
-  private async verifyBoaQr(qrData: string, startTime: number, depth: number): Promise<Result<Receipt, ChekiError>> {
+  private async verifyBoaQr(qrData: string, startTime: number, depth: number): Promise<Result<Receipt, ChekError>> {
     const manifestEntry = getBank("boa");
     const parser = getParser("boa") as BOAParser | undefined;
     if (!manifestEntry || !parser || manifestEntry.status !== "live") {
@@ -762,7 +763,7 @@ export class Verifier {
       });
     }
 
-    const decodedOnly = (): Result<Receipt, ChekiError> =>
+    const decodedOnly = (): Result<Receipt, ChekError> =>
       ok({
         ...publicFields(decoded),
         verified: false,
@@ -805,7 +806,7 @@ export class Verifier {
       if (bySender.ok) lookup = bySender;
     }
     // The typed-input hint (try the other account) does not apply to a QR:
-    // cheki already asked under every full account the QR names.
+    // chek already asked under every full account the QR names.
     if (!lookup.ok && lookup.error.kind === "EXTRACTION_ERROR" && isNotFoundCode(lookup.error.code)) {
       lookup = err({ ...lookup.error, message: BOA_QR_NOT_FOUND, code: "notFound" });
     }

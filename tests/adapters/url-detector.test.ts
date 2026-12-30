@@ -164,7 +164,7 @@ describe("detectBankFromUrl", () => {
     expect(result!.reference).toBe("nib/abc123def");
   });
 
-  it("rejects an eBirr tenant cheki does not know (tenant allowlist)", () => {
+  it("rejects an eBirr tenant chek does not know (tenant allowlist)", () => {
     // It used to fall back to bank "ebirr" with the tenant dropped, which
     // could never verify. Unknown issuers are now rejected outright.
     expect(detectBankFromUrl("https://receipt.ebirr.com/somewhere/abc123def")).toBeNull();

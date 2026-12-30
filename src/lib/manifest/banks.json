@@ -33,13 +33,13 @@
       "v2-",
       "FT (older receipts)"
     ],
-    "description": "Commercial Bank of Ethiopia (CBE) is the largest bank in Ethiopia and the most common settlement rail for Ethiopian businesses. New CBE receipts carry a Receipt ID, shared from the CBE app as a mbreciept.cbe.com.et link or QR code, which cheki checks against CBE's own record without an account number. Older receipts that only show an FT reference still work with the last 8 digits of the receiving account.",
+    "description": "Commercial Bank of Ethiopia (CBE) is the largest bank in Ethiopia and the most common settlement rail for Ethiopian businesses. New CBE receipts carry a Receipt ID, shared from the CBE app as a mbreciept.cbe.com.et link or QR code, which chek checks against CBE's own record without an account number. Older receipts that only show an FT reference still work with the last 8 digits of the receiving account.",
     "referenceFormat": "Receipt ID from the mbreciept.cbe.com.et link or QR code (e.g. fHCxExampleRcpt01, or v2-... on newer receipts). Older receipts: FT followed by 10 letters and digits (e.g. FT26SAMPLE01) plus the last 8 digits of the receiving account.",
     "referenceExample": "https://mbreciept.cbe.com.et/fHCxExampleRcpt01",
     "howToVerify": [
       "Ask for the receipt link or QR code from the CBE app (mbreciept.cbe.com.et/...), or copy its Receipt ID",
-      "Paste the link or Receipt ID into cheki. No account number is needed",
-      "cheki reads the receipt from CBE's own record and shows the sender, receiver, amount and date",
+      "Paste the link or Receipt ID into chek. No account number is needed",
+      "chek reads the receipt from CBE's own record and shows the sender, receiver, amount and date",
       "Older receipt with only an FT reference? Add the last 8 digits of the receiving account"
     ],
     "useCases": [
@@ -51,7 +51,7 @@
     "faq": [
       {
         "q": "What is a CBE Receipt ID?",
-        "a": "New CBE receipts are shared from the CBE app as a link like https://mbreciept.cbe.com.et/fHCxExampleRcpt01, also printed as a QR code. The last part of the link is the Receipt ID. cheki checks it against CBE's own record."
+        "a": "New CBE receipts are shared from the CBE app as a link like https://mbreciept.cbe.com.et/fHCxExampleRcpt01, also printed as a QR code. The last part of the link is the Receipt ID. chek checks it against CBE's own record."
       },
       {
         "q": "Do I need an account number to verify a CBE receipt?",
@@ -59,16 +59,16 @@
       },
       {
         "q": "Can I still verify an older CBE FT reference?",
-        "a": "cheki still tries it: enter the FT reference (e.g. FT26SAMPLE01) and the last 8 digits of the receiving account. CBE's older receipt host is often unreachable, so if that check fails, ask the sender for the receipt link from the CBE app."
+        "a": "chek still tries it: enter the FT reference (e.g. FT26SAMPLE01) and the last 8 digits of the receiving account. CBE's older receipt host is often unreachable, so if that check fails, ask the sender for the receipt link from the CBE app."
       },
       {
         "q": "Does CBE charge for receipt verification?",
-        "a": "No. CBE's receipt pages are public. cheki reads them for free; check.et and verify.et charge for the same lookup."
+        "a": "No. CBE's receipt pages are public. chek reads them for free; check.et and verify.et charge for the same lookup."
       }
     ],
     "seo": {
       "title": "CBE Receipt Check Online: Free, Verified With CBE's Record",
-      "description": "CBE receipt check online, free: paste the mbreciept.cbe.com.et link, Receipt ID or QR and cheki checks it with CBE's own record. Spot fakes. No signup.",
+      "description": "CBE receipt check online, free: paste the mbreciept.cbe.com.et link, Receipt ID or QR and chek checks it with CBE's own record. Spot fakes. No signup.",
       "keywords": [
         "cbe receipt check",
         "CBE receipt verification",
@@ -114,7 +114,7 @@
         "receiptPage": "redirect",
         "since": "2026-06",
         "confidence": "verified",
-        "evidence": "On 2026-12-24 mb.cbe.com.et/api/v1/transactions/public/transaction-detail began answering HTTP 403 'APP_IS_SUSPENDED' (cheki probe). CBE's receipt page script now reads mbreciept.cbe.com.et/api/receipt/{id}; that address answered made-up ids with HTTP 502 JSON 'Could not retrieve the transaction. Please try again later.' (cheki, 2026-12-24). A real CBE-to-CBE receipt was read through it on 2026-12-25 (status COMPLETED). Another verifier reports it serves only recent receipts (about the last day).",
+        "evidence": "On 2026-12-24 mb.cbe.com.et/api/v1/transactions/public/transaction-detail began answering HTTP 403 'APP_IS_SUSPENDED' (chek probe). CBE's receipt page script now reads mbreciept.cbe.com.et/api/receipt/{id}; that address answered made-up ids with HTTP 502 JSON 'Could not retrieve the transaction. Please try again later.' (chek, 2026-12-24). A real CBE-to-CBE receipt was read through it on 2026-12-25 (status COMPLETED). Another verifier reports it serves only recent receipts (about the last day).",
         "notes": "Shared from the CBE app as a link or QR code. Tokens look like fHCx... (v1) or v2-... (v2). No account number is needed. A link on the old mb.cbe.com.et API host carries the same token and is read the same way."
       },
       {
@@ -147,7 +147,7 @@
         "receiptPage": "pdf",
         "replacedBy": "cbe-receipt-id",
         "confidence": "inferred",
-        "evidence": "Status inferred: another verifier reports apps.cbe.com.et unreachable since July 2026; cheki's egress could not connect on 2026-10-11 (CONNECT 502), while a repo probe on 2026-10-10 got the 404 'You Are Not Allowed to See This Data' page. Not proven shut down, so cheki still tries it.",
+        "evidence": "Status inferred: another verifier reports apps.cbe.com.et unreachable since July 2026; chek's egress could not connect on 2026-10-11 (CONNECT 502), while a repo probe on 2026-10-10 got the 404 'You Are Not Allowed to See This Data' page. Not proven shut down, so chek still tries it.",
         "notes": "Older receipts and SMS that only show an FT reference. Also reached from dashed mbreciept links (mbreciept.cbe.com.et/FT...-12345678), which carry the FT reference and the 8-digit suffix (link shape inferred from another verifier).",
         "missingHint": "This looks like an older CBE FT reference. Paste the receipt link or Receipt ID from the CBE app, or add the last 8 digits of the receiving account."
       }
@@ -156,8 +156,8 @@
       {
         "date": "2026-06-18",
         "formatId": "cbe-receipt-id",
-        "change": "cheki added CBE share-link receipts (mbreciept.cbe.com.et, read through the mb.cbe.com.et JSON API).",
-        "source": "cheki commit e61ca2b"
+        "change": "chek added CBE share-link receipts (mbreciept.cbe.com.et, read through the mb.cbe.com.et JSON API).",
+        "source": "chek commit e61ca2b"
       },
       {
         "date": "2026-07",
@@ -169,19 +169,19 @@
         "date": "2026-10-10",
         "formatId": "cbe-ft-pdf",
         "change": "Repo probe: apps.cbe.com.et:100 answered an unknown id with HTTP 404 'You Are Not Allowed to See This Data'.",
-        "source": "cheki probe, Oregon US"
+        "source": "chek probe, Oregon US"
       },
       {
         "date": "2026-10-11",
         "formatId": "cbe-ft-pdf",
-        "change": "cheki leads with the Receipt ID; FT reference + account is kept as a legacy format. cheki's egress could not connect to apps.cbe.com.et:100.",
-        "source": "cheki probe"
+        "change": "chek leads with the Receipt ID; FT reference + account is kept as a legacy format. chek's egress could not connect to apps.cbe.com.et:100.",
+        "source": "chek probe"
       },
       {
         "date": "2026-12-24",
         "formatId": "cbe-receipt-id",
-        "change": "CBE's JSON API at mb.cbe.com.et answers HTTP 403 'Application Suspended'. cheki reads Receipt IDs from mbreciept.cbe.com.et/api/receipt/{id}, the address CBE's receipt page now calls. An id it returns nothing for answers HTTP 502 'Could not retrieve the transaction'.",
-        "source": "cheki probe and CBE's receipt page script"
+        "change": "CBE's JSON API at mb.cbe.com.et answers HTTP 403 'Application Suspended'. chek reads Receipt IDs from mbreciept.cbe.com.et/api/receipt/{id}, the address CBE's receipt page now calls. An id it returns nothing for answers HTTP 502 'Could not retrieve the transaction'.",
+        "source": "chek probe and CBE's receipt page script"
       }
     ]
   },
@@ -214,14 +214,14 @@
       "DEP",
       "DF"
     ],
-    "description": "Telebirr is Ethio Telecom's mobile money service and the most widely used digital wallet in Ethiopia. Telebirr receipts are published as public HTML pages at a URL containing only the transaction number. The page only answers Ethiopian networks and blocks cloud servers, so cheki.et opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.",
+    "description": "Telebirr is Ethio Telecom's mobile money service and the most widely used digital wallet in Ethiopia. Telebirr receipts are published as public HTML pages at a URL containing only the transaction number. The page only answers Ethiopian networks and blocks cloud servers, so chek.shees.pro.et opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.",
     "referenceFormat": "2-3 letter prefix followed by 6-8 alphanumeric characters (e.g. DET0SAMPLE, CHQ0SAMPLE)",
     "referenceExample": "DET0SAMPLE",
     "howToVerify": [
       "Get the transaction number from the customer's Telebirr SMS or receipt, or scan or upload the Payment QR Code on the Telebirr receipt",
       "The transaction number is 10 letters and digits starting with a 2-3 letter prefix (DET, CHQ, DAB, DJA, DEL, ADQ, etc.)",
-      "Telebirr blocks cloud servers, so cheki opens Telebirr's official receipt page for that number. Check the amount, the receiver's name and the date there",
-      "The receipt QR only holds the transaction number: cheki reads it and handles it exactly like a typed one. A QR on its own is never proof of payment."
+      "Telebirr blocks cloud servers, so chek opens Telebirr's official receipt page for that number. Check the amount, the receiver's name and the date there",
+      "The receipt QR only holds the transaction number: chek reads it and handles it exactly like a typed one. A QR on its own is never proof of payment."
     ],
     "useCases": [
       "Shops confirming Telebirr payments at the counter",
@@ -236,19 +236,19 @@
       },
       {
         "q": "Can I scan the QR code on a Telebirr receipt?",
-        "a": "Yes. Scan or upload the Payment QR Code on the Telebirr receipt and cheki reads the transaction number out of it, then opens Telebirr's official receipt page for that number, exactly as if you had typed it. The QR only contains the transaction number (no amount and no names), so it is not proof of payment on its own: only Telebirr's receipt record confirms a payment."
+        "a": "Yes. Scan or upload the Payment QR Code on the Telebirr receipt and chek reads the transaction number out of it, then opens Telebirr's official receipt page for that number, exactly as if you had typed it. The QR only contains the transaction number (no amount and no names), so it is not proof of payment on its own: only Telebirr's receipt record confirms a payment."
       },
       {
-        "q": "Why doesn't cheki.et check Telebirr receipts itself?",
-        "a": "Telebirr's receipt page (transactioninfo.ethiotelecom.et) only answers Ethiopian networks and blocks cloud servers, cheki.et's included. So cheki.et opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live."
+        "q": "Why doesn't chek.shees.pro.et check Telebirr receipts itself?",
+        "a": "Telebirr's receipt page (transactioninfo.ethiotelecom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live."
       },
       {
-        "q": "Can I self-host cheki for Telebirr verification?",
-        "a": "Yes. A cheki server on an Ethiopian network reaches Telebirr's receipt page and checks it directly. See the Docker self-hosting guide in the GitHub repository."
+        "q": "Can I self-host chek for Telebirr verification?",
+        "a": "Yes. A chek server on an Ethiopian network reaches Telebirr's receipt page and checks it directly. See the Docker self-hosting guide in the GitHub repository."
       },
       {
         "q": "Is Telebirr receipt verification free?",
-        "a": "Yes. The Telebirr receipt URL is public and returns an HTML page with transaction details. check.et and verify.et charge you for fetching this same URL; cheki is free."
+        "a": "Yes. The Telebirr receipt URL is public and returns an HTML page with transaction details. check.et and verify.et charge you for fetching this same URL; chek is free."
       }
     ],
     "seo": {
@@ -289,7 +289,7 @@
         ],
         "responseType": "html",
         "confidence": "verified",
-        "evidence": "Live cheki parser. Geo-blocked: not probed from CI.",
+        "evidence": "Live chek parser. Geo-blocked: not probed from CI.",
         "notes": "Also reached from the receipt QR (format telebirr-receipt-qr), which only names the transaction number."
       },
       {
@@ -306,15 +306,15 @@
         "responseType": "html",
         "confidence": "verified",
         "evidence": "Decoded from a real Telebirr receipt (2026-10-10): base64 of an ASCII hex string; EMVCo-style TLV over the hex characters (tag, 2-digit decimal length): 80 (unknown, 9 bytes), 81 (byte TLV whose tag 00 is the 10-character transaction number in ASCII), 63 = CRC-16/CCITT-FALSE over the preceding characters including \"6304\", as emitted (case-sensitive). The CRC validated. Test fixtures are synthetic.",
-        "notes": "Input only, never fetched and never proof of payment: cheki reads the transaction number out of the QR (on the device, or from qrData in the API) and checks it through telebirr-receipt-html exactly like a typed one. Nothing else in the QR is used."
+        "notes": "Input only, never fetched and never proof of payment: chek reads the transaction number out of the QR (on the device, or from qrData in the API) and checks it through telebirr-receipt-html exactly like a typed one. Nothing else in the QR is used."
       }
     ],
     "endpointHistory": [
       {
         "date": "2026-10-12",
         "formatId": "telebirr-receipt-qr",
-        "change": "cheki reads the Payment QR Code on Telebirr receipts (base64 → hex → TLV, tag 81/00 = transaction number, CRC-16/CCITT-FALSE checked) and checks the number like a typed reference. Before this the QR was not recognised. DJA added to the known transaction-number prefixes.",
-        "source": "cheki, from a real Telebirr receipt (not committed; fixtures are synthetic)"
+        "change": "chek reads the Payment QR Code on Telebirr receipts (base64 → hex → TLV, tag 81/00 = transaction number, CRC-16/CCITT-FALSE checked) and checks the number like a typed reference. Before this the QR was not recognised. DJA added to the known transaction-number prefixes.",
+        "source": "chek, from a real Telebirr receipt (not committed; fixtures are synthetic)"
       }
     ]
   },
@@ -349,13 +349,13 @@
     "refPrefixes": [
       "Various"
     ],
-    "description": "Bank of Abyssinia (BOA) is one of Ethiopia's largest private banks. BOA publishes receipt data as JSON via a public API endpoint that requires the transaction reference and the last 5 digits of the account on the receipt. A full BOA slip link (cs.bankofabyssinia.com/slip/?trx=...) can carry both: cheki splits the reference and the 5 digits out of it. The receipt QR code is AES-256-CBC encrypted with a key that ships in BOA's own receipt app, so a decrypted QR proves nothing on its own: cheki reads the reference and account from it, then asks BOA for the receipt. If BOA cannot be reached, the result is marked as decoded from the QR and not confirmed.",
+    "description": "Bank of Abyssinia (BOA) is one of Ethiopia's largest private banks. BOA publishes receipt data as JSON via a public API endpoint that requires the transaction reference and the last 5 digits of the account on the receipt. A full BOA slip link (cs.bankofabyssinia.com/slip/?trx=...) can carry both: chek splits the reference and the 5 digits out of it. The receipt QR code is AES-256-CBC encrypted with a key that ships in BOA's own receipt app, so a decrypted QR proves nothing on its own: chek reads the reference and account from it, then asks BOA for the receipt. If BOA cannot be reached, the result is marked as decoded from the QR and not confirmed.",
     "referenceFormat": "Alphanumeric reference starting with 2 letters (varies by transaction type). Inter-bank transfers use FT references (e.g., FT25SAMPLE06).",
     "referenceExample": "AB12345678",
     "howToVerify": [
-      "Scan the QR code on the receipt with cheki's camera scanner, or upload a screenshot. No account number to type: the QR supplies the reference and the accounts",
+      "Scan the QR code on the receipt with chek's camera scanner, or upload a screenshot. No account number to type: the QR supplies the reference and the accounts",
       "No QR? Paste the BOA slip link (cs.bankofabyssinia.com/slip/?trx=...). As a fallback, enter the reference and the last 5 digits of the account on the receipt",
-      "cheki asks BOA's own record for the receipt. From a QR it asks under the receiving account first and, if BOA has no record there and the QR carries a full, different source account, once more under that",
+      "chek asks BOA's own record for the receipt. From a QR it asks under the receiving account first and, if BOA has no record there and the QR carries a full, different source account, once more under that",
       "Green means BOA's record confirmed it. No record means not confirmed. If BOA cannot be reached, a QR result is shown as decoded only, never verified"
     ],
     "useCases": [
@@ -368,7 +368,7 @@
     "faq": [
       {
         "q": "Does BOA verification require Selenium or a headless browser?",
-        "a": "No. cheki reads BOA's public JSON slip endpoint directly, so it works in serverless environments without a browser."
+        "a": "No. chek reads BOA's public JSON slip endpoint directly, so it works in serverless environments without a browser."
       },
       {
         "q": "What information do I need to verify a BOA transaction?",
@@ -376,11 +376,11 @@
       },
       {
         "q": "Can I verify inter-bank BOA transfers (sent to CBE or other banks)?",
-        "a": "cheki checks them like any BOA receipt: scan the QR code, and cheki asks BOA under the receiving account and then the source account the QR names. We have not confirmed whether BOA's slip endpoint returns inter-bank transfers. If BOA has no record, cheki shows that the receipt was not confirmed, so confirm the payment another way before you hand anything over. See our BOA QR code guide for details."
+        "a": "chek checks them like any BOA receipt: scan the QR code, and chek asks BOA under the receiving account and then the source account the QR names. We have not confirmed whether BOA's slip endpoint returns inter-bank transfers. If BOA has no record, chek shows that the receipt was not confirmed, so confirm the payment another way before you hand anything over. See our BOA QR code guide for details."
       },
       {
         "q": "How does BOA QR code verification work?",
-        "a": "BOA receipt QR codes hold the transaction details, encrypted with AES-256-CBC. The key ships in BOA's public receipt web app, so anyone can make a QR that decrypts cleanly. cheki decrypts the QR server-side only to read the reference and account, then asks BOA for the receipt. Green comes only from BOA's record, and a QR whose amount disagrees with it fails. See our BOA QR code guide for details."
+        "a": "BOA receipt QR codes hold the transaction details, encrypted with AES-256-CBC. The key ships in BOA's public receipt web app, so anyone can make a QR that decrypts cleanly. chek decrypts the QR server-side only to read the reference and account, then asks BOA for the receipt. Green comes only from BOA's record, and a QR whose amount disagrees with it fails. See our BOA QR code guide for details."
       },
       {
         "q": "Is the BOA receipt endpoint public?",
@@ -388,7 +388,7 @@
       },
       {
         "q": "Is BOA QR code verification secure?",
-        "a": "The QR on its own is not: the AES key is public in BOA's web app, so anyone can decrypt or forge a QR. That is why cheki never shows a decoded QR as verified. It asks BOA, and only BOA's record turns a result green. If BOA cannot be reached, the result is decoded only, which is not proof of payment."
+        "a": "The QR on its own is not: the AES key is public in BOA's web app, so anyone can decrypt or forge a QR. That is why chek never shows a decoded QR as verified. It asks BOA, and only BOA's record turns a result green. If BOA cannot be reached, the result is decoded only, which is not proof of payment."
       }
     ],
     "seo": {
@@ -434,8 +434,8 @@
         ],
         "responseType": "json",
         "confidence": "verified",
-        "evidence": "Unknown reference answers HTTP 200 JSON 'Invalid reference number' (cheki, 2026-10-10). Another verifier reads the same endpoint. Slip links (cs.bankofabyssinia.com/slip/?trx=) carry the same id, {reference}{5 digits}. On a fee receipt with no receiver, the 5 digits were the source account's (cheki, 2026-10-12), so they are not always the receiving account.",
-        "notes": "The receipt QR code names the reference and the accounts, so cheki reads both from it and asks BOA. Whether BOA's endpoint returns inter-bank transfers is unconfirmed.",
+        "evidence": "Unknown reference answers HTTP 200 JSON 'Invalid reference number' (chek, 2026-10-10). Another verifier reads the same endpoint. Slip links (cs.bankofabyssinia.com/slip/?trx=) carry the same id, {reference}{5 digits}. On a fee receipt with no receiver, the 5 digits were the source account's (chek, 2026-10-12), so they are not always the receiving account.",
+        "notes": "The receipt QR code names the reference and the accounts, so chek reads both from it and asks BOA. Whether BOA's endpoint returns inter-bank transfers is unconfirmed.",
         "missingHint": "This BOA receipt needs the last 5 digits of the account on the receipt. A full BOA slip link that ends with them also works."
       }
     ]
@@ -447,7 +447,7 @@
     "type": "mobile",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: M-Pesa's receipt format is taken from other open-source verifiers. cheki has not yet verified a real M-Pesa receipt, so treat a result as provisional until one confirms the parser.",
+    "betaNote": "Beta: M-Pesa's receipt format is taken from other open-source verifiers. chek has not yet verified a real M-Pesa receipt, so treat a result as provisional until one confirms the parser.",
     "parser": "mpesa",
     "responseType": "pdf-in-json",
     "requiresAccount": false,
@@ -456,7 +456,7 @@
     "geoBlocked": true,
     "color": "#00A651",
     "initials": "MP",
-    "notes": "Beta. Geo-blocked from non-Ethiopian IPs. The endpoint answers with a JSON envelope {responseCode, responseDescription, base64Data} whose base64Data is the receipt PDF; cheki decodes it (5 MB cap) and reads the PDF text. Inferred from other open-source verifiers; not yet confirmed with a real receipt.",
+    "notes": "Beta. Geo-blocked from non-Ethiopian IPs. The endpoint answers with a JSON envelope {responseCode, responseDescription, base64Data} whose base64Data is the receipt PDF; chek decodes it (5 MB cap) and reads the PDF text. Inferred from other open-source verifiers; not yet confirmed with a real receipt.",
     "refPattern": {
       "source": "^[A-Z]{2}\\d{6}",
       "flags": "i"
@@ -464,12 +464,12 @@
     "refPrefixes": [
       "Various"
     ],
-    "description": "M-Pesa Ethiopia is Safaricom's mobile money service operating in Ethiopia. Its public receipt API answers with a small JSON envelope that carries the receipt as a PDF. The API only answers Ethiopian networks and blocks cloud servers, so cheki.et gives you the official receipt link to check the amount and receiver yourself. Direct checks return once a local relay is live. M-Pesa support is in beta until a real receipt confirms the parser.",
+    "description": "M-Pesa Ethiopia is Safaricom's mobile money service operating in Ethiopia. Its public receipt API answers with a small JSON envelope that carries the receipt as a PDF. The API only answers Ethiopian networks and blocks cloud servers, so chek.shees.pro.et gives you the official receipt link to check the amount and receiver yourself. Direct checks return once a local relay is live. M-Pesa support is in beta until a real receipt confirms the parser.",
     "referenceFormat": "Alphanumeric reference (typically 2 letters followed by 6+ digits)",
     "referenceExample": "SE12345678",
     "howToVerify": [
       "Get the transaction number from the customer's M-Pesa SMS or receipt",
-      "M-Pesa blocks cloud servers, so cheki gives you the official M-Pesa receipt link for that number",
+      "M-Pesa blocks cloud servers, so chek gives you the official M-Pesa receipt link for that number",
       "Open it on a phone on an Ethiopian network and check the amount, the receiver's name and the date"
     ],
     "useCases": [
@@ -480,12 +480,12 @@
     ],
     "faq": [
       {
-        "q": "Why doesn't cheki.et check M-Pesa receipts itself?",
-        "a": "M-Pesa's receipt API (m-pesabusiness.safaricom.et) only answers Ethiopian networks and blocks cloud servers, cheki.et's included. So cheki.et gives you the official receipt link to check the amount and receiver yourself. Direct checks return once a local relay is live."
+        "q": "Why doesn't chek.shees.pro.et check M-Pesa receipts itself?",
+        "a": "M-Pesa's receipt API (m-pesabusiness.safaricom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et gives you the official receipt link to check the amount and receiver yourself. Direct checks return once a local relay is live."
       },
       {
         "q": "Is M-Pesa receipt verification free?",
-        "a": "Yes. The M-Pesa receipt API is public: it returns the receipt as a PDF inside a JSON response. check.et and verify.et charge for accessing this same endpoint; cheki is free. M-Pesa support is in beta until a real receipt confirms cheki's parser."
+        "a": "Yes. The M-Pesa receipt API is public: it returns the receipt as a PDF inside a JSON response. check.et and verify.et charge for accessing this same endpoint; chek is free. M-Pesa support is in beta until a real receipt confirms chek's parser."
       },
       {
         "q": "What information do I need to verify an M-Pesa transaction?",
@@ -494,7 +494,7 @@
     ],
     "seo": {
       "title": "M-Pesa Ethiopia Receipt Check Online: Free",
-      "description": "Check an M-Pesa Ethiopia receipt by transaction ID: cheki opens Safaricom's official receipt page so you can confirm the amount, receiver and date. Free, no signup.",
+      "description": "Check an M-Pesa Ethiopia receipt by transaction ID: chek opens Safaricom's official receipt page so you can confirm the amount, receiver and date. Free, no signup.",
       "keywords": [
         "m-pesa receipt check",
         "M-Pesa receipt verification",
@@ -525,12 +525,12 @@
         ],
         "responseType": "pdf-in-json",
         "confidence": "inferred",
-        "evidence": "Geo-blocked, not probed by cheki. Five independent open-source verifiers read the answer as a JSON envelope {responseCode, responseDescription, base64Data} with responseCode \"0\" on success and base64Data a PDF: Vixen878/verifier-api (src/services/verifyMpesa.ts), nahom-d54/tx-verify (src/providers/mpesa.ts), nahom-d54/veri-py, kira-coding/kira-verify-opensource (MpesaVerifier.php), matthias22m/transaction-verify; another verifier tags it mpesa-pdf (PDF parsed). PDF labels (TRANSACTION ID, SENDER/PAYER NAME, RECEIPT NO / PAYMENT DATE / SETTLED AMOUNT, TOTAL, ...) come from tx-verify and verifier-api. No source reads flat JSON fields.",
+        "evidence": "Geo-blocked, not probed by chek. Five independent open-source verifiers read the answer as a JSON envelope {responseCode, responseDescription, base64Data} with responseCode \"0\" on success and base64Data a PDF: Vixen878/verifier-api (src/services/verifyMpesa.ts), nahom-d54/tx-verify (src/providers/mpesa.ts), nahom-d54/veri-py, kira-coding/kira-verify-opensource (MpesaVerifier.php), matthias22m/transaction-verify; another verifier tags it mpesa-pdf (PDF parsed). PDF labels (TRANSACTION ID, SENDER/PAYER NAME, RECEIPT NO / PAYMENT DATE / SETTLED AMOUNT, TOTAL, ...) come from tx-verify and verifier-api. No source reads flat JSON fields.",
         "headers": {
           "Accept": "application/json, text/plain, */*",
           "Referer": "https://m-pesabusiness.safaricom.et/"
         },
-        "notes": "Beta until a real receipt verifies. cheki's fixture is synthetic (tests/fixtures/mpesa)."
+        "notes": "Beta until a real receipt verifies. chek's fixture is synthetic (tests/fixtures/mpesa)."
       }
     ],
     "headers": {
@@ -547,8 +547,8 @@
       {
         "date": "2026-10-11",
         "formatId": "mpesa-getreceipt",
-        "change": "cheki reads the envelope and its PDF instead of flat JSON fields (which no source shows the endpoint returning). M-Pesa labelled beta until a real receipt verifies.",
-        "source": "cheki (inferred from other verifiers' source; not probed, geo-blocked)"
+        "change": "chek reads the envelope and its PDF instead of flat JSON fields (which no source shows the endpoint returning). M-Pesa labelled beta until a real receipt verifies.",
+        "source": "chek (inferred from other verifiers' source; not probed, geo-blocked)"
       }
     ]
   },
@@ -575,12 +575,12 @@
     "color": "#0066B3",
     "initials": "DB",
     "notes": "Current: receipts.dashenbanksc.com/receipt/{FT Ref} (HTML; an unknown ref answers HTTP 400 JSON 'Transaction not found'). Deprecated: receipt.dashensuperapp.com / api.dashensuperapp.com PDFs (502 since 2026-10-10); old links are still read for their FT Ref.",
-    "description": "Dashen Bank publishes every transfer receipt as a public web page. cheki reads it with only the FT Ref, for both within-Dashen and other-bank transfers.",
+    "description": "Dashen Bank publishes every transfer receipt as a public web page. chek reads it with only the FT Ref, for both within-Dashen and other-bank transfers.",
     "referenceFormat": "16-character FT Ref shown in the Dashen app (also labelled Transaction Reference on the web receipt), e.g. B22WDTI00SAMPLE1. Do not use the longer Transaction Ref / Transfer Reference.",
     "referenceExample": "B22WDTI00SAMPLE1",
     "howToVerify": [
       "Get the FT Ref from the Dashen receipt or app screen (e.g. B22WDTI00SAMPLE1)",
-      "cheki fetches the official receipt page from receipts.dashenbanksc.com",
+      "chek fetches the official receipt page from receipts.dashenbanksc.com",
       "Sender, receiver, amount, date and reference are read from Dashen's own record and returned as structured JSON"
     ],
     "useCases": [
@@ -640,7 +640,7 @@
         "responseType": "html",
         "receiptPage": "redirect",
         "confidence": "verified",
-        "evidence": "HTML receipt parsed from a real receipt (cheki, 2026-10-10); an unknown FT Ref answers HTTP 400 application/json 'Transaction not found' (cheki, 2026-10-11).",
+        "evidence": "HTML receipt parsed from a real receipt (chek, 2026-10-10); an unknown FT Ref answers HTTP 400 application/json 'Transaction not found' (chek, 2026-10-11).",
         "notes": "The FT Ref is 16 letters and digits. The app's longer Transaction Ref / Transfer Reference (WDTI..., OBTI...) is rejected."
       },
       {
@@ -657,7 +657,7 @@
         "responseType": "html",
         "confidence": "verified",
         "evidence": "Decoded from three real Dashen Bank Super App receipts (2026-11): 81 characters, 'superappreceipt_' + 32 hex + '.' + 32 hex, where the first half XOR a fixed 16-byte key yields the 16-character FT Ref. Confirmed by re-encoding two known FT Refs byte-for-byte, and by the endpoint answering HTTP 200 for the decoded FT Ref while refusing the raw token with HTTP 401. Test fixtures are synthetic.",
-        "notes": "Input only, never fetched and never proof of payment: cheki reads the FT Ref out of the QR (on the device, or from qrData in the API) and checks it through dashen-receipts-html exactly like a typed one. The raw token is never sent, and nothing else in the QR is used."
+        "notes": "Input only, never fetched and never proof of payment: chek reads the FT Ref out of the QR (on the device, or from qrData in the API) and checks it through dashen-receipts-html exactly like a typed one. The raw token is never sent, and nothing else in the QR is used."
       },
       {
         "id": "dashen-superapp-pdf",
@@ -678,8 +678,8 @@
         "deprecatedAt": "2026-10-10",
         "replacedBy": "dashen-receipts-html",
         "confidence": "verified",
-        "evidence": "receipt.dashensuperapp.com answered 502 Bad Gateway (cheki, 2026-10-10).",
-        "notes": "Never fetched. Old links (receipt.dashensuperapp.com/receipt/{ref}, api.dashensuperapp.com/receipts/Within-Dashen-Transfer-{ref}.pdf) are still recognised: cheki reads the FT Ref from them and checks it on receipts.dashenbanksc.com."
+        "evidence": "receipt.dashensuperapp.com answered 502 Bad Gateway (chek, 2026-10-10).",
+        "notes": "Never fetched. Old links (receipt.dashensuperapp.com/receipt/{ref}, api.dashensuperapp.com/receipts/Within-Dashen-Transfer-{ref}.pdf) are still recognised: chek reads the FT Ref from them and checks it on receipts.dashenbanksc.com."
       }
     ],
     "endpointHistory": [
@@ -687,19 +687,19 @@
         "date": "2026-10-10",
         "formatId": "dashen-receipts-html",
         "change": "Moved from receipt.dashensuperapp.com (PDF, now 502) to receipts.dashenbanksc.com (HTML). The FT Ref is the only accepted reference.",
-        "source": "cheki probe"
+        "source": "chek probe"
       },
       {
         "date": "2026-10-11",
         "formatId": "dashen-receipts-html",
         "change": "/api/receipt redirects to Dashen's own receipt page instead of proxying its HTML.",
-        "source": "cheki"
+        "source": "chek"
       },
       {
         "date": "2026-11-11",
         "formatId": "dashen-receipt-qr",
-        "change": "cheki reads the QR on Dashen Bank Super App receipts (superappreceipt_ + 32 hex XOR a fixed 16-byte key = the FT Ref, plus an opaque 32 hex) and checks the FT Ref like a typed reference. Before this the QR was not recognised and its raw token was sent to the endpoint, which refuses it with HTTP 401.",
-        "source": "cheki, from three real Dashen receipts (not committed; fixtures are synthetic)"
+        "change": "chek reads the QR on Dashen Bank Super App receipts (superappreceipt_ + 32 hex XOR a fixed 16-byte key = the FT Ref, plus an opaque 32 hex) and checks the FT Ref like a typed reference. Before this the QR was not recognised and its raw token was sent to the endpoint, which refuses it with HTTP 401.",
+        "source": "chek, from three real Dashen receipts (not committed; fixtures are synthetic)"
       }
     ]
   },
@@ -725,15 +725,15 @@
     "endpointFormat": "https://awashpay.awashbank.com:8225/-{BASE36_TRANSACTION_ID}-{COUNTER_TOKEN}",
     "color": "#E2231A",
     "initials": "AB",
-    "notes": "Share link format: -{base36(Transaction ID)}-{second segment issued by Awash's server}. The Transaction ID has a YYMMDDHHMM + 5-digit sequence structure (2026+). The second segment is issued by Awash's server; cheki does not derive it and needs the full link. Share link sent via SMS automatically.",
+    "notes": "Share link format: -{base36(Transaction ID)}-{second segment issued by Awash's server}. The Transaction ID has a YYMMDDHHMM + 5-digit sequence structure (2026+). The second segment is issued by Awash's server; chek does not derive it and needs the full link. Share link sent via SMS automatically.",
     "description": "Awash Bank publishes transaction receipts as public HTML pages on awashpay.awashbank.com. The share link has a two-part token: the first part is the numeric Transaction ID encoded in base-36, and the second part is a server-side counter that increases with transaction time. The link is sent automatically via SMS after every transaction. You can also share it from the Awash app.",
     "referenceFormat": "Awash share link from SMS (e.g. https://awashpay.awashbank.com:8225/-2KDL95XE81-4U0000). The first segment is base-36 of the Transaction ID; the second segment is a server counter.",
     "referenceExample": "2KDL95XE81-4U0000",
     "howToVerify": [
       "Find the receipt link in your Awash SMS message (sent automatically after every transaction)",
       "Or open the Awash app and share the receipt as a link",
-      "Paste the full share link (https://awashpay.awashbank.com:8225/-...) into cheki",
-      "cheki fetches the official receipt and extracts the payment details"
+      "Paste the full share link (https://awashpay.awashbank.com:8225/-...) into chek",
+      "chek fetches the official receipt and extracts the payment details"
     ],
     "useCases": [
       "Merchants verifying Awash transfers",
@@ -750,12 +750,12 @@
         "a": "After a transfer, open the transaction details in the Awash app and use the share option. The link looks like https://awashpay.awashbank.com:8225/-2KDLXXXXXX-4UXXXX: about 10 characters, a dash, then about 6 more."
       },
       {
-        "q": "Can cheki generate the share link from the Transaction ID?",
-        "a": "No. The first part of the link is the Transaction ID in base 36, but the second part is issued by Awash's server when the receipt is shared, and cheki does not derive it from the Transaction ID. Ask the sender for the full share link, from the Awash SMS or the app, and paste it into cheki."
+        "q": "Can chek generate the share link from the Transaction ID?",
+        "a": "No. The first part of the link is the Transaction ID in base 36, but the second part is issued by Awash's server when the receipt is shared, and chek does not derive it from the Transaction ID. Ask the sender for the full share link, from the Awash SMS or the app, and paste it into chek."
       },
       {
         "q": "Is the second part of the Awash URL random?",
-        "a": "It is not random, and it is not a hash of the Transaction ID: it rises over time. It is still issued by Awash's server, so cheki cannot work it out and needs the full link. The share link is sent automatically via SMS after every transaction."
+        "a": "It is not random, and it is not a hash of the Transaction ID: it rises over time. It is still issued by Awash's server, so chek cannot work it out and needs the full link. The share link is sent automatically via SMS after every transaction."
       },
       {
         "q": "What is the Transaction ID structure?",
@@ -799,7 +799,7 @@
         ],
         "responseType": "html",
         "confidence": "verified",
-        "evidence": "Unknown token answers HTTP 200 HTML 'Receipt not found' (cheki, 2026-10-10). Another verifier reads the same host."
+        "evidence": "Unknown token answers HTTP 200 HTML 'Receipt not found' (chek, 2026-10-10). Another verifier reads the same host."
       }
     ]
   },
@@ -833,7 +833,7 @@
     "referenceExample": "108IBET250000001",
     "howToVerify": [
       "Paste the Zemen share link, scan the receipt QR, or enter the Reference No and the last 8 digits of the payer's account",
-      "cheki fetches the receipt PDF from Zemen's public share endpoint",
+      "chek fetches the receipt PDF from Zemen's public share endpoint",
       "Payment data is extracted from the PDF and returned as structured JSON"
     ],
     "useCases": [
@@ -888,7 +888,7 @@
         "receiptPage": "pdf",
         "since": "2025-10",
         "confidence": "verified",
-        "evidence": "A real Zemen internet-banking receipt (Oct 2025) answered HTTP 200 PDF at /ft/{8-digit payer account suffix}{16-char reference}/pdf; the bare reference, /rt/, a wrong prefix and the full account answered 404 JSON (cheki, 2026-12-01).",
+        "evidence": "A real Zemen internet-banking receipt (Oct 2025) answered HTTP 200 PDF at /ft/{8-digit payer account suffix}{16-char reference}/pdf; the bare reference, /rt/, a wrong prefix and the full account answered 404 JSON (chek, 2026-12-01).",
         "notes": "The 24-character share token: the payer account's last 8 digits followed by the 16-character reference. The receipt QR encodes the same link."
       },
       {
@@ -921,7 +921,7 @@
         "receiptPage": "pdf",
         "since": "2025-10",
         "confidence": "verified",
-        "evidence": "A real Zemen internet-banking receipt (Oct 2025) answered HTTP 200 PDF at /ft/{8-digit payer account suffix}{16-char reference}/pdf; the bare reference, /rt/, a wrong prefix and the full account answered 404 JSON (cheki, 2026-12-01).",
+        "evidence": "A real Zemen internet-banking receipt (Oct 2025) answered HTTP 200 PDF at /ft/{8-digit payer account suffix}{16-char reference}/pdf; the bare reference, /rt/, a wrong prefix and the full account answered 404 JSON (chek, 2026-12-01).",
         "notes": "The 8-digit prefix ends with the 4 digits the receipt shows for the payer account (103****XXXX), so it is the payer's account, not the recipient's.",
         "missingHint": "Zemen needs the last 8 digits of the payer's account as well as the reference. Paste the share link or scan the receipt QR instead."
       }
@@ -931,7 +931,7 @@
         "date": "2026-12-01",
         "formatId": "zemen-share-pdf",
         "change": "Path is /ft/, not /rt/; token is the payer account's last 8 digits + the 16-character reference. Parser rebuilt on a real receipt; status live.",
-        "source": "cheki probe"
+        "source": "chek probe"
       }
     ]
   },
@@ -942,7 +942,7 @@
     "type": "wallet",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki has checked CBE Birr's receipt PDF against two real receipts (a wallet transfer and a transfer to a bank account), verified 2026-10-16. Other transfer types (merchant payments, airtime, bills) have not been seen yet, so treat their results as provisional.",
+    "betaNote": "Beta: chek has checked CBE Birr's receipt PDF against two real receipts (a wallet transfer and a transfer to a bank account), verified 2026-10-16. Other transfer types (merchant payments, airtime, bills) have not been seen yet, so treat their results as provisional.",
     "parser": "cbebirr",
     "responseType": "pdf",
     "requiresAccount": false,
@@ -951,14 +951,14 @@
     "endpointFormat": "https://cbepay1.cbe.com.et/aureceipt?TID={REFERENCE}&PH={PAYER_PHONE}",
     "color": "#502878",
     "initials": "CB",
-    "notes": "Beta. Requires the payer phone number. A matching receipt number and phone return HTTP 200 application/pdf (one page, about 0.5 MB); cheki reads its text by position and masks the phone numbers printed on it. A pair that does not match (or an unknown receipt number) returns HTTP 200 with an empty Telerik ReportViewer shell titled \"Auto Receipt\", which cheki reports as could not confirm, with a hint that the receipt number and phone may not match. Not geo-blocked: verified 2026-10-16 against 2 real receipts from cheki's egress outside Ethiopia.",
-    "description": "CBE Birr is the Commercial Bank of Ethiopia's mobile wallet service. A CBE Birr receipt is checked with its receipt number and the payer's phone number: CBE Birr's own server returns the receipt as a PDF, which cheki reads for the payer, receiver, amount, fees, date and status. CBE Birr support is in beta.",
+    "notes": "Beta. Requires the payer phone number. A matching receipt number and phone return HTTP 200 application/pdf (one page, about 0.5 MB); chek reads its text by position and masks the phone numbers printed on it. A pair that does not match (or an unknown receipt number) returns HTTP 200 with an empty Telerik ReportViewer shell titled \"Auto Receipt\", which chek reports as could not confirm, with a hint that the receipt number and phone may not match. Not geo-blocked: verified 2026-10-16 against 2 real receipts from chek's egress outside Ethiopia.",
+    "description": "CBE Birr is the Commercial Bank of Ethiopia's mobile wallet service. A CBE Birr receipt is checked with its receipt number and the payer's phone number: CBE Birr's own server returns the receipt as a PDF, which chek reads for the payer, receiver, amount, fees, date and status. CBE Birr support is in beta.",
     "referenceFormat": "10 or 11 letters and digits (the TID in the receipt link from the SMS)",
     "referenceExample": "DTS41AB2C90",
     "howToVerify": [
       "Scan the QR code on the CBE Birr receipt, or paste the receipt link (cbepay1.cbe.com.et/aureceipt?TID=...): both carry the receipt number and the payer's phone number",
       "No QR code or link? Enter the receipt number (TID) from the CBE Birr SMS, e.g. DTS41AB2C90, and the payer's phone number (09XXXXXXXX, 07XXXXXXXX or 251XXXXXXXXX)",
-      "cheki fetches the receipt PDF from CBE Birr's public endpoint and shows the payer, receiver, amount and date",
+      "chek fetches the receipt PDF from CBE Birr's public endpoint and shows the payer, receiver, amount and date",
       "An empty page back means not confirmed: usually the receipt number and phone don't match, so check both"
     ],
     "useCases": [
@@ -969,15 +969,15 @@
     "faq": [
       {
         "q": "Can I verify a CBE Birr receipt online?",
-        "a": "Yes. Scan the QR code on the CBE Birr receipt or paste its receipt link: both carry the receipt number (TID) and the payer's phone number. Without them, enter the receipt number from the CBE Birr SMS and the payer's phone number. cheki fetches the receipt PDF from CBE Birr's own server and shows the payer, receiver, amount, fees, date and status. CBE Birr support is in beta."
+        "a": "Yes. Scan the QR code on the CBE Birr receipt or paste its receipt link: both carry the receipt number (TID) and the payer's phone number. Without them, enter the receipt number from the CBE Birr SMS and the payer's phone number. chek fetches the receipt PDF from CBE Birr's own server and shows the payer, receiver, amount, fees, date and status. CBE Birr support is in beta."
       },
       {
         "q": "Why does CBE Birr need a phone number?",
         "a": "CBE Birr's receipt endpoint only returns a receipt when the receipt number and the payer's phone number match, so a receipt number on its own is not enough. The receipt QR code and link carry the payer's phone number, so share them only privately."
       },
       {
-        "q": "What does it mean when cheki could not confirm a CBE Birr receipt?",
-        "a": "CBE Birr sent back an empty receipt page. That usually means the receipt number and the payer's phone number don't match, for example a typo or the receiver's number instead of the payer's. Check both, or open the receipt link on CBE Birr's own site. cheki never calls it fake on that page alone."
+        "q": "What does it mean when chek could not confirm a CBE Birr receipt?",
+        "a": "CBE Birr sent back an empty receipt page. That usually means the receipt number and the payer's phone number don't match, for example a typo or the receiver's number instead of the payer's. Check both, or open the receipt link on CBE Birr's own site. chek never calls it fake on that page alone."
       }
     ],
     "seo": {
@@ -1016,8 +1016,8 @@
         ],
         "responseType": "pdf",
         "confidence": "verified",
-        "evidence": "Verified 2026-10-16 against 2 real receipts (a wallet-to-wallet Send Money and a wallet-to-bank transfer): cbepay1 answered HTTP 200 application/pdf, a one-page PDF 1.6 titled \"VAT Invoice/ Customer Receipt\" with the labels Debit Account, Credit Account, Receiver Name, Order ID, Transaction Status, Reference, Receipt Number, Transaction Date, Amount, Paid amount, Service Charge, VAT, Total Paid Amount, Total Amount in word, Payment Reason and Payment Channel. Fetched from cheki's egress outside Ethiopia, so not geo-blocked. A pair that does not match answers the empty Telerik ReportViewer HTML shell (cheki, 2026-10-10; another verifier gets the same empty page for such a pair). cheki's test fixture is synthetic (tests/fixtures/cbebirr).",
-        "notes": "Beta. Phone numbers are printed in full on the PDF; cheki masks them (09****1234). The receipt time has no offset and is Addis Ababa time."
+        "evidence": "Verified 2026-10-16 against 2 real receipts (a wallet-to-wallet Send Money and a wallet-to-bank transfer): cbepay1 answered HTTP 200 application/pdf, a one-page PDF 1.6 titled \"VAT Invoice/ Customer Receipt\" with the labels Debit Account, Credit Account, Receiver Name, Order ID, Transaction Status, Reference, Receipt Number, Transaction Date, Amount, Paid amount, Service Charge, VAT, Total Paid Amount, Total Amount in word, Payment Reason and Payment Channel. Fetched from chek's egress outside Ethiopia, so not geo-blocked. A pair that does not match answers the empty Telerik ReportViewer HTML shell (chek, 2026-10-10; another verifier gets the same empty page for such a pair). chek's test fixture is synthetic (tests/fixtures/cbebirr).",
+        "notes": "Beta. Phone numbers are printed in full on the PDF; chek masks them (09****1234). The receipt time has no offset and is Addis Ababa time."
       },
       {
         "id": "cbebirr-receipt-qr",
@@ -1032,8 +1032,8 @@
         ],
         "responseType": "pdf",
         "confidence": "verified",
-        "evidence": "Decoded 2026-10-16 from the QR on 2 real CBE Birr receipt PDFs (drawn as vector graphics at the bottom right, not an embedded image) and on a screenshot of a third: the QR text is the receipt's own link, https://cbepay1.cbe.com.et/aureceipt?TID={receipt number}&PH={payer phone as 251XXXXXXXXX}, the same URL cheki fetches. Test fixtures are synthetic.",
-        "notes": "Input only, never proof of payment: cheki reads the receipt number and payer phone out of the QR link (on the device, or from qrData in the API) and checks them through cbebirr-aureceipt exactly like typed ones, so no phone needs to be typed. Anyone can make a QR with any link, so only CBE Birr's own receipt confirms it."
+        "evidence": "Decoded 2026-10-16 from the QR on 2 real CBE Birr receipt PDFs (drawn as vector graphics at the bottom right, not an embedded image) and on a screenshot of a third: the QR text is the receipt's own link, https://cbepay1.cbe.com.et/aureceipt?TID={receipt number}&PH={payer phone as 251XXXXXXXXX}, the same URL chek fetches. Test fixtures are synthetic.",
+        "notes": "Input only, never proof of payment: chek reads the receipt number and payer phone out of the QR link (on the device, or from qrData in the API) and checks them through cbebirr-aureceipt exactly like typed ones, so no phone needs to be typed. Anyone can make a QR with any link, so only CBE Birr's own receipt confirms it."
       }
     ],
     "endpointHistory": [
@@ -1041,31 +1041,31 @@
         "date": "2026-10-10",
         "formatId": "cbebirr-aureceipt",
         "change": "Unknown TID/PH returns HTTP 200 with an empty Telerik ReportViewer shell.",
-        "source": "cheki probe"
+        "source": "chek probe"
       },
       {
         "date": "2026-10-11",
         "formatId": "cbebirr-aureceipt",
-        "change": "Request timed out from cheki's egress.",
-        "source": "cheki probe"
+        "change": "Request timed out from chek's egress.",
+        "source": "chek probe"
       },
       {
         "date": "2026-10-16",
         "formatId": "cbebirr-aureceipt",
-        "change": "A real contributed receipt returned the same empty Telerik shell as an unknown TID from cheki's egress outside Ethiopia; still unconfirmed whether receipts are only served to Ethiopian networks.",
-        "source": "cheki probe"
+        "change": "A real contributed receipt returned the same empty Telerik shell as an unknown TID from chek's egress outside Ethiopia; still unconfirmed whether receipts are only served to Ethiopian networks.",
+        "source": "chek probe"
       },
       {
         "date": "2026-10-16",
         "formatId": "cbebirr-aureceipt",
         "change": "Verified against 2 real receipts: a matching receipt number and payer phone return the receipt as a PDF, also from outside Ethiopia. The earlier empty page was a pair that did not match. CBE Birr goes live in beta.",
-        "source": "cheki (2 real receipts, 2026-10-16)"
+        "source": "chek (2 real receipts, 2026-10-16)"
       },
       {
         "date": "2026-10-16",
         "formatId": "cbebirr-receipt-qr",
-        "change": "The receipt QR is the receipt link (TID + PH). cheki reads it from a scan, an upload or qrData and checks it like a typed receipt number and phone.",
-        "source": "cheki (QR on 3 real receipts, 2026-10-16)"
+        "change": "The receipt QR is the receipt link (TID + PH). chek reads it from a scan, an upload or qrData and checks it like a typed receipt number and phone.",
+        "source": "chek (QR on 3 real receipts, 2026-10-16)"
       }
     ]
   },
@@ -1085,7 +1085,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: the parser is built from real Siinqee Bank receipts, but cheki's server has not fetched one live yet.",
+    "betaNote": "Beta: the parser is built from real Siinqee Bank receipts, but chek's server has not fetched one live yet.",
     "parser": "siinqee",
     "responseType": "html",
     "requiresAccount": false,
@@ -1093,14 +1093,14 @@
     "endpointFormat": "https://receipts.siinqeebank.com:871/generate/{REFERENCE}",
     "color": "#006A4E",
     "initials": "SQ",
-    "notes": "Beta. Receipt links are receipts.siinqeebank.com:871/generate/{reference}, keyed by the transaction reference the SMS prints after \"Ref:\", so a typed reference works too. The reference is case-sensitive (it can hold a lowercase letter). The receipt page is HTML; a PDF answer is read too. Another verifier reports about five views per receipt, so cheki fetches each check once, never retries, and caches a confirmed receipt. The older eBirr route (receipt.ebirr.com/siinqee/...) has answered HTTP 404 since 2026-10-10.",
-    "description": "Siinqee Bank grew out of Oromia Credit and Saving Share Company (OCSSCO), a microfinance institution, and was licensed as a commercial bank in 2021. Its receipt links (receipts.siinqeebank.com:871/generate/...) open a receipt page keyed by the transaction reference from the SMS: cheki reads that page and confirms the amount, date, payer and receiver, with account numbers masked by Siinqee. Siinqee support is in beta.",
+    "notes": "Beta. Receipt links are receipts.siinqeebank.com:871/generate/{reference}, keyed by the transaction reference the SMS prints after \"Ref:\", so a typed reference works too. The reference is case-sensitive (it can hold a lowercase letter). The receipt page is HTML; a PDF answer is read too. Another verifier reports about five views per receipt, so chek fetches each check once, never retries, and caches a confirmed receipt. The older eBirr route (receipt.ebirr.com/siinqee/...) has answered HTTP 404 since 2026-10-10.",
+    "description": "Siinqee Bank grew out of Oromia Credit and Saving Share Company (OCSSCO), a microfinance institution, and was licensed as a commercial bank in 2021. Its receipt links (receipts.siinqeebank.com:871/generate/...) open a receipt page keyed by the transaction reference from the SMS: chek reads that page and confirms the amount, date, payer and receiver, with account numbers masked by Siinqee. Siinqee support is in beta.",
     "referenceFormat": "The receipt link (https://receipts.siinqeebank.com:871/generate/{reference}) or the 16-character reference after \"Ref:\" in the SMS: 3 capitals or digits, 4 letters or digits (a code such as IIPS for an incoming instant payment), then 9 digits (year and day of the year, then a sequence). Letter case matters.",
     "referenceExample": "SYN000a000000001",
     "howToVerify": [
-      "Paste the receipt link from the Siinqee SMS (https://receipts.siinqeebank.com:871/generate/...) into cheki",
+      "Paste the receipt link from the Siinqee SMS (https://receipts.siinqeebank.com:871/generate/...) into chek",
       "Or select Siinqee Bank and type the reference after \"Ref:\" in the SMS, exactly as printed",
-      "cheki opens Siinqee Bank's own receipt page for that reference and reads the amount, date, payer and receiver",
+      "chek opens Siinqee Bank's own receipt page for that reference and reads the amount, date, payer and receiver",
       "Compare the amount, date and receiver with the payment you expected"
     ],
     "useCases": [
@@ -1113,21 +1113,21 @@
         "a": "The receipt link from the Siinqee SMS (receipts.siinqeebank.com:871/generate/...) or the reference printed after \"Ref:\" in the same SMS. No account number is needed. Type the reference exactly as printed: it can hold a lowercase letter, and letter case matters."
       },
       {
-        "q": "What does cheki confirm for a Siinqee Bank receipt?",
-        "a": "That Siinqee Bank's own receipt page for that reference says the transaction was successful, and what it shows: the amount, the date, the payer and the receiver, with account numbers masked by Siinqee. Siinqee support is in beta: the parser is built from real receipts, but cheki's server has not fetched one live yet."
+        "q": "What does chek confirm for a Siinqee Bank receipt?",
+        "a": "That Siinqee Bank's own receipt page for that reference says the transaction was successful, and what it shows: the amount, the date, the payer and the receiver, with account numbers masked by Siinqee. Siinqee support is in beta: the parser is built from real receipts, but chek's server has not fetched one live yet."
       },
       {
         "q": "Does a check use up one of the receipt's views?",
-        "a": "Another verifier reports that each Siinqee receipt link opens about five times in total. cheki asks Siinqee once per check, never retries, and remembers a confirmed receipt for a few hours, so checking the same receipt again on cheki.et usually does not open it again."
+        "a": "Another verifier reports that each Siinqee receipt link opens about five times in total. chek asks Siinqee once per check, never retries, and remembers a confirmed receipt for a few hours, so checking the same receipt again on chek.shees.pro.et usually does not open it again."
       },
       {
-        "q": "What if cheki says the Siinqee receipt is not confirmed?",
+        "q": "What if chek says the Siinqee receipt is not confirmed?",
         "a": "Siinqee's page did not show a successful transaction for exactly that reference. Check the reference letter by letter, including lowercase letters, or ask the sender for the receipt link. It is not proof that the receipt is fake, but do not hand anything over until it is confirmed."
       }
     ],
     "seo": {
       "title": "Siinqee Bank Receipt Check Online: Free Verifier",
-      "description": "Check a Siinqee Bank receipt link or SMS reference against Siinqee's own receipt page: cheki confirms the amount, date, payer and receiver. Free, no signup.",
+      "description": "Check a Siinqee Bank receipt link or SMS reference against Siinqee's own receipt page: chek confirms the amount, date, payer and receiver. Free, no signup.",
       "keywords": [
         "siinqee receipt check",
         "Siinqee Bank receipt verification",
@@ -1165,7 +1165,7 @@
         },
         "responseType": "html",
         "confidence": "observed",
-        "evidence": "Real receipts from the maintainer (2026-10-31): the SMS prints \"Ref:\" and a 16-character reference, and the link is receipts.siinqeebank.com:871/generate/{reference}. The page reads \"Customer Receipt\" and \"Transaction is successful!\", then Reference No, Payer Account (masked), Payer Name, Transaction Date (dd/mm/yyyy), Currency, Transaction Description, Receiver Account (masked), Receiver Name, Transferred Amount (Amount on an incoming instant payment), Charge Amount, VAT Amount, Disaster Fund and Total Amount. A text reader rendered it as HTML; another verifier reports PDFs and about five views per receipt. Not yet fetched from cheki's server; the unknown-reference answer is not observed.",
+        "evidence": "Real receipts from the maintainer (2026-10-31): the SMS prints \"Ref:\" and a 16-character reference, and the link is receipts.siinqeebank.com:871/generate/{reference}. The page reads \"Customer Receipt\" and \"Transaction is successful!\", then Reference No, Payer Account (masked), Payer Name, Transaction Date (dd/mm/yyyy), Currency, Transaction Description, Receiver Account (masked), Receiver Name, Transferred Amount (Amount on an incoming instant payment), Charge Amount, VAT Amount, Disaster Fund and Total Amount. A text reader rendered it as HTML; another verifier reports PDFs and about five views per receipt. Not yet fetched from chek's server; the unknown-reference answer is not observed.",
         "notes": "Read as HTML or PDF, by label. One request per check, no retry. Verified only with \"Transaction is successful\" and the exact (case-sensitive) reference asked for."
       },
       {
@@ -1199,7 +1199,7 @@
         "date": "2026-10-10",
         "formatId": "siinqee-ebirr",
         "change": "receipt.ebirr.com/siinqee/... answered HTTP 404 'Cannot GET'.",
-        "source": "cheki probe"
+        "source": "chek probe"
       },
       {
         "date": "2026-10-11",
@@ -1210,7 +1210,7 @@
       {
         "date": "2026-11-10",
         "formatId": "siinqee-bank-receipt",
-        "change": "cheki reads Siinqee Bank receipts from receipts.siinqeebank.com:871/generate/{reference}, by receipt link or SMS reference (beta). The eBirr route stays as a legacy format.",
+        "change": "chek reads Siinqee Bank receipts from receipts.siinqeebank.com:871/generate/{reference}, by receipt link or SMS reference (beta). The eBirr route stays as a legacy format.",
         "source": "Real Siinqee Bank receipts from the maintainer (2026-10-31)"
       }
     ]
@@ -1228,14 +1228,14 @@
     "endpointFormat": "https://receipt.ebirr.com/{tenant}/{token}",
     "color": "#059669",
     "initials": "eB",
-    "notes": "Shared receipt platform for Nib, Wegagen, Ahadu, KAAFI and Coopbank (COOPay-Ebirr, tenant coopay). User provides tenant/token or full URL. Links on transactioninfo.ebirr.com only open on Ethiopian networks, so cheki hands them back to open on a phone.",
-    "description": "eBirr is a mobile money platform used by several Ethiopian financial institutions, including Nib International Bank, Wegagen Bank, Ahadu Bank, KAAFI Microfinance and Cooperative Bank of Oromia (COOPay-Ebirr). Receipts are available via a shared HTML endpoint at receipt.ebirr.com. Users provide either a full receipt URL or a 'tenant/token' string (e.g., nib/abc123). cheki auto-detects the tenant and maps it to the correct partner bank.",
+    "notes": "Shared receipt platform for Nib, Wegagen, Ahadu, KAAFI and Coopbank (COOPay-Ebirr, tenant coopay). User provides tenant/token or full URL. Links on transactioninfo.ebirr.com only open on Ethiopian networks, so chek hands them back to open on a phone.",
+    "description": "eBirr is a mobile money platform used by several Ethiopian financial institutions, including Nib International Bank, Wegagen Bank, Ahadu Bank, KAAFI Microfinance and Cooperative Bank of Oromia (COOPay-Ebirr). Receipts are available via a shared HTML endpoint at receipt.ebirr.com. Users provide either a full receipt URL or a 'tenant/token' string (e.g., nib/abc123). chek auto-detects the tenant and maps it to the correct partner bank.",
     "referenceFormat": "Receipt URL (receipt.ebirr.com/{tenant}/{token}) or tenant/token string (e.g., nib/abc123, wegagen/xyz, ahadu/def, kaafimf/ghi)",
     "referenceExample": "nib/abc123def",
     "howToVerify": [
       "Get the receipt URL or tenant/token from the eBirr app receipt sharing feature",
-      "Paste the full URL (https://receipt.ebirr.com/nib/abc123) or just the tenant/token (nib/abc123) into cheki",
-      "cheki fetches the receipt from receipt.ebirr.com and parses the HTML for transaction details",
+      "Paste the full URL (https://receipt.ebirr.com/nib/abc123) or just the tenant/token (nib/abc123) into chek",
+      "chek fetches the receipt from receipt.ebirr.com and parses the HTML for transaction details",
       "The partner bank is auto-detected from the tenant code in the URL"
     ],
     "useCases": [
@@ -1251,7 +1251,7 @@
       },
       {
         "q": "How do I find my eBirr receipt URL?",
-        "a": "Open the eBirr app, go to your transaction history, tap the transaction, and use the share button. The shared link will be in the format receipt.ebirr.com/{tenant}/{token}. You can paste this full URL or just the tenant/token part into cheki."
+        "a": "Open the eBirr app, go to your transaction history, tap the transaction, and use the share button. The shared link will be in the format receipt.ebirr.com/{tenant}/{token}. You can paste this full URL or just the tenant/token part into chek."
       },
       {
         "q": "Is eBirr different from Telebirr?",
@@ -1259,11 +1259,11 @@
       },
       {
         "q": "Is the eBirr receipt endpoint public?",
-        "a": "Yes. The receipt URL at receipt.ebirr.com/{tenant}/{token} is publicly accessible without authentication. The token is a random string that maps to a specific transaction. cheki, qbirr, and any other verification service use this same endpoint."
+        "a": "Yes. The receipt URL at receipt.ebirr.com/{tenant}/{token} is publicly accessible without authentication. The token is a random string that maps to a specific transaction. chek, qbirr, and any other verification service use this same endpoint."
       },
       {
-        "q": "Why can't cheki check a transactioninfo.ebirr.com link?",
-        "a": "Some eBirr receipts (KAAFI's, for one) link to transactioninfo.ebirr.com/{tenant}-Ebirr/receipt/{number}. That address only opens on Ethiopian networks, so cheki's server can't reach it. cheki gives the link back: open it on a phone on an Ethiopian network and check the amount, the receiver and the date there."
+        "q": "Why can't chek check a transactioninfo.ebirr.com link?",
+        "a": "Some eBirr receipts (KAAFI's, for one) link to transactioninfo.ebirr.com/{tenant}-Ebirr/receipt/{number}. That address only opens on Ethiopian networks, so chek's server can't reach it. chek gives the link back: open it on a phone on an Ethiopian network and check the amount, the receiver and the date there."
       }
     ],
     "seo": {
@@ -1300,7 +1300,7 @@
         ],
         "responseType": "html",
         "confidence": "verified",
-        "evidence": "Unknown tokens answer HTTP 200 'Not Found Page' (cheki, 2026-10-10). Another verifier reads the same host for COOPay and Kaafi."
+        "evidence": "Unknown tokens answer HTTP 200 'Not Found Page' (chek, 2026-10-10). Another verifier reads the same host for COOPay and Kaafi."
       },
       {
         "id": "ebirr-transactioninfo-link",
@@ -1319,8 +1319,8 @@
         ],
         "responseType": "html",
         "confidence": "observed",
-        "evidence": "A real KAAFI receipt link (2026-11-10) has the shape transactioninfo.ebirr.com/kaafimf-Ebirr/receipt/{12 digits}. transactioninfo.ebirr.com is NXDOMAIN on public DNS (dns.google, cheki, 2026-11-10) and receipt.ebirr.com/kaafimf/{same number} answers eBirr's Not Found Page, so cheki's server cannot check it.",
-        "notes": "Never fetched. cheki recognises the link and returns it, rebuilt on the fixed host, to open on an Ethiopian network."
+        "evidence": "A real KAAFI receipt link (2026-11-10) has the shape transactioninfo.ebirr.com/kaafimf-Ebirr/receipt/{12 digits}. transactioninfo.ebirr.com is NXDOMAIN on public DNS (dns.google, chek, 2026-11-10) and receipt.ebirr.com/kaafimf/{same number} answers eBirr's Not Found Page, so chek's server cannot check it.",
+        "notes": "Never fetched. chek recognises the link and returns it, rebuilt on the fixed host, to open on an Ethiopian network."
       }
     ],
     "endpointHistory": [
@@ -1328,13 +1328,13 @@
         "date": "2026-11-10",
         "formatId": "ebirr-transactioninfo-link",
         "change": "KAAFI eBirr receipt links on transactioninfo.ebirr.com are recognised and handed back to open on an Ethiopian network (the host is not in public DNS).",
-        "source": "A real KAAFI receipt link and a public DNS lookup (cheki)"
+        "source": "A real KAAFI receipt link and a public DNS lookup (chek)"
       },
       {
         "date": "2026-12-01",
         "formatId": "ebirr-tenant-link",
         "change": "Cooperative Bank of Oromia (COOPay-Ebirr) is tenant coopay. The coop route answers HTTP 404 \"Cannot GET\", while coopay answers the Not Found Page like the other tenants.",
-        "source": "cheki probe"
+        "source": "chek probe"
       }
     ]
   },
@@ -1360,13 +1360,13 @@
     "endpointFormat": "https://receipt.ebirr.com/nib/{token}",
     "color": "#1d4ed8",
     "initials": "Nib Bank",
-    "description": "Nib International Bank is one of Ethiopia's largest private banks with 410 branches. Nib partners with eBirr for mobile money services. Receipts are available via receipt.ebirr.com/nib/{token}. Verification is handled through cheki's eBirr parser.",
+    "description": "Nib International Bank is one of Ethiopia's largest private banks with 410 branches. Nib partners with eBirr for mobile money services. Receipts are available via receipt.ebirr.com/nib/{token}. Verification is handled through chek's eBirr parser.",
     "referenceFormat": "eBirr receipt URL or tenant/token (nib/{token})",
     "referenceExample": "nib/abc123def",
     "howToVerify": [
       "Use the eBirr receipt sharing feature in the Nib mobile app",
-      "Paste the receipt URL or tenant/token into cheki",
-      "cheki detects the 'nib' tenant and fetches from receipt.ebirr.com"
+      "Paste the receipt URL or tenant/token into chek",
+      "chek detects the 'nib' tenant and fetches from receipt.ebirr.com"
     ],
     "useCases": [
       "Merchants verifying Nib Bank transfers",
@@ -1375,7 +1375,7 @@
     "faq": [
       {
         "q": "How do I verify a Nib International Bank receipt?",
-        "a": "Nib Bank uses the eBirr platform for mobile receipts. Share the receipt from the Nib app to get a receipt.ebirr.com/nib/{token} URL, then paste it into cheki. Select 'eBirr' from the bank dropdown."
+        "a": "Nib Bank uses the eBirr platform for mobile receipts. Share the receipt from the Nib app to get a receipt.ebirr.com/nib/{token} URL, then paste it into chek. Select 'eBirr' from the bank dropdown."
       }
     ],
     "seo": {
@@ -1406,7 +1406,7 @@
         ],
         "responseType": "html",
         "confidence": "inferred",
-        "evidence": "The nib tenant route exists on receipt.ebirr.com (cheki, 2026-10-10); the receipt layout is not confirmed with a real receipt."
+        "evidence": "The nib tenant route exists on receipt.ebirr.com (chek, 2026-10-10); the receipt layout is not confirmed with a real receipt."
       }
     ]
   },
@@ -1426,7 +1426,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki confirms Wegagen Bank's own record for a share id and shows the amount, the date and both sides of the payment, with account numbers masked. Three share links have been checked, and the service answers intermittently, so a check can fail and be worth retrying.",
+    "betaNote": "Beta: chek confirms Wegagen Bank's own record for a share id and shows the amount, the date and both sides of the payment, with account numbers masked. Three share links have been checked, and the service answers intermittently, so a check can fail and be worth retrying.",
     "parser": "wegagen",
     "responseType": "json",
     "requiresAccount": false,
@@ -1435,38 +1435,38 @@
     "endpointFormat": "https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/{SHARE_ID}",
     "color": "#b45309",
     "initials": "Wegagen",
-    "notes": "Beta. Wegagen shares receipts as a link (transinfo.wegagenbanksc.com.et:8183/?id=...) that opens its own receipt page; cheki reads the 24-character share id out of it and asks the JSON service on port 8011 for the record. An unknown id answers HTTP 200 with the plain text 'Transaction not found in Daily or History'. The service answers intermittently, so the parser retries once, and cheki masks every account number with Wegagen's own rule before anything is shown or cached.",
+    "notes": "Beta. Wegagen shares receipts as a link (transinfo.wegagenbanksc.com.et:8183/?id=...) that opens its own receipt page; chek reads the 24-character share id out of it and asks the JSON service on port 8011 for the record. An unknown id answers HTTP 200 with the plain text 'Transaction not found in Daily or History'. The service answers intermittently, so the parser retries once, and chek masks every account number with Wegagen's own rule before anything is shown or cached.",
     "refPattern": {
       "source": "^\\d{3}[A-Z]{4}[A-Z0-9]{17}$",
       "flags": ""
     },
-    "description": "Wegagen Bank is a private commercial bank established in 1996 with 279 branches. Wegagen shares receipts as a link: cheki reads the 24-character share id out of it, asks Wegagen's own transaction service for the record, and shows the amount, the date and both sides of the payment with account numbers masked. Wegagen support is in beta.",
+    "description": "Wegagen Bank is a private commercial bank established in 1996 with 279 branches. Wegagen shares receipts as a link: chek reads the 24-character share id out of it, asks Wegagen's own transaction service for the record, and shows the amount, the date and both sides of the payment with account numbers masked. Wegagen support is in beta.",
     "referenceFormat": "The 24-character share id after ?id= in the share link: the 16-character Reference No printed on the receipt, then the first 4 digits of the account the record is filed under, the debit/credit flag and the transaction code (FTD, AAT, ...). The 16-character Reference No printed on the receipt is not a lookup key on its own.",
     "referenceExample": "000SAMP26000000000000001",
     "howToVerify": [
       "Share the receipt from Wegagen to get a transinfo.wegagenbanksc.com.et:8183/?id=... link",
-      "Paste that link into cheki, or choose Wegagen Bank and enter the 24 characters after ?id=",
-      "cheki looks the share id up in Wegagen Bank's own transaction service",
-      "If Wegagen has the record, cheki shows the amount, the date and both sides, with account numbers masked",
+      "Paste that link into chek, or choose Wegagen Bank and enter the 24 characters after ?id=",
+      "chek looks the share id up in Wegagen Bank's own transaction service",
+      "If Wegagen has the record, chek shows the amount, the date and both sides, with account numbers masked",
       "Compare the amount, date and names with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming a Wegagen Bank transfer before releasing goods",
       "Businesses reconciling Wegagen deposits from shared receipt links",
-      "Apps checking Wegagen Bank receipt links via the cheki API"
+      "Apps checking Wegagen Bank receipt links via the chek API"
     ],
     "faq": [
       {
         "q": "How do I verify a Wegagen Bank receipt?",
-        "a": "Share the receipt to get a transinfo.wegagenbanksc.com.et:8183/?id=... link and paste the whole link into cheki. If you only have the id, choose Wegagen Bank and enter the 24 characters after ?id=. cheki asks Wegagen's own transaction service and shows what Wegagen's record says."
+        "a": "Share the receipt to get a transinfo.wegagenbanksc.com.et:8183/?id=... link and paste the whole link into chek. If you only have the id, choose Wegagen Bank and enter the 24 characters after ?id=. chek asks Wegagen's own transaction service and shows what Wegagen's record says."
       },
       {
         "q": "Why doesn't the Reference No printed on the receipt work?",
         "a": "The Reference No is only the first 16 characters of Wegagen's lookup key. The full key is 24 characters: that reference plus the first 4 digits of the account the record is filed under, the debit/credit flag and the transaction code. Wegagen builds it into every share link, so paste the link, or the 24 characters after ?id= in it."
       },
       {
-        "q": "Does cheki show the full Wegagen account number?",
-        "a": "No. cheki masks every account on the record with Wegagen's own rule from Wegagen's receipt page before it shows, returns or caches anything: a 13-digit account keeps its first digit and last 7, a 12-character one the first 4 and last 2, a 10-character one the first 2 and last 2."
+        "q": "Does chek show the full Wegagen account number?",
+        "a": "No. chek masks every account on the record with Wegagen's own rule from Wegagen's receipt page before it shows, returns or caches anything: a 13-digit account keeps its first digit and last 7, a 12-character one the first 4 and last 2, a 10-character one the first 2 and last 2."
       },
       {
         "q": "Is the Wegagen receipt endpoint public?",
@@ -1475,7 +1475,7 @@
     ],
     "seo": {
       "title": "Verify Wegagen Bank Receipts Online",
-      "description": "Check a Wegagen Bank receipt link against Wegagen's own record: cheki confirms the amount, date and both sides, with account numbers masked. Free, no signup.",
+      "description": "Check a Wegagen Bank receipt link against Wegagen's own record: chek confirms the amount, date and both sides, with account numbers masked. Free, no signup.",
       "keywords": [
         "Wegagen Bank receipt",
         "verify Wegagen",
@@ -1508,7 +1508,7 @@
         "responseType": "json",
         "receiptPage": "redirect",
         "confidence": "verified",
-        "evidence": "cheki, 2026-11-11: three real share links answered HTTP 200 application/json with the full record (DigiCert for *.wegagenbanksc.com.et, verified without -k); an unknown id answered HTTP 200 'Transaction not found in Daily or History', text/plain with Accept: */* and application/json with Accept: application/json. The printed 16-character Reference No alone never answers. Test fixtures are synthetic.",
+        "evidence": "chek, 2026-11-11: three real share links answered HTTP 200 application/json with the full record (DigiCert for *.wegagenbanksc.com.et, verified without -k); an unknown id answered HTTP 200 'Transaction not found in Daily or History', text/plain with Accept: */* and application/json with Accept: application/json. The printed 16-character Reference No alone never answers. Test fixtures are synthetic.",
         "notes": "The share id is 24 letters and digits. It is a prefix-checked opaque key: the record carries the printed 16-character reference, which is the start of the share id, so the gate treats the id as a token (core/gate.ts) and the parser checks the prefix."
       },
       {
@@ -1524,8 +1524,8 @@
         ],
         "responseType": "json",
         "confidence": "verified",
-        "evidence": "Wegagen's own receipt page prints this QR (cheki, 2026-11-11, from Wegagen's public receipt app): prose with the share link inside it, ending 'For more information, click here: https://transinfo.wegagenbanksc.com.et:8183/?id={SHARE_ID} - Wegagen Bank.' cheki reads only the share id out of it. Test fixtures are synthetic.",
-        "notes": "Input only, never fetched and never proof of payment: cheki reads the share id out of the QR (on the device, or from qrData in the API) and checks it through wegagen-share-link exactly like a pasted link. The names, accounts and amount in the same text are ignored."
+        "evidence": "Wegagen's own receipt page prints this QR (chek, 2026-11-11, from Wegagen's public receipt app): prose with the share link inside it, ending 'For more information, click here: https://transinfo.wegagenbanksc.com.et:8183/?id={SHARE_ID} - Wegagen Bank.' chek reads only the share id out of it. Test fixtures are synthetic.",
+        "notes": "Input only, never fetched and never proof of payment: chek reads the share id out of the QR (on the device, or from qrData in the API) and checks it through wegagen-share-link exactly like a pasted link. The names, accounts and amount in the same text are ignored."
       }
     ],
     "endpointHistory": [
@@ -1533,7 +1533,7 @@
         "date": "2026-11-11",
         "formatId": "wegagen-share-link",
         "change": "Wegagen receipts are read from Wegagen's own transaction service (transinfo.wegagenbanksc.com.et:8011) by the 24-character share id, replacing the eBirr white-label tenant route (receipt.ebirr.com/wegagen), where no receipt could be found.",
-        "source": "cheki (3 real share links)"
+        "source": "chek (3 real share links)"
       }
     ]
   },
@@ -1559,13 +1559,13 @@
     "endpointFormat": "https://receipt.ahadubank.com/digitalReceiptIPS?es={TOKEN}",
     "color": "#7c3aed",
     "initials": "Ahadu",
-    "description": "Ahadu Bank is a newer private commercial bank established in 2022. Ahadu receipts are served as a PDF from receipt.ahadubank.com/digitalReceiptIPS?es={TOKEN}. cheki has not opened a receipt with a working token yet, so Ahadu support stays in development. An eBirr receipt link (receipt.ebirr.com/ahadu/{token}) is the format cheki can check today.",
+    "description": "Ahadu Bank is a newer private commercial bank established in 2022. Ahadu receipts are served as a PDF from receipt.ahadubank.com/digitalReceiptIPS?es={TOKEN}. chek has not opened a receipt with a working token yet, so Ahadu support stays in development. An eBirr receipt link (receipt.ebirr.com/ahadu/{token}) is the format chek can check today.",
     "referenceFormat": "The 26-character token in the es parameter of the Ahadu receipt link (receipt.ahadubank.com/digitalReceiptIPS?es={TOKEN}). It has the same shape as the 26-character reference printed on the receipt, but that printed reference did not open a receipt (302 then 404), so only a link from Ahadu can be trusted. Not confirmed: no working link has been found yet.",
     "referenceExample": "https://receipt.ahadubank.com/digitalReceiptIPS?es=XXXXXXXXXXXXXXXXXXXXXXXXXX",
     "howToVerify": [
       "Get the receipt link from Ahadu (it carries ?es={TOKEN})",
-      "Paste the whole link into cheki",
-      "cheki recognises the host but has not confirmed what a real receipt looks like, so Ahadu stays in development"
+      "Paste the whole link into chek",
+      "chek recognises the host but has not confirmed what a real receipt looks like, so Ahadu stays in development"
     ],
     "useCases": [
       "Merchants verifying Ahadu Bank transfers",
@@ -1574,16 +1574,16 @@
     "faq": [
       {
         "q": "How do I verify an Ahadu Bank receipt?",
-        "a": "Ahadu receipts are shared as a receipt.ahadubank.com/digitalReceiptIPS?es=... link. cheki recognises that link but has not confirmed it with a real receipt yet, so Ahadu stays in development. An eBirr receipt link (receipt.ebirr.com/ahadu/...) is the Ahadu format cheki can check today."
+        "a": "Ahadu receipts are shared as a receipt.ahadubank.com/digitalReceiptIPS?es=... link. chek recognises that link but has not confirmed it with a real receipt yet, so Ahadu stays in development. An eBirr receipt link (receipt.ebirr.com/ahadu/...) is the Ahadu format chek can check today."
       },
       {
         "q": "Why is Ahadu still in development?",
-        "a": "No working es token has been found to check the receipt service with, so cheki has never seen what it returns for a real receipt. The endpoint is recorded so a contributor who has a receipt link can settle it."
+        "a": "No working es token has been found to check the receipt service with, so chek has never seen what it returns for a real receipt. The endpoint is recorded so a contributor who has a receipt link can settle it."
       }
     ],
     "seo": {
       "title": "Verify Ahadu Bank Receipts Online",
-      "description": "Ahadu Bank receipt checking: cheki recognises the receipt.ahadubank.com link and the eBirr receipt link. Ahadu support is in development. Free, no signup.",
+      "description": "Ahadu Bank receipt checking: chek recognises the receipt.ahadubank.com link and the eBirr receipt link. Ahadu support is in development. Free, no signup.",
       "keywords": [
         "Ahadu Bank receipt",
         "verify Ahadu",
@@ -1609,7 +1609,7 @@
         ],
         "responseType": "html",
         "confidence": "inferred",
-        "evidence": "The ahadu tenant route exists on receipt.ebirr.com (cheki, 2026-10-10); the receipt layout is not confirmed with a real receipt."
+        "evidence": "The ahadu tenant route exists on receipt.ebirr.com (chek, 2026-10-10); the receipt layout is not confirmed with a real receipt."
       },
       {
         "id": "ahadu-bank-pdf",
@@ -1627,7 +1627,7 @@
         ],
         "responseType": "pdf",
         "confidence": "inferred",
-        "evidence": "Another verifier lists receipt.ahadubank.com (PDF). cheki found the same host and its digitalReceiptIPS?es= parameter on 2026-10-16, but no working es token has been found: a printed reference answered 302 then 404, so the PDF layout is not confirmed."
+        "evidence": "Another verifier lists receipt.ahadubank.com (PDF). chek found the same host and its digitalReceiptIPS?es= parameter on 2026-10-16, but no working es token has been found: a printed reference answered 302 then 404, so the PDF layout is not confirmed."
       }
     ]
   },
@@ -1638,7 +1638,7 @@
     "type": "mobile",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki reads KAAFI's eBirr receipt page and shows the amount, the date, both sides (wallet numbers masked) and the status. Two real receipts have been checked. The page does not print the token in the link, so the match rests on eBirr answering that token under KAAFI's tenant.",
+    "betaNote": "Beta: chek reads KAAFI's eBirr receipt page and shows the amount, the date, both sides (wallet numbers masked) and the status. Two real receipts have been checked. The page does not print the token in the link, so the match rests on eBirr answering that token under KAAFI's tenant.",
     "parser": "kaafi",
     "responseType": "html",
     "requiresAccount": false,
@@ -1646,13 +1646,13 @@
     "endpointFormat": "https://receipt.ebirr.com/kaafimf/{token}",
     "color": "#0891b2",
     "initials": "KAAFI",
-    "description": "KAAFI Microfinance is an eBirr partner providing mobile money services (Kaafi Ebirr). Its receipts are eBirr pages at receipt.ebirr.com/kaafimf/{token}: cheki reads the page and shows the amount, the date, both sides and the status. KAAFI support is in beta.",
+    "description": "KAAFI Microfinance is an eBirr partner providing mobile money services (Kaafi Ebirr). Its receipts are eBirr pages at receipt.ebirr.com/kaafimf/{token}: chek reads the page and shows the amount, the date, both sides and the status. KAAFI support is in beta.",
     "referenceFormat": "The eBirr receipt link (receipt.ebirr.com/kaafimf/{token}) or kaafimf/{token}. The token is 22 letters, digits, - and _.",
     "referenceExample": "kaafimf/AbCdEfGhIjKlMnOpQrStUv",
     "howToVerify": [
       "Share the receipt from the Kaafi Ebirr app to get a receipt.ebirr.com/kaafimf/... link",
-      "Paste the link (or kaafimf/{token}) into cheki",
-      "cheki reads the receipt page from eBirr and shows the amount, the date, both sides and the status",
+      "Paste the link (or kaafimf/{token}) into chek",
+      "chek reads the receipt page from eBirr and shows the amount, the date, both sides and the status",
       "Compare the amount, date and names with the payment you expected"
     ],
     "useCases": [
@@ -1662,16 +1662,16 @@
     "faq": [
       {
         "q": "How do I verify a KAAFI Microfinance receipt?",
-        "a": "KAAFI uses the eBirr platform with tenant code 'kaafimf'. Share the receipt to get a receipt.ebirr.com/kaafimf/{token} link and paste it into cheki. cheki reads the page and shows the amount, date, both sides and the status."
+        "a": "KAAFI uses the eBirr platform with tenant code 'kaafimf'. Share the receipt to get a receipt.ebirr.com/kaafimf/{token} link and paste it into chek. chek reads the page and shows the amount, date, both sides and the status."
       },
       {
-        "q": "Does cheki show the KAAFI wallet numbers?",
-        "a": "No. The receipt page prints the sender's and receiver's wallet (phone) numbers; cheki masks them (2519****1234) before showing, returning or caching anything."
+        "q": "Does chek show the KAAFI wallet numbers?",
+        "a": "No. The receipt page prints the sender's and receiver's wallet (phone) numbers; chek masks them (2519****1234) before showing, returning or caching anything."
       }
     ],
     "seo": {
       "title": "KAAFI Receipt Check: Verify Kaafi Ebirr Payments Free",
-      "description": "Check a KAAFI Microfinance (Kaafi Ebirr) receipt link against eBirr's own record: cheki shows the amount, date, both sides and status. Spot fakes. Free.",
+      "description": "Check a KAAFI Microfinance (Kaafi Ebirr) receipt link against eBirr's own record: chek shows the amount, date, both sides and status. Spot fakes. Free.",
       "keywords": [
         "KAAFI receipt check",
         "Kaafi Ebirr receipt",
@@ -1702,19 +1702,19 @@
         ],
         "responseType": "html",
         "confidence": "verified",
-        "evidence": "cheki, 2026-12-01: two real KAAFI receipt links (May and June 2026) answered HTTP 200 text/html (eBirr's bilingual receipt page, about 23 KB); the same tokens under other tenants and an unknown token answered the \"Not Found Page\". Test fixtures are synthetic.",
+        "evidence": "chek, 2026-12-01: two real KAAFI receipt links (May and June 2026) answered HTTP 200 text/html (eBirr's bilingual receipt page, about 23 KB); the same tokens under other tenants and an unknown token answered the \"Not Found Page\". Test fixtures are synthetic.",
         "since": "2026-05",
-        "notes": "The token is not printed on the page (it prints a 12-digit RECEIPT NO), so the gate treats the token as opaque; cheki always rebuilds the URL under the kaafimf tenant on the fixed host."
+        "notes": "The token is not printed on the page (it prints a 12-digit RECEIPT NO), so the gate treats the token as opaque; chek always rebuilds the URL under the kaafimf tenant on the fixed host."
       }
     ],
     "requiresPhone": false,
-    "notes": "Beta. KAAFI receipts are eBirr's bilingual receipt page at receipt.ebirr.com/kaafimf/{token} (22-character base64url token). An unknown token answers HTTP 200 with the \"Not Found Page\", and tokens are tenant-scoped. The page prints the sender and receiver wallet numbers, which cheki masks.",
+    "notes": "Beta. KAAFI receipts are eBirr's bilingual receipt page at receipt.ebirr.com/kaafimf/{token} (22-character base64url token). An unknown token answers HTTP 200 with the \"Not Found Page\", and tokens are tenant-scoped. The page prints the sender and receiver wallet numbers, which chek masks.",
     "endpointHistory": [
       {
         "date": "2026-12-01",
         "formatId": "ebirr-kaafimf",
         "change": "KAAFI receipts are read from eBirr's bilingual receipt page under the kaafimf tenant. Live (beta).",
-        "source": "cheki (two real receipt links)"
+        "source": "chek (two real receipt links)"
       }
     ]
   },
@@ -1734,7 +1734,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki reads Abay Bank's own receipt page for a share link and shows the amount, the date and both sides, with accounts masked by Abay. Two real receipts (mobile/USSD transfers) have been checked; the 11 digits after the reference in the link are inferred to be the payer account's last 11 digits.",
+    "betaNote": "Beta: chek reads Abay Bank's own receipt page for a share link and shows the amount, the date and both sides, with accounts masked by Abay. Two real receipts (mobile/USSD transfers) have been checked; the 11 digits after the reference in the link are inferred to be the payer account's last 11 digits.",
     "parser": "abay",
     "responseType": "html",
     "requiresAccount": false,
@@ -1742,24 +1742,24 @@
     "endpointFormat": "https://abaymobile.com.et/info/{SHARE_TOKEN}",
     "color": "#4338ca",
     "initials": "Abay",
-    "description": "Abay Bank is a private commercial bank established in 2010. Abay shares receipts as a link to abaymobile.com.et: cheki reads Abay's own receipt page and shows the amount, the date and both sides, with accounts masked by Abay. Abay support is in beta.",
+    "description": "Abay Bank is a private commercial bank established in 2010. Abay shares receipts as a link to abaymobile.com.et: chek reads Abay's own receipt page and shows the amount, the date and both sides, with accounts masked by Abay. Abay support is in beta.",
     "referenceFormat": "The 27-character token at the end of the share link (abaymobile.com.et/info/...): the 16-character Reference No (e.g. 000FTRM250000001) followed by 11 digits. The Reference No alone does not work.",
     "referenceExample": "000FTRM25000000100000000001",
     "howToVerify": [
       "Paste the Abay share link (abaymobile.com.et/info/...), or choose Abay Bank and enter the 27 characters after /info/",
-      "cheki fetches the receipt page from Abay Bank's own host",
-      "cheki checks that the page's Reference No matches the link and shows the amount, the date and both sides",
+      "chek fetches the receipt page from Abay Bank's own host",
+      "chek checks that the page's Reference No matches the link and shows the amount, the date and both sides",
       "Compare the amount, date and names with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming an Abay Bank transfer before releasing goods",
       "Businesses reconciling Abay Bank receipt links sent by customers",
-      "Apps checking Abay Bank receipt links via the cheki API"
+      "Apps checking Abay Bank receipt links via the chek API"
     ],
     "faq": [
       {
         "q": "How do I verify an Abay Bank receipt?",
-        "a": "Paste the share link from Abay (abaymobile.com.et/info/...) into cheki. cheki opens Abay's own receipt page, checks that its Reference No matches the link and shows the amount, date and both sides."
+        "a": "Paste the share link from Abay (abaymobile.com.et/info/...) into chek. chek opens Abay's own receipt page, checks that its Reference No matches the link and shows the amount, date and both sides."
       },
       {
         "q": "Why doesn't the Reference No on the receipt work on its own?",
@@ -1768,7 +1768,7 @@
     ],
     "seo": {
       "title": "Abay Bank Receipt Check Online: Free Verifier",
-      "description": "Check an Abay Bank receipt link against Abay's own receipt page: cheki confirms the Reference No and shows the amount, date and both sides. Spot fakes. Free.",
+      "description": "Check an Abay Bank receipt link against Abay's own receipt page: chek confirms the Reference No and shows the amount, date and both sides. Spot fakes. Free.",
       "keywords": [
         "Abay Bank receipt check",
         "Abay Bank receipt verification",
@@ -1805,7 +1805,7 @@
         "receiptPage": "redirect",
         "since": "2024-12",
         "confidence": "verified",
-        "evidence": "cheki, 2026-12-01: two real Abay share links (Dec 2024 and Jun 2025) answered HTTP 200 text/html (about 2 MB, inline images) at abaymobile.com.et/info/{27 characters}; the bare 16-character reference, a token with one digit changed and an unknown token answered HTTP 404. Another verifier also lists abaymobile.com.et (HTML). Test fixtures are synthetic.",
+        "evidence": "chek, 2026-12-01: two real Abay share links (Dec 2024 and Jun 2025) answered HTTP 200 text/html (about 2 MB, inline images) at abaymobile.com.et/info/{27 characters}; the bare 16-character reference, a token with one digit changed and an unknown token answered HTTP 404. Another verifier also lists abaymobile.com.et (HTML). Test fixtures are synthetic.",
         "notes": "Token = the 16-character Reference No + 11 digits. The 11 digits end with the 3 digits the receipt shows for the payer account on both receipts seen, so they are inferred to be the payer account's last 11 digits. The parser requires the page's Reference No to equal the token's first 16 characters."
       }
     ],
@@ -1820,7 +1820,7 @@
         "date": "2026-12-01",
         "formatId": "abay-info-link",
         "change": "Abay Bank receipts are read from Abay's own share page (abaymobile.com.et/info/...). Live (beta).",
-        "source": "cheki (two real share links)"
+        "source": "chek (two real share links)"
       }
     ]
   },
@@ -1857,13 +1857,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Addis International Bank receipts with cheki?",
+        "q": "Can I verify Addis International Bank receipts with chek?",
         "a": "Not yet. We are researching Addis Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Addis International Bank Receipts Online",
-      "description": "Addis International Bank receipt verification is coming to cheki.",
+      "description": "Addis International Bank receipt verification is coming to chek.",
       "keywords": [
         "Addis International Bank receipt",
         "verify Addis Bank"
@@ -1887,7 +1887,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki reads Amhara Bank's own transaction record for an FT reference and shows the amount, the date and both sides of the payment, with account numbers masked. Two real receipts (one outgoing and one incoming transfer to and from another bank) have been checked.",
+    "betaNote": "Beta: chek reads Amhara Bank's own transaction record for an FT reference and shows the amount, the date and both sides of the payment, with account numbers masked. Two real receipts (one outgoing and one incoming transfer to and from another bank) have been checked.",
     "parser": "amhara",
     "responseType": "json",
     "requiresAccount": false,
@@ -1896,38 +1896,38 @@
     "endpointFormat": "https://transaction.amharabank.com.et/{FT_REFERENCE}",
     "color": "#15803d",
     "initials": "Amhara",
-    "notes": "Beta. Amhara shares receipts as a link (receipt.amharabank.com.et/?trx={FT reference}) that opens a React page; its data comes from GET transaction.amharabank.com.et/{FT reference}, which needs no credential and answers {\"status\":true,\"data\":{...}}. A well-formed reference Amhara has no record for answers HTTP 500 {\"status\":false,\"message\":\"Internal server error.\"}, which cheki reports as not found; a malformed one answers HTTP 400. The record carries full account numbers, which cheki masks. The page also POSTs /createTransaction after a lookup; cheki never calls it. The 12-character FT reference has the shape of a CBE FT reference, so a bare reference is never routed to Amhara on its shape: choose Amhara Bank, or paste the receipt link or scan the receipt QR.",
-    "description": "Amhara Bank is a private bank established in 2022 with 320 branches. Amhara shares receipts as a link to receipt.amharabank.com.et: cheki reads the FT reference from the link or the receipt QR, asks Amhara's own transaction service for the record, and shows the amount, the date and both sides of the payment with account numbers masked. Amhara support is in beta.",
+    "notes": "Beta. Amhara shares receipts as a link (receipt.amharabank.com.et/?trx={FT reference}) that opens a React page; its data comes from GET transaction.amharabank.com.et/{FT reference}, which needs no credential and answers {\"status\":true,\"data\":{...}}. A well-formed reference Amhara has no record for answers HTTP 500 {\"status\":false,\"message\":\"Internal server error.\"}, which chek reports as not found; a malformed one answers HTTP 400. The record carries full account numbers, which chek masks. The page also POSTs /createTransaction after a lookup; chek never calls it. The 12-character FT reference has the shape of a CBE FT reference, so a bare reference is never routed to Amhara on its shape: choose Amhara Bank, or paste the receipt link or scan the receipt QR.",
+    "description": "Amhara Bank is a private bank established in 2022 with 320 branches. Amhara shares receipts as a link to receipt.amharabank.com.et: chek reads the FT reference from the link or the receipt QR, asks Amhara's own transaction service for the record, and shows the amount, the date and both sides of the payment with account numbers masked. Amhara support is in beta.",
     "referenceFormat": "The FT reference on the receipt: FT, 2 digits for the year, 3 for the day of the year, then 5 letters and digits (12 characters, e.g. FT26001SAMPL). It is also the value after ?trx= in the receipt link. The same shape is used by older CBE receipts, so choose Amhara Bank when you type it.",
     "referenceExample": "https://receipt.amharabank.com.et/?trx=FT26001SAMPL",
     "howToVerify": [
       "Paste the Amhara receipt link (receipt.amharabank.com.et/?trx=...) or scan the receipt QR",
       "Or choose Amhara Bank and enter the 12-character FT reference",
-      "cheki asks Amhara Bank's own transaction service for that reference and checks that the record carries the same reference",
+      "chek asks Amhara Bank's own transaction service for that reference and checks that the record carries the same reference",
       "Compare the amount, the date and both sides with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming an Amhara Bank transfer before releasing goods",
       "Businesses reconciling Amhara Bank receipt links sent by customers",
-      "Apps checking Amhara Bank FT references via the cheki API"
+      "Apps checking Amhara Bank FT references via the chek API"
     ],
     "faq": [
       {
         "q": "How do I verify an Amhara Bank receipt?",
-        "a": "Paste the receipt link (receipt.amharabank.com.et/?trx=...) into cheki or scan the QR on the receipt. If you only have the FT reference, choose Amhara Bank and type it. cheki asks Amhara Bank's own transaction service and shows the amount, the date and both sides, with account numbers masked."
+        "a": "Paste the receipt link (receipt.amharabank.com.et/?trx=...) into chek or scan the QR on the receipt. If you only have the FT reference, choose Amhara Bank and type it. chek asks Amhara Bank's own transaction service and shows the amount, the date and both sides, with account numbers masked."
       },
       {
         "q": "Why do I have to choose Amhara Bank for an FT reference?",
-        "a": "Amhara's FT reference (FT followed by 10 letters and digits) has the same shape as an older CBE FT reference, so cheki cannot tell the two apart from the reference alone. A receipt link or the receipt QR names Amhara by itself; a typed reference needs the bank chosen."
+        "a": "Amhara's FT reference (FT followed by 10 letters and digits) has the same shape as an older CBE FT reference, so chek cannot tell the two apart from the reference alone. A receipt link or the receipt QR names Amhara by itself; a typed reference needs the bank chosen."
       },
       {
-        "q": "Does cheki show the full Amhara account number?",
-        "a": "No. Amhara's record carries full account numbers. cheki masks every one (first digit and last 4) before it shows, returns or caches anything."
+        "q": "Does chek show the full Amhara account number?",
+        "a": "No. Amhara's record carries full account numbers. chek masks every one (first digit and last 4) before it shows, returns or caches anything."
       }
     ],
     "seo": {
       "title": "Amhara Bank Receipt Check Online: Free Verifier",
-      "description": "Check an Amhara Bank receipt link, QR or FT reference against Amhara's own record: cheki shows the amount, date and both sides, accounts masked. Free.",
+      "description": "Check an Amhara Bank receipt link, QR or FT reference against Amhara's own record: chek shows the amount, date and both sides, accounts masked. Free.",
       "keywords": [
         "Amhara Bank receipt check",
         "Amhara Bank receipt verification",
@@ -1966,7 +1966,7 @@
         "receiptPage": "redirect",
         "since": "2026-09",
         "confidence": "verified",
-        "evidence": "cheki, 2026-12-04: Amhara's receipt page bundle (receipt.amharabank.com.et/static/js/main.*.js) fetches GET transaction.amharabank.com.et/{ref}. Two real receipts (an outgoing and an incoming IPS transfer) answered HTTP 200 application/json {\"status\":true,\"data\":{...}} with no credential from a cloud IP; well-formed unknown FT references answered HTTP 500 {\"status\":false,\"message\":\"Internal server error.\"}, a malformed reference HTTP 400 {\"status\":false,\"message\":\"Invalid input.\"}. Another verifier lists both hosts (JSON) and needs no account. Test fixtures are synthetic.",
+        "evidence": "chek, 2026-12-04: Amhara's receipt page bundle (receipt.amharabank.com.et/static/js/main.*.js) fetches GET transaction.amharabank.com.et/{ref}. Two real receipts (an outgoing and an incoming IPS transfer) answered HTTP 200 application/json {\"status\":true,\"data\":{...}} with no credential from a cloud IP; well-formed unknown FT references answered HTTP 500 {\"status\":false,\"message\":\"Internal server error.\"}, a malformed reference HTTP 400 {\"status\":false,\"message\":\"Invalid input.\"}. Another verifier lists both hosts (JSON) and needs no account. Test fixtures are synthetic.",
         "notes": "Looked up by the printed FT reference itself, so the gate's reference check applies and the parser also requires transactionReference to equal it. For IPS transfers one side of debitorName/creditorName is Amhara's settlement account (\"A2A Transfer - ETH ...\"); the counterparty is in receiverName/reveiverAccount (outgoing) or sendorName/sendorAccount (incoming), spelled as Amhara spells them. No bank-level refPattern on purpose: the shape collides with CBE's older FT reference."
       },
       {
@@ -1982,8 +1982,8 @@
         ],
         "responseType": "json",
         "confidence": "inferred",
-        "evidence": "Amhara's receipt page bundle draws the QR from JSON.stringify({transactionId, creditAccountNo}); another open-source verifier builds the same JSON. Not yet seen on a printed receipt by cheki. Test fixtures are synthetic.",
-        "notes": "Input only, never fetched and never proof of payment: cheki reads only transactionId (the FT reference) and checks it through amhara-transaction-json. creditAccountNo is ignored."
+        "evidence": "Amhara's receipt page bundle draws the QR from JSON.stringify({transactionId, creditAccountNo}); another open-source verifier builds the same JSON. Not yet seen on a printed receipt by chek. Test fixtures are synthetic.",
+        "notes": "Input only, never fetched and never proof of payment: chek reads only transactionId (the FT reference) and checks it through amhara-transaction-json. creditAccountNo is ignored."
       }
     ],
     "endpointHistory": [
@@ -1991,7 +1991,7 @@
         "date": "2026-12-04",
         "formatId": "amhara-transaction-json",
         "change": "Amhara Bank receipts are read from Amhara's own transaction service (transaction.amharabank.com.et/{FT reference}). Live (beta).",
-        "source": "cheki (two real receipts)"
+        "source": "chek (two real receipts)"
       }
     ]
   },
@@ -2028,13 +2028,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Berhan International Bank receipts with cheki?",
+        "q": "Can I verify Berhan International Bank receipts with chek?",
         "a": "Not yet. We are researching Berhan Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Berhan International Bank Receipts Online",
-      "description": "Berhan International Bank receipt verification is coming to cheki.",
+      "description": "Berhan International Bank receipt verification is coming to chek.",
       "keywords": [
         "Berhan International Bank receipt",
         "verify Berhan Bank"
@@ -2056,7 +2056,7 @@
         ],
         "responseType": "pdf",
         "confidence": "inferred",
-        "evidence": "Another verifier lists transactioninfo.berhanonline.et (PDF). Not tested by cheki and not supported yet."
+        "evidence": "Another verifier lists transactioninfo.berhanonline.et (PDF). Not tested by chek and not supported yet."
       }
     ]
   },
@@ -2076,7 +2076,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki confirms the receipt exists in Bunna Bank's record and shows its amount, date, payer and receiver. Only one real receipt has been checked so far.",
+    "betaNote": "Beta: chek confirms the receipt exists in Bunna Bank's record and shows its amount, date, payer and receiver. Only one real receipt has been checked so far.",
     "parser": "bunna",
     "responseType": "json",
     "requiresAccount": false,
@@ -2086,23 +2086,23 @@
     "color": "#9333ea",
     "initials": "Bunna",
     "notes": "Beta. The receipt link (online.bunnabanksc.com/receipt/#/{token}) opens an Angular app whose data comes from this JSON endpoint. The token sits in the URL fragment and is opaque base64. Bunna answers HTTP 200 either way: status SUCCESS with the receipt, or status FAILURE (\"Something went wrong!\") for an unknown or malformed token. Bunna masks the account numbers itself.",
-    "description": "Bunna International Bank (Bunna Bank) was established in 2009. Its receipt links (online.bunnabanksc.com/receipt/#/...) and the QR printed on its receipts are backed by a JSON service: cheki sends the receipt token there and confirms that Bunna has the record, with the amount, date, payer and receiver (account numbers masked by Bunna). Bunna support is in beta.",
+    "description": "Bunna International Bank (Bunna Bank) was established in 2009. Its receipt links (online.bunnabanksc.com/receipt/#/...) and the QR printed on its receipts are backed by a JSON service: chek sends the receipt token there and confirms that Bunna has the record, with the amount, date, payer and receiver (account numbers masked by Bunna). Bunna support is in beta.",
     "referenceFormat": "The token from the receipt link or receipt QR (base64, 44 characters on the receipts seen so far). Not the transaction number printed on the receipt.",
     "referenceExample": "",
     "howToVerify": [
       "Scan the QR on the Bunna receipt, or paste the receipt link (https://online.bunnabanksc.com/receipt/#/...)",
-      "cheki sends the receipt token to Bunna Bank's receipt service",
-      "If Bunna has the record, cheki shows the amount, the date, the payer and the receiver, with account numbers masked",
+      "chek sends the receipt token to Bunna Bank's receipt service",
+      "If Bunna has the record, chek shows the amount, the date, the payer and the receiver, with account numbers masked",
       "Compare the amount, date and receiver with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming a Bunna Bank transfer before releasing goods",
       "Businesses reconciling Bunna Bank receipts sent by customers",
-      "Apps checking Bunna Bank receipt links via the cheki API"
+      "Apps checking Bunna Bank receipt links via the chek API"
     ],
     "faq": [
       {
-        "q": "What does cheki confirm for a Bunna Bank receipt?",
+        "q": "What does chek confirm for a Bunna Bank receipt?",
         "a": "That Bunna Bank's receipt service has a record for that receipt link, and what the record says: the amount, the date (Bunna gives no time), the payer and the receiver, with account numbers masked by Bunna. Compare these with the payment you expected. Bunna support is in beta: only one real receipt has been checked so far."
       },
       {
@@ -2110,13 +2110,13 @@
         "a": "The QR on the receipt or the receipt link (https://online.bunnabanksc.com/receipt/#/...). No account number is needed. The transaction number printed on the receipt does not work on its own, because Bunna looks receipts up by the token in the link."
       },
       {
-        "q": "What if cheki says Bunna did not return a receipt?",
+        "q": "What if chek says Bunna did not return a receipt?",
         "a": "Bunna answers the same way for a link that was cut short, a mistyped one and its own errors, so this is not proof that a receipt is fake. Copy the whole link again or scan the QR, then ask the sender for the original link if it still does not open."
       }
     ],
     "seo": {
       "title": "Bunna Bank Receipt Check: Verify Bunna Payments",
-      "description": "Check a Bunna Bank receipt link or QR against Bunna's own record: cheki confirms the receipt exists and shows the amount, date, payer and receiver. Free, no signup.",
+      "description": "Check a Bunna Bank receipt link or QR against Bunna's own record: chek confirms the receipt exists and shows the amount, date, payer and receiver. Free, no signup.",
       "keywords": [
         "Bunna Bank receipt",
         "Bunna International Bank receipt",
@@ -2146,16 +2146,16 @@
         "responseType": "json",
         "receiptPage": "redirect",
         "confidence": "verified",
-        "evidence": "cheki, 2026-10-23: the receipt page's Angular app (online.bunnabanksc.com/receipt/main.*.js) reads the token from the URL fragment and fetches online.bunnabanksc.com/st_backend/api/v1/advice?data={token}. A real receipt (shared with consent through the cheki Telegram bot) answered status SUCCESS with drAccountName, drAccount (masked), crAccountName, crAccount (masked), currency, tranId, tranDate and amount in about 1 second from a cloud IP; random 16- and 32-byte tokens answered status FAILURE \"Something went wrong!\". The app draws the receipt QR as online.bunnabanksc.com/#/receipt-v2/{token}.",
-        "notes": "The token is opaque; cheki never decodes or derives one. serviceCharge, vat and totalAmount were all 0.0 on the receipt seen, so they are not mapped."
+        "evidence": "chek, 2026-10-23: the receipt page's Angular app (online.bunnabanksc.com/receipt/main.*.js) reads the token from the URL fragment and fetches online.bunnabanksc.com/st_backend/api/v1/advice?data={token}. A real receipt (shared with consent through the chek Telegram bot) answered status SUCCESS with drAccountName, drAccount (masked), crAccountName, crAccount (masked), currency, tranId, tranDate and amount in about 1 second from a cloud IP; random 16- and 32-byte tokens answered status FAILURE \"Something went wrong!\". The app draws the receipt QR as online.bunnabanksc.com/#/receipt-v2/{token}.",
+        "notes": "The token is opaque; chek never decodes or derives one. serviceCharge, vat and totalAmount were all 0.0 on the receipt seen, so they are not mapped."
       }
     ],
     "endpointHistory": [
       {
         "date": "2026-10-23",
         "formatId": "bunna-advice-json",
-        "change": "cheki reads Bunna Bank receipts from the JSON service behind online.bunnabanksc.com/receipt (beta).",
-        "source": "cheki (Bunna's public receipt web app and one real receipt)"
+        "change": "chek reads Bunna Bank receipts from the JSON service behind online.bunnabanksc.com/receipt (beta).",
+        "source": "chek (Bunna's public receipt web app and one real receipt)"
       }
     ]
   },
@@ -2192,13 +2192,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Enat Bank receipts with cheki?",
+        "q": "Can I verify Enat Bank receipts with chek?",
         "a": "Not yet. We are researching Enat Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Enat Bank Receipts Online",
-      "description": "Enat Bank receipt verification is coming to cheki.",
+      "description": "Enat Bank receipt verification is coming to chek.",
       "keywords": [
         "Enat Bank receipt",
         "verify Enat Bank"
@@ -2239,13 +2239,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Global Bank Ethiopia receipts with cheki?",
+        "q": "Can I verify Global Bank Ethiopia receipts with chek?",
         "a": "Not yet. We are researching Global Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Global Bank Ethiopia Receipts Online",
-      "description": "Global Bank Ethiopia receipt verification is coming to cheki.",
+      "description": "Global Bank Ethiopia receipt verification is coming to chek.",
       "keywords": [
         "Global Bank Ethiopia receipt",
         "verify Global Bank"
@@ -2286,13 +2286,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Lion International Bank receipts with cheki?",
+        "q": "Can I verify Lion International Bank receipts with chek?",
         "a": "Not yet. We are researching Lion Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Lion International Bank Receipts Online",
-      "description": "Lion International Bank receipt verification is coming to cheki.",
+      "description": "Lion International Bank receipt verification is coming to chek.",
       "keywords": [
         "Lion International Bank receipt",
         "verify Lion Bank",
@@ -2334,13 +2334,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Oromia International Bank receipts with cheki?",
+        "q": "Can I verify Oromia International Bank receipts with chek?",
         "a": "Not yet. We are researching Oromia Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Oromia International Bank Receipts Online",
-      "description": "Oromia International Bank receipt verification is coming to cheki.",
+      "description": "Oromia International Bank receipt verification is coming to chek.",
       "keywords": [
         "Oromia International Bank receipt",
         "verify Oromia Bank"
@@ -2362,7 +2362,7 @@
         ],
         "responseType": "pdf",
         "confidence": "inferred",
-        "evidence": "Another verifier lists obinfo.oromiabank.com (PDF). Not tested by cheki and not supported yet."
+        "evidence": "Another verifier lists obinfo.oromiabank.com (PDF). Not tested by chek and not supported yet."
       }
     ]
   },
@@ -2399,13 +2399,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Hibret Bank receipts with cheki?",
+        "q": "Can I verify Hibret Bank receipts with chek?",
         "a": "Not yet. We are researching Hibret Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Hibret Bank Receipts Online",
-      "description": "Hibret Bank receipt verification is coming to cheki.",
+      "description": "Hibret Bank receipt verification is coming to chek.",
       "keywords": [
         "Hibret Bank receipt",
         "verify Hibret Bank",
@@ -2430,52 +2430,52 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki confirms the receipt exists in ZamZam Bank's record and shows its amount and date. Only one receipt shape has been checked so far, and whether the account holder paid or received is inferred from the record's debit/credit flag.",
+    "betaNote": "Beta: chek confirms the receipt exists in ZamZam Bank's record and shows its amount and date. Only one receipt shape has been checked so far, and whether the account holder paid or received is inferred from the record's debit/credit flag.",
     "parser": "zamzam",
     "responseType": "json",
     "requiresAccount": false,
     "requiresPhone": false,
     "endpoint": "https://receipt-backend.zamzambank.com.et/api/v1/invoice/{ref}",
     "endpointFormat": "https://receipt-backend.zamzambank.com.et/api/v1/invoice/{RECEIPT_ID}",
-    "endpointAuth": "The endpoint expects an HTTP Basic credential that ZamZam ships inside its own public receipt web app, so every visitor's browser already sends it. cheki sends the same credential. No customer login is involved.",
+    "endpointAuth": "The endpoint expects an HTTP Basic credential that ZamZam ships inside its own public receipt web app, so every visitor's browser already sends it. chek sends the same credential. No customer login is involved.",
     "color": "#0d9488",
     "initials": "ZZ",
-    "notes": "Beta. The receipt link (receipt.zamzambank.com.et/receipt/{id}) opens a React app whose data comes from this JSON endpoint. An unknown id answers HTTP 200 with the body null. The record carries the full account number, which cheki masks (first digit and last 4).",
-    "description": "ZamZam Bank is an Islamic bank established in 2021. Its receipt links (receipt.zamzambank.com.et/receipt/...) are backed by a JSON service: cheki looks the receipt id up there and confirms that ZamZam has the record, with its amount, date and the ZamZam account holder (account number masked). ZamZam support is in beta.",
+    "notes": "Beta. The receipt link (receipt.zamzambank.com.et/receipt/{id}) opens a React app whose data comes from this JSON endpoint. An unknown id answers HTTP 200 with the body null. The record carries the full account number, which chek masks (first digit and last 4).",
+    "description": "ZamZam Bank is an Islamic bank established in 2021. Its receipt links (receipt.zamzambank.com.et/receipt/...) are backed by a JSON service: chek looks the receipt id up there and confirms that ZamZam has the record, with its amount, date and the ZamZam account holder (account number masked). ZamZam support is in beta.",
     "referenceFormat": "Numeric receipt id, the number at the end of the receipt link (8 digits on the receipts seen so far). Not the transaction reference printed on the receipt.",
     "referenceExample": "12345678",
     "howToVerify": [
       "Paste the ZamZam receipt link (https://receipt.zamzambank.com.et/receipt/...), or choose ZamZam Bank and enter the number at the end of it",
-      "cheki looks the receipt id up in ZamZam Bank's receipt service",
-      "If ZamZam has the record, cheki shows the amount, the date and the ZamZam account holder, with the account number masked",
+      "chek looks the receipt id up in ZamZam Bank's receipt service",
+      "If ZamZam has the record, chek shows the amount, the date and the ZamZam account holder, with the account number masked",
       "Compare the amount, date and name with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming a ZamZam Bank transfer before releasing goods",
       "Businesses reconciling ZamZam Bank receipts sent by customers",
-      "Apps checking ZamZam Bank receipt links via the cheki API"
+      "Apps checking ZamZam Bank receipt links via the chek API"
     ],
     "faq": [
       {
-        "q": "What does cheki confirm for a ZamZam Bank receipt?",
-        "a": "That ZamZam Bank's receipt service has a record for that receipt id, and what the record says: the amount, the date (ZamZam gives no time) and the ZamZam account holder's name with a masked account number. When ZamZam names the other side, cheki shows it too. Compare these with the payment you expected. ZamZam support is in beta: whether the account holder paid or received is inferred from the record's debit/credit flag."
+        "q": "What does chek confirm for a ZamZam Bank receipt?",
+        "a": "That ZamZam Bank's receipt service has a record for that receipt id, and what the record says: the amount, the date (ZamZam gives no time) and the ZamZam account holder's name with a masked account number. When ZamZam names the other side, chek shows it too. Compare these with the payment you expected. ZamZam support is in beta: whether the account holder paid or received is inferred from the record's debit/credit flag."
       },
       {
         "q": "What do I need to verify a ZamZam Bank receipt?",
         "a": "The receipt link from the ZamZam app (https://receipt.zamzambank.com.et/receipt/...) or the number at the end of it. No account number is needed. The transaction reference printed on the receipt does not work on its own."
       },
       {
-        "q": "Does cheki show the full ZamZam account number?",
-        "a": "No. ZamZam's record carries the full account number; cheki masks it to the first digit and the last 4 before showing, returning or caching anything."
+        "q": "Does chek show the full ZamZam account number?",
+        "a": "No. ZamZam's record carries the full account number; chek masks it to the first digit and the last 4 before showing, returning or caching anything."
       },
       {
         "q": "Is the ZamZam receipt endpoint public?",
-        "a": "The receipt page is public. Its data comes from a ZamZam service that expects a fixed credential which ZamZam ships inside its public receipt web app, so every visitor's browser sends it. cheki sends the same credential. No customer login is involved."
+        "a": "The receipt page is public. Its data comes from a ZamZam service that expects a fixed credential which ZamZam ships inside its public receipt web app, so every visitor's browser sends it. chek sends the same credential. No customer login is involved."
       }
     ],
     "seo": {
       "title": "ZamZam Bank Receipt Check: Verify ZamZam Payments",
-      "description": "Check a ZamZam Bank receipt link against ZamZam's own record: cheki confirms the receipt exists and shows the amount, date and account holder. Free, no signup.",
+      "description": "Check a ZamZam Bank receipt link against ZamZam's own record: chek confirms the receipt exists and shows the amount, date and account holder. Free, no signup.",
       "keywords": [
         "zamzam bank receipt",
         "zamzam receipt check",
@@ -2509,7 +2509,7 @@
         "responseType": "json",
         "receiptPage": "redirect",
         "confidence": "verified",
-        "evidence": "cheki, 2026-10-12: the receipt page's web app (receipt.zamzambank.com.et/assets/index-*.js) fetches receipt-backend.zamzambank.com.et/api/v1/invoice/{id} with a hardcoded HTTP Basic credential. Without it the endpoint answers 401; an unknown id answers HTTP 200 with the body null; a real receipt answered a JSON object (name, reference, id, amount, vat, dt, acc_NUM, drcr, other_NAME, trn_DESCRIPTION, currency, code) in about 2 seconds. Another verifier also lists receipt.zamzambank.com.et (JSON).",
+        "evidence": "chek, 2026-10-12: the receipt page's web app (receipt.zamzambank.com.et/assets/index-*.js) fetches receipt-backend.zamzambank.com.et/api/v1/invoice/{id} with a hardcoded HTTP Basic credential. Without it the endpoint answers 401; an unknown id answers HTTP 200 with the body null; a real receipt answered a JSON object (name, reference, id, amount, vat, dt, acc_NUM, drcr, other_NAME, trn_DESCRIPTION, currency, code) in about 2 seconds. Another verifier also lists receipt.zamzambank.com.et (JSON).",
         "notes": "Party sides are inferred from drcr (D: the account holder paid; C: received). One receipt shape checked so far."
       }
     ],
@@ -2517,8 +2517,8 @@
       {
         "date": "2026-10-12",
         "formatId": "zamzam-invoice-json",
-        "change": "cheki reads ZamZam receipts from the JSON service behind receipt.zamzambank.com.et (beta).",
-        "source": "cheki (ZamZam's public receipt web app and one real receipt)"
+        "change": "chek reads ZamZam receipts from the JSON service behind receipt.zamzambank.com.et (beta).",
+        "source": "chek (ZamZam's public receipt web app and one real receipt)"
       }
     ]
   },
@@ -2538,7 +2538,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki reads Hijra Bank's receipt PDF for a refNo from the receipt QR and shows the amount, the date and both sides, with accounts masked by Hijra. Three real receipts have been checked (internal and other-bank transfers). Hijra's receipt does not print the refNo itself, so the match rests on Hijra answering that refNo. Since 2026-11-10 Hijra's receipt host has served an expired (otherwise valid) TLS certificate; receipts are verified via a temporary key pin while the bank's certificate is expired; pin expires 2027-03-01.",
+    "betaNote": "Beta: chek reads Hijra Bank's receipt PDF for a refNo from the receipt QR and shows the amount, the date and both sides, with accounts masked by Hijra. Three real receipts have been checked (internal and other-bank transfers). Hijra's receipt does not print the refNo itself, so the match rests on Hijra answering that refNo. Since 2026-11-10 Hijra's receipt host has served an expired (otherwise valid) TLS certificate; receipts are verified via a temporary key pin while the bank's certificate is expired; pin expires 2027-03-01.",
     "parser": "hijra",
     "responseType": "pdf",
     "requiresAccount": false,
@@ -2546,33 +2546,33 @@
     "endpointFormat": "https://receipt.hijradigital.com/pdf?refNo={REFNO}",
     "color": "#65a30d",
     "initials": "Hijra",
-    "description": "Hijra Bank is an Islamic bank established in 2021. The QR on a Hijra receipt links to a public receipt PDF: cheki reads it and shows the amount, the date, both names and both accounts (masked by Hijra). Hijra support is in beta.",
+    "description": "Hijra Bank is an Islamic bank established in 2021. The QR on a Hijra receipt links to a public receipt PDF: chek reads it and shows the amount, the date, both names and both accounts (masked by Hijra). Hijra support is in beta.",
     "referenceFormat": "The number after refNo= in the receipt QR link (receipt.hijradigital.com/pdf?refNo=...), 7 digits on the receipts seen so far. Scan the QR or paste the link.",
     "referenceExample": "1234567",
     "howToVerify": [
       "Scan the QR printed on the Hijra receipt, or paste the link it holds (receipt.hijradigital.com/pdf?refNo=...)",
-      "cheki fetches the receipt PDF from Hijra Bank's own receipt host",
-      "If Hijra has the receipt, cheki shows the amount, the date and both sides, with accounts masked",
+      "chek fetches the receipt PDF from Hijra Bank's own receipt host",
+      "If Hijra has the receipt, chek shows the amount, the date and both sides, with accounts masked",
       "Compare the amount, date and names with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming a Hijra Bank transfer before releasing goods",
       "Businesses reconciling Hijra Bank receipts sent by customers",
-      "Apps checking Hijra Bank receipt QR links via the cheki API"
+      "Apps checking Hijra Bank receipt QR links via the chek API"
     ],
     "faq": [
       {
         "q": "How do I verify a Hijra Bank receipt?",
-        "a": "Scan the QR code printed on the receipt with cheki, or paste the link inside it (receipt.hijradigital.com/pdf?refNo=...). cheki fetches the receipt PDF from Hijra's own host and shows what it says. You can also choose Hijra Bank and type the number after refNo=."
+        "a": "Scan the QR code printed on the receipt with chek, or paste the link inside it (receipt.hijradigital.com/pdf?refNo=...). chek fetches the receipt PDF from Hijra's own host and shows what it says. You can also choose Hijra Bank and type the number after refNo=."
       },
       {
         "q": "Why is Hijra Bank in beta?",
-        "a": "cheki has checked three real Hijra receipts so far. The receipt PDF does not print the refNo it was fetched with, so cheki relies on Hijra answering that refNo (an unknown one is a 404). Compare the amount, date and names with the payment you expected."
+        "a": "chek has checked three real Hijra receipts so far. The receipt PDF does not print the refNo it was fetched with, so chek relies on Hijra answering that refNo (an unknown one is a 404). Compare the amount, date and names with the payment you expected."
       }
     ],
     "seo": {
       "title": "Hijra Bank Receipt Check Online: Free Verifier",
-      "description": "Check a Hijra Bank receipt QR or link against Hijra's own receipt PDF: cheki shows the amount, date and both sides. Spot a fake Hijra receipt. Free, no signup.",
+      "description": "Check a Hijra Bank receipt QR or link against Hijra's own receipt PDF: chek shows the amount, date and both sides. Spot a fake Hijra receipt. Free, no signup.",
       "keywords": [
         "Hijra Bank receipt check",
         "Hijra Bank receipt verification",
@@ -2611,18 +2611,18 @@
         "receiptPage": "pdf",
         "since": "2026-01",
         "confidence": "verified",
-        "evidence": "cheki, 2026-12-01: three real Hijra receipt QR links (internal and other-bank transfers, Jan to Mar 2026) answered HTTP 200 application/pdf (iText pdfHTML) at receipt.hijradigital.com/pdf?refNo={7 digits}; an unknown refNo answered HTTP 404 with an empty body. Test fixtures are synthetic.",
+        "evidence": "chek, 2026-12-01: three real Hijra receipt QR links (internal and other-bank transfers, Jan to Mar 2026) answered HTTP 200 application/pdf (iText pdfHTML) at receipt.hijradigital.com/pdf?refNo={7 digits}; an unknown refNo answered HTTP 404 with an empty body. Test fixtures are synthetic.",
         "notes": "The PDF prints Sender/Receiver Account (masked by Hijra), names, Amount, Remark, then Date, vat and serviceCharge (internal transfer) or destinationBank (other-bank transfer). It does not print the refNo, so the shared gate has no reference to compare. refNos look sequential."
       }
     ],
     "requiresPhone": false,
-    "notes": "Beta. The QR printed on a Hijra receipt is a link to receipt.hijradigital.com/pdf?refNo={number}, which answers with the receipt PDF (also named {number}.pdf). An unknown refNo answers HTTP 404 with an empty body. refNos look sequential: cheki checks one at a time, never a range.",
+    "notes": "Beta. The QR printed on a Hijra receipt is a link to receipt.hijradigital.com/pdf?refNo={number}, which answers with the receipt PDF (also named {number}.pdf). An unknown refNo answers HTTP 404 with an empty body. refNos look sequential: chek checks one at a time, never a range.",
     "endpointHistory": [
       {
         "date": "2026-12-01",
         "formatId": "hijra-receipt-pdf",
         "change": "Hijra Bank receipts are read from the PDF behind the receipt QR (receipt.hijradigital.com/pdf?refNo=...). Live (beta).",
-        "source": "cheki (three real receipt QR links)"
+        "source": "chek (three real receipt QR links)"
       }
     ]
   },
@@ -2659,13 +2659,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Shabelle Bank receipts with cheki?",
+        "q": "Can I verify Shabelle Bank receipts with chek?",
         "a": "Not yet. We are researching Shabelle Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Shabelle Bank Receipts Online",
-      "description": "Shabelle Bank receipt verification is coming to cheki.",
+      "description": "Shabelle Bank receipt verification is coming to chek.",
       "keywords": [
         "Shabelle Bank receipt",
         "verify Shabelle Bank"
@@ -2706,13 +2706,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Goh Betoch Bank receipts with cheki?",
+        "q": "Can I verify Goh Betoch Bank receipts with chek?",
         "a": "Not yet. Goh Betoch is a specialized housing bank and may not have standard retail transfer receipts."
       }
     ],
     "seo": {
       "title": "Verify Goh Betoch Bank Receipts Online",
-      "description": "Goh Betoch Bank receipt verification is coming to cheki.",
+      "description": "Goh Betoch Bank receipt verification is coming to chek.",
       "keywords": [
         "Goh Betoch Bank receipt",
         "verify Goh Betoch"
@@ -2753,13 +2753,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Tsedey Bank receipts with cheki?",
+        "q": "Can I verify Tsedey Bank receipts with chek?",
         "a": "Not yet. We are researching Tsedey Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Tsedey Bank Receipts Online",
-      "description": "Tsedey Bank receipt verification is coming to cheki.",
+      "description": "Tsedey Bank receipt verification is coming to chek.",
       "keywords": [
         "Tsedey Bank receipt",
         "verify Tsedey Bank"
@@ -2800,13 +2800,13 @@
     ],
     "faq": [
       {
-        "q": "Can I verify Gadaa Bank receipts with cheki?",
+        "q": "Can I verify Gadaa Bank receipts with chek?",
         "a": "Not yet. We are researching Gadaa Bank's receipt system."
       }
     ],
     "seo": {
       "title": "Verify Gadaa Bank Receipts Online",
-      "description": "Gadaa Bank receipt verification is coming to cheki.",
+      "description": "Gadaa Bank receipt verification is coming to chek.",
       "keywords": [
         "Gadaa Bank receipt",
         "verify Gadaa Bank"
@@ -2830,7 +2830,7 @@
     "type": "bank",
     "status": "live",
     "beta": true,
-    "betaNote": "Beta: cheki reads Rammis Bank's receipt PDF for a refNo from the receipt QR and shows the amount, the date and both sides, with accounts masked. Two real receipts in two layouts have been checked. The older layout does not print the refNo, so for it the match rests on Rammis answering that refNo. Since 2026-11-22 Rammis' receipt host has served an expired (otherwise valid) TLS certificate; receipts are verified via a temporary key pin while the bank's certificate is expired; pin expires 2027-03-01.",
+    "betaNote": "Beta: chek reads Rammis Bank's receipt PDF for a refNo from the receipt QR and shows the amount, the date and both sides, with accounts masked. Two real receipts in two layouts have been checked. The older layout does not print the refNo, so for it the match rests on Rammis answering that refNo. Since 2026-11-22 Rammis' receipt host has served an expired (otherwise valid) TLS certificate; receipts are verified via a temporary key pin while the bank's certificate is expired; pin expires 2027-03-01.",
     "parser": "rammis",
     "responseType": "pdf",
     "requiresAccount": false,
@@ -2838,33 +2838,33 @@
     "endpointFormat": "https://invoice.rammisbank.et/pdf?refNo={REFNO}",
     "color": "#be185d",
     "initials": "Rammis",
-    "description": "Rammis Bank is one of Ethiopia's newest banks, established in 2022. The QR on a Rammis receipt links to a public receipt PDF: cheki reads it and shows the amount, the date and both sides, with account numbers masked. Rammis support is in beta.",
+    "description": "Rammis Bank is one of Ethiopia's newest banks, established in 2022. The QR on a Rammis receipt links to a public receipt PDF: chek reads it and shows the amount, the date and both sides, with account numbers masked. Rammis support is in beta.",
     "referenceFormat": "The number after refNo= in the receipt QR link (invoice.rammisbank.et/pdf?refNo=...), printed as TNX-REF on newer receipts. 6 digits on the receipts seen so far.",
     "referenceExample": "123456",
     "howToVerify": [
       "Scan the QR printed on the Rammis receipt, paste the link it holds (invoice.rammisbank.et/pdf?refNo=...), or enter the TNX-REF",
-      "cheki fetches the receipt PDF from Rammis Bank's own receipt host",
-      "If Rammis has the receipt, cheki shows the amount, the date and both sides, with account numbers masked",
+      "chek fetches the receipt PDF from Rammis Bank's own receipt host",
+      "If Rammis has the receipt, chek shows the amount, the date and both sides, with account numbers masked",
       "Compare the amount, date and names with the payment you expected"
     ],
     "useCases": [
       "Merchants confirming a Rammis Bank transfer before releasing goods",
       "Businesses reconciling Rammis Bank receipts sent by customers",
-      "Apps checking Rammis Bank receipt QR links via the cheki API"
+      "Apps checking Rammis Bank receipt QR links via the chek API"
     ],
     "faq": [
       {
         "q": "How do I verify a Rammis Bank receipt?",
-        "a": "Scan the QR code printed on the receipt with cheki, or paste the link inside it (invoice.rammisbank.et/pdf?refNo=...). On newer receipts you can also choose Rammis Bank and type the TNX-REF. cheki fetches the receipt PDF from Rammis' own host and shows what it says."
+        "a": "Scan the QR code printed on the receipt with chek, or paste the link inside it (invoice.rammisbank.et/pdf?refNo=...). On newer receipts you can also choose Rammis Bank and type the TNX-REF. chek fetches the receipt PDF from Rammis' own host and shows what it says."
       },
       {
-        "q": "Does cheki show the full Rammis account number?",
-        "a": "No. Newer Rammis receipts print full account numbers; cheki masks them to the first digit and the last 4 before showing, returning or caching anything."
+        "q": "Does chek show the full Rammis account number?",
+        "a": "No. Newer Rammis receipts print full account numbers; chek masks them to the first digit and the last 4 before showing, returning or caching anything."
       }
     ],
     "seo": {
       "title": "Rammis Bank Receipt Check Online: Free Verifier",
-      "description": "Check a Rammis Bank receipt QR, link or TNX-REF against Rammis' own receipt PDF: cheki shows the amount, date and both sides. Spot fakes. Free, no signup.",
+      "description": "Check a Rammis Bank receipt QR, link or TNX-REF against Rammis' own receipt PDF: chek shows the amount, date and both sides. Spot fakes. Free, no signup.",
       "keywords": [
         "Rammis Bank receipt check",
         "Rammis Bank receipt verification",
@@ -2902,18 +2902,18 @@
         "receiptPage": "pdf",
         "since": "2025-06",
         "confidence": "verified",
-        "evidence": "cheki, 2026-12-01: two real Rammis receipt QR links (June and December 2025) answered HTTP 200 application/pdf (iText pdfHTML) at invoice.rammisbank.et/pdf?refNo={6 digits}; an unknown refNo answered HTTP 404 with an empty body. The December receipt prints TNX-REF equal to the refNo. Test fixtures are synthetic.",
-        "notes": "Two layouts: June 2025 (masked accounts, Java-style Date, no TNX-REF) and December 2025 (TNX-REF, Destination Bank, External RefNo, Channel, Total Debit Amount, full account numbers that cheki masks)."
+        "evidence": "chek, 2026-12-01: two real Rammis receipt QR links (June and December 2025) answered HTTP 200 application/pdf (iText pdfHTML) at invoice.rammisbank.et/pdf?refNo={6 digits}; an unknown refNo answered HTTP 404 with an empty body. The December receipt prints TNX-REF equal to the refNo. Test fixtures are synthetic.",
+        "notes": "Two layouts: June 2025 (masked accounts, Java-style Date, no TNX-REF) and December 2025 (TNX-REF, Destination Bank, External RefNo, Channel, Total Debit Amount, full account numbers that chek masks)."
       }
     ],
     "requiresPhone": false,
-    "notes": "Beta. Same receipt template and vendor as Hijra Bank. The QR on a Rammis receipt is a link to invoice.rammisbank.et/pdf?refNo={TNX-REF}. An unknown refNo answers HTTP 404 with an empty body. The newer layout (Dec 2025) prints TNX-REF, which must equal the refNo, and full account numbers, which cheki masks. refNos look sequential: cheki checks one at a time, never a range.",
+    "notes": "Beta. Same receipt template and vendor as Hijra Bank. The QR on a Rammis receipt is a link to invoice.rammisbank.et/pdf?refNo={TNX-REF}. An unknown refNo answers HTTP 404 with an empty body. The newer layout (Dec 2025) prints TNX-REF, which must equal the refNo, and full account numbers, which chek masks. refNos look sequential: chek checks one at a time, never a range.",
     "endpointHistory": [
       {
         "date": "2026-12-01",
         "formatId": "rammis-invoice-pdf",
         "change": "Rammis Bank receipts are read from the PDF behind the receipt QR (invoice.rammisbank.et/pdf?refNo=...). Live (beta).",
-        "source": "cheki (two real receipt QR links)"
+        "source": "chek (two real receipt QR links)"
       }
     ]
   },

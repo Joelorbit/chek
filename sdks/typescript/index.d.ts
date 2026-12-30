@@ -1,5 +1,5 @@
 /**
- * cheki - TypeScript SDK for the cheki receipt verification API.
+ * chek - TypeScript SDK for the chek receipt verification API.
  *
  * Verify Ethiopian bank transfer receipts from CBE, Telebirr, BOA, Dashen,
  * M-Pesa, and more. Zero runtime dependencies: uses the global Fetch API
@@ -12,14 +12,14 @@
  *
  * @example
  * ```ts
- * import { Cheki, isVerified } from "cheki-verify";
+ * import { Chek, isVerified } from "@shees/chek";
  *
- * const cheki = new Cheki();
- * const result = await cheki.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
+ * const chek = new Chek();
+ * const result = await chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
  * if (isVerified(result)) console.log(result.amount, result.senderName);
  * ```
  *
- * @module cheki
+ * @module chek
  */
 /**
  * Default per-attempt timeout (65 s). The server gives a verification up to
@@ -29,7 +29,7 @@
 export declare const DEFAULT_TIMEOUT_MS = 65000;
 /**
  * SDK retries on top of the first attempt, and only where a retry is safe
- * (see {@link Cheki} "Retries"). The server already makes up to 2 attempts
+ * (see {@link Chek} "Retries"). The server already makes up to 2 attempts
  * per bank fetch, so the SDK retries at most once.
  */
 export declare const MAX_RETRIES = 1;
@@ -59,7 +59,7 @@ export declare const RECEIPT_DOWNLOAD_BANKS: Readonly<Record<string, {
     referencePattern?: RegExp;
     referenceHint?: string;
 }>>;
-/** Optional fields for a single verification, the third argument to {@link Cheki.verify}. */
+/** Optional fields for a single verification, the third argument to {@link Chek.verify}. */
 export interface VerifyOptions {
     /** Account number. BOA: the last 5 digits of the account on the receipt (a full BOA slip link can carry them). An older CBE receipt that shows only an FT reference (legacy format): the receiving account; a CBE Receipt ID or link needs none. */
     accountNumber?: string;
@@ -68,7 +68,7 @@ export interface VerifyOptions {
     /** Raw QR code payload (BOA QR codes, a Telebirr receipt QR, or a receipt link from a QR, e.g. a CBE Birr receipt QR, which carries the receipt number and payer phone). */
     qrData?: string;
 }
-/** A receipt to verify, as sent to {@link Cheki.verifyBatch}. */
+/** A receipt to verify, as sent to {@link Chek.verifyBatch}. */
 export interface Receipt {
     /** Bank id (e.g. `"cbe"`, `"telebirr"`, `"boa"`). */
     bank: string;
@@ -150,7 +150,7 @@ export interface BatchItemError {
     status: number;
     /** For a geo-blocked bank: open this link in a browser in Ethiopia instead (when the server sends it). */
     fallbackUrl?: string;
-    /** On a 422: the bank page cheki asked, so you can see the bank's own answer (https). */
+    /** On a 422: the bank page chek asked, so you can see the bank's own answer (https). */
     checkedUrl?: string;
     /** Position in the input array (added by the SDK). */
     index: number;
@@ -206,9 +206,9 @@ export interface ReceiptFormatInfo {
     accountDigits?: number;
     /** "pdf-in-json": a JSON envelope carrying the receipt as a base64 PDF (M-Pesa). */
     responseType: "pdf" | "html" | "json" | "pdf-in-json" | (string & {});
-    /** False when cheki documents the format but cannot check it yet. */
+    /** False when chek documents the format but cannot check it yet. */
     supported: boolean;
-    /** "verified" (checked by cheki), "observed" (seen on real receipts, not yet fetched by cheki) or "inferred" (from another source). */
+    /** "verified" (checked by chek), "observed" (seen on real receipts, not yet fetched by chek) or "inferred" (from another source). */
     confidence: "verified" | "observed" | "inferred" | (string & {});
 }
 /** Response from `GET /api/banks`. */
@@ -223,7 +223,7 @@ export interface BankHealth {
     latencyMs: number;
     /** Attempts this probe made (up to 3; 0 when the bank was not probed). */
     attempts?: number;
-    /** The cheki.et/status state with this probe applied: live, degraded (1 failed run), down (2+), not-checked, in-development. */
+    /** The chek.shees.pro.et/status state with this probe applied: live, degraded (1 failed run), down (2+), not-checked, in-development. */
     state?: "live" | "degraded" | "down" | "not-checked" | "in-development" | (string & {});
     /** Machine code of a failed probe: ECONNRESET, ECONNREFUSED, ETIMEDOUT, a TLS code, HTTP_503, SHAPE_CHANGED. */
     errorCode?: string;
@@ -233,7 +233,7 @@ export interface HealthStatus {
     status: "ok" | (string & {});
     /** When the probe ran (ISO 8601). */
     checkedAt: string;
-    /** When the hourly check behind cheki.et/status last ran (ISO 8601). */
+    /** When the hourly check behind chek.shees.pro.et/status last ran (ISO 8601). */
     statusGeneratedAt?: string;
     /** True when this response came from the server's 5-minute cache. */
     cached: boolean;
@@ -253,11 +253,11 @@ export declare function isVerified(result: unknown): result is VerifyResult & {
     verified: true;
 };
 /** Base class for every error the SDK throws. */
-export declare class ChekiError extends Error {
+export declare class ChekError extends Error {
     constructor(message: string);
 }
 /** Invalid input caught before any request was made (e.g. more than 20 receipts). */
-export declare class ChekiValidationError extends ChekiError {
+export declare class ChekValidationError extends ChekError {
     constructor(message: string);
 }
 /**
@@ -269,7 +269,7 @@ export declare class ChekiValidationError extends ChekiError {
  * 422 receipt not found / not a valid receipt, 429 rate limited, 502 bank
  * unreachable, 500 internal error.
  */
-export declare class ChekiAPIError extends ChekiError {
+export declare class ChekAPIError extends ChekError {
     readonly statusCode: number;
     /** Parsed JSON body if possible, otherwise the raw text. */
     readonly body: unknown;
@@ -279,21 +279,21 @@ export declare class ChekiAPIError extends ChekiError {
     readonly serverMessage?: string;
     /** For geo-blocked banks: open this link in a browser in Ethiopia instead. */
     readonly fallbackUrl?: string;
-    /** On a 422: the bank page cheki asked, so you can see the bank's own answer (https). */
+    /** On a 422: the bank page chek asked, so you can see the bank's own answer (https). */
     readonly checkedUrl?: string;
     constructor(message: string, statusCode: number, body: unknown, endpoint: string);
 }
 /** HTTP 429. `retryAfterSeconds` is the server's Retry-After, when sent. */
-export declare class ChekiRateLimitError extends ChekiAPIError {
+export declare class ChekRateLimitError extends ChekAPIError {
     readonly retryAfterSeconds?: number;
     constructor(message: string, body: unknown, endpoint: string, retryAfterSeconds?: number);
 }
 /** HTTP 413: the request body is over the route's cap (verify 16 KB, batch 64 KB). */
-export declare class ChekiPayloadTooLargeError extends ChekiAPIError {
+export declare class ChekPayloadTooLargeError extends ChekAPIError {
     constructor(message: string, body: unknown, endpoint: string);
 }
 /** Network-level failure (DNS, connection refused, TLS) or a caller abort. */
-export declare class ChekiNetworkError extends ChekiError {
+export declare class ChekNetworkError extends ChekError {
     /** The original error, if available. */
     readonly cause?: Error;
     constructor(message: string, cause?: Error);
@@ -302,17 +302,17 @@ export declare class ChekiNetworkError extends ChekiError {
  * An attempt exceeded the timeout. Timeouts are not retried: the server may
  * still be working on the request (and talking to the bank).
  */
-export declare class ChekiTimeoutError extends ChekiError {
+export declare class ChekTimeoutError extends ChekError {
     readonly timeoutMs: number;
     constructor(message: string, timeoutMs: number);
 }
-export interface ChekiConfig {
-    /** @default "https://cheki.et" */
+export interface ChekConfig {
+    /** @default "https://chek.shees.pro.et" */
     baseUrl?: string;
     /** Per-attempt timeout in ms. @default 65000 */
     timeoutMs?: number;
     /**
-     * Retries where a retry is safe (see {@link Cheki} "Retries"). Capped at 1.
+     * Retries where a retry is safe (see {@link Chek} "Retries"). Capped at 1.
      * @default 1
      */
     maxRetries?: number;
@@ -320,7 +320,7 @@ export interface ChekiConfig {
     apiKey?: string;
     /** Extra headers for every request (can override the built-in ones). */
     defaultHeaders?: Record<string, string>;
-    /** @default "cheki-sdk-typescript/<version>" */
+    /** @default "chek-sdk-typescript/<version>" */
     userAgent?: string;
 }
 export interface RequestOptions {
@@ -334,9 +334,9 @@ export interface RequestOptions {
 /** Parse a Retry-After header (delta-seconds or HTTP-date) into seconds. */
 export declare function parseRetryAfter(value: string | null | undefined, now?: number): number | undefined;
 /**
- * cheki API client.
+ * chek API client.
  *
- * Retries (at most one, the same in every cheki SDK):
+ * Retries (at most one, the same in every chek SDK):
  * - `GET` (banks, health): network errors and 5xx.
  * - `POST /api/verify`: network errors only, plus 429/503 with a short Retry-After.
  * - `POST /api/verify/batch`: only 429/503 with a short Retry-After. Never on a
@@ -345,14 +345,14 @@ export declare function parseRetryAfter(value: string | null | undefined, now?: 
  * - Never: timeouts, other 4xx, or an answer that carries a `fallbackUrl`
  *   (geo-blocked bank).
  */
-export declare class Cheki {
+export declare class Chek {
     private readonly config;
-    constructor(config?: string | ChekiConfig);
+    constructor(config?: string | ChekConfig);
     /**
      * Verify one receipt.
      *
      * Resolves for HTTP 200, which includes unverified decoded-only BOA QR
-     * results: check {@link isVerified}. Throws {@link ChekiAPIError} for
+     * results: check {@link isVerified}. Throws {@link ChekAPIError} for
      * everything else (422 not found, 404 unsupported bank, ...).
      *
      * @param reference - Reference or receipt link. Pass `""` with `options.qrData` for QR-only.
@@ -364,7 +364,7 @@ export declare class Cheki {
      * replayed on a 5xx or network error; split long lists into chunks of
      * {@link RECOMMENDED_BATCH_CHUNK} or fewer.
      *
-     * @throws {ChekiValidationError} For an empty batch or more than 20 receipts (no request is made).
+     * @throws {ChekValidationError} For an empty batch or more than 20 receipts (no request is made).
      */
     verifyBatch(receipts: Receipt[], requestOptions?: RequestOptions): Promise<BatchResult>;
     /** List supported banks and wallets. `id` is the value to pass as `bank`. */
@@ -381,7 +381,7 @@ export declare class Cheki {
      * its last 8 digits) and comes back as the bank's PDF. Pure helper, no
      * request is made.
      *
-     * @throws {ChekiValidationError} For an unsupported bank, a bad reference, or a legacy CBE FT reference without the account.
+     * @throws {ChekValidationError} For an unsupported bank, a bad reference, or a legacy CBE FT reference without the account.
      */
     getReceiptUrl(bank: string, reference: string, accountNumber?: string): string;
     private buildHeaders;
@@ -395,4 +395,4 @@ export declare class Cheki {
      */
     private request;
 }
-export default Cheki;
+export default Chek;

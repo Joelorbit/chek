@@ -10,6 +10,7 @@
  * 2. Legacy (CBEParser): FT reference + last 8 digits of the receiving
  *    account, a PDF from apps.cbe.com.et:100. Still tried, often unreachable.
  */
+import { hasRepeatedLabel } from "../core/ambiguity";
 import { BaseParser, BROWSER_UA } from "./base";
 import type { ParsedReceipt, Result, HttpResult } from "../core/types";
 import { ok, err } from "../core/types";
@@ -57,6 +58,14 @@ export class CBEParser extends BaseParser {
     // unpdf may output text with different formatting than pdf-parse.
     // Handle both concatenated (label+value on same line) and separated formats.
     
+    // The payer types the reason, so it can hold any label printed here.
+    if (hasRepeatedLabel(text, ["Transferred Amount", "Payment Date & Time", "Reference No"])) {
+      return { verified: false };
+    }
+    // Parties are printed above the reason and are never read from it.
+    const reasonAt = text.search(/Reason\s*\/\s*Type of service/);
+    const partyText = reasonAt === -1 ? text : text.slice(0, reasonAt);
+
     let senderName: string | undefined;
     let receiverName: string | undefined;
     let senderAccount: string | undefined;
@@ -68,19 +77,19 @@ export class CBEParser extends BaseParser {
     let reason: string | undefined;
 
     // Payer: "PayerMr Abebe..." or "Payer\nMr Abebe..." or "Payer Mr Abebe..."
-    const payerMatch = text.match(/Payer\s*(?:\n+|\s+)?(Mr\s+|Mrs\s+|Ms\s+)?(.+?)(?:\n|$|Account|Receiver)/);
+    const payerMatch = partyText.match(/Payer\s*(?:\n+|\s+)?(Mr\s+|Mrs\s+|Ms\s+)?(.+?)(?:\n|$|Account|Receiver)/);
     if (payerMatch) {
       senderName = ((payerMatch[1] || "") + (payerMatch[2] || "")).trim();
     }
 
     // Receiver: "ReceiverTIGIST ALEMU" or "Receiver\nTIGIST..."
-    const receiverMatch = text.match(/Receiver\s*(?:\n+|\s+)?(.+?)(?:\n|$|Account|Payment)/);
+    const receiverMatch = partyText.match(/Receiver\s*(?:\n+|\s+)?(.+?)(?:\n|$|Account|Payment)/);
     if (receiverMatch) {
       receiverName = receiverMatch[1].trim();
     }
 
     // Accounts: "Account1****4321" - find all
-    const accountMatches = text.matchAll(/Account\s*([0-9*]+)/g);
+    const accountMatches = partyText.matchAll(/Account\s*([0-9*]+)/g);
     const accounts = Array.from(accountMatches).map((m) => m[1]);
     if (accounts.length >= 1) senderAccount = accounts[0];
     if (accounts.length >= 2) receiverAccount = accounts[1];
@@ -276,12 +285,12 @@ export class CBENewParser extends BaseParser {
   // CBE's "no receipt" answers are handled in fetchReceipt; a JSON body
   // without a readable payment is an unexpected shape, not a missing receipt.
   readonly unreadableMessage =
-    "CBE answered, but not in a shape cheki can read, so the receipt is not confirmed. Open the receipt link to see CBE's own page.";
+    "CBE answered, but not in a shape chek can read, so the receipt is not confirmed. Open the receipt link to see CBE's own page.";
 
   private static readonly API_URL = "https://mbreciept.cbe.com.et/api/receipt";
   /**
    * CBE's receipt page calls this address from its own origin with no app
-   * headers; the manifest's headers (Accept, Referer) are sent so cheki asks
+   * headers; the manifest's headers (Accept, Referer) are sent so chek asks
    * the way the page does.
    */
   private static readonly HEADERS: Record<string, string> = {

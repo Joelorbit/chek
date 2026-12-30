@@ -9,8 +9,8 @@ import { createPublicKey, verify as verifySignature, type JsonWebKey } from "nod
 
 const ISSUER = "https://token.actions.githubusercontent.com";
 const JWKS_URL = `${ISSUER}/.well-known/jwks`;
-export const ALERT_AUDIENCE = "https://cheki.et/api/status/alert";
-const REPOSITORY = "1RB/cheki";
+export const ALERT_AUDIENCE = "https://chek.shees.pro.et/api/status/alert";
+const REPOSITORY = "Joelorbit/chek";
 const REF = "refs/heads/main";
 const WORKFLOW_REF = `${REPOSITORY}/.github/workflows/endpoint-health.yml@${REF}`;
 const MAX_TOKEN = 8192;

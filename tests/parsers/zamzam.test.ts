@@ -297,7 +297,7 @@ describe("routes: ZamZam", () => {
     stubFetch(json(SYNTH_ZAMZAM_CREDIT));
     const ref = "https://receipt.zamzambank.com.et/receipt/12345679";
     const req = () =>
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ reference: ref }),
@@ -307,7 +307,7 @@ describe("routes: ZamZam", () => {
     const a = await first.json();
     expect(a).toMatchObject({ success: true, verified: true, receiverAccount: SYNTH_ZAMZAM_ACCOUNT_MASKED, sourceUrl: ref });
     const second = await verifyPOST(req());
-    expect(second.headers.get("x-cheki-cache")).toBe("hit");
+    expect(second.headers.get("x-chek-cache")).toBe("hit");
     const b = await second.json();
     for (const body of [a, b]) {
       const text = JSON.stringify(body);
@@ -321,7 +321,7 @@ describe("routes: ZamZam", () => {
   it("POST /api/verify/batch checks ZamZam links like single checks", async () => {
     stubFetch("null");
     const r = await batchPOST(
-      new NextRequest("https://cheki.et/api/verify/batch", {
+      new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ receipts: [{ reference: "https://receipt.zamzambank.com.et/receipt/99999990" }] }),
@@ -335,10 +335,10 @@ describe("routes: ZamZam", () => {
   it("GET /api/receipt redirects to the public receipt page and validates the id", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const ok = await receiptGET(new NextRequest(`https://cheki.et/api/receipt?bank=zamzam&reference=${SYNTH_ZAMZAM_ID}`, { headers: freshIp() }));
+    const ok = await receiptGET(new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=zamzam&reference=${SYNTH_ZAMZAM_ID}`, { headers: freshIp() }));
     expect(ok.status).toBe(302);
     expect(ok.headers.get("location")).toBe(SYNTH_ZAMZAM_LINK);
-    const bad = await receiptGET(new NextRequest("https://cheki.et/api/receipt?bank=zamzam&reference=abc", { headers: freshIp() }));
+    const bad = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=zamzam&reference=abc", { headers: freshIp() }));
     expect(bad.status).toBe(400);
     expect(fetchSpy).not.toHaveBeenCalled();
   });

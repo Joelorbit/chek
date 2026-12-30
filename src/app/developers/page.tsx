@@ -11,7 +11,7 @@ const h3Style = { fontSize: "17px", fontWeight: 700, marginBottom: "8px", scroll
 const proseStyle = { fontSize: "15px", color: "var(--ink-2)", lineHeight: 1.6, maxWidth: "68ch", marginBottom: "12px" } as const;
 
 const codeExamples: Record<string, string> = {
-  cURL: `curl -X POST https://cheki.et/api/verify \\
+  cURL: `curl -X POST https://chek.shees.pro.et/api/verify \\
   -H "Content-Type: application/json" \\
   -d '{
     "bank": "cbe",
@@ -19,35 +19,35 @@ const codeExamples: Record<string, string> = {
   }'
 # Older CBE receipt with only an FT reference (legacy format):
 #   -d '{"bank":"cbe","reference":"FT26SAMPLE01","accountNumber":"1000000006171"}'`,
-  JavaScript: `import { Cheki, isVerified } from "cheki-verify";
+  JavaScript: `import { Chek, isVerified } from "@shees/chek";
 
-const cheki = new Cheki("https://cheki.et");
-const result = await cheki.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
-// Older FT-only receipt (legacy): cheki.verify("cbe", "FT26SAMPLE01", { accountNumber: "1000000006171" })
+const chek = new Chek("https://chek.shees.pro.et");
+const result = await chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
+// Older FT-only receipt (legacy): chek.verify("cbe", "FT26SAMPLE01", { accountNumber: "1000000006171" })
 // verified is the only success signal
 if (isVerified(result)) console.log(result.amount, result.senderName);`,
-  Python: `from cheki import ChekiClient
+  Python: `from chek import ChekClient
 
-result = ChekiClient().verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
+result = ChekClient().verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
 # Older FT-only receipt (legacy): verify("cbe", "FT26SAMPLE01", account_number="1000000006171")
 if result.is_verified:  # the only success signal
     print(result.amount, result.sender_name)`,
 };
 
 const sdkCode: Record<string, string> = {
-  TypeScript: `npm install cheki-verify
+  TypeScript: `npm install @shees/chek
 
-import { Cheki, isVerified } from "cheki-verify";
-const cheki = new Cheki();
-const result = await cheki.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
+import { Chek, isVerified } from "@shees/chek";
+const chek = new Chek();
+const result = await chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
 isVerified(result); // true only when the bank confirmed it`,
-  Python: `pip install cheki
+  Python: `pip install chek
 
-from cheki import ChekiClient
-result = ChekiClient().verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
+from chek import ChekClient
+result = ChekClient().verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
 result.is_verified  # True only when the bank confirmed it`,
-  CLI: `# From a clone of the repo ("npx cheki" is an unrelated npm package)
-git clone https://github.com/1RB/cheki.git && cd cheki && npm install
+  CLI: `# From a clone of the repo ("npx chek" is an unrelated npm package)
+git clone https://github.com/Joelorbit/chek.git && cd chek && npm install
 npm run cli -- verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01
 npm run cli -- verify cbe FT26SAMPLE01 -a 1000000006171   # older FT receipt (legacy)
 npm run cli -- info
@@ -70,8 +70,8 @@ export default function DevelopersPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://cheki.et/" },
-      { "@type": "ListItem", position: 2, name: "Developers", item: "https://cheki.et/developers" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chek.shees.pro.et/" },
+      { "@type": "ListItem", position: 2, name: "Developers", item: "https://chek.shees.pro.et/developers" },
     ],
   };
 
@@ -85,7 +85,7 @@ export default function DevelopersPage() {
           Verify any Ethiopian payment with one POST
         </h1>
         <p style={{ color: "var(--ink-2)", fontSize: "17px", maxWidth: "600px", marginBottom: "32px" }}>
-          No API key. No signup. The cheki API is free and open source. Just POST to /api/verify. Requests are rate limited per IP: verify 30 per minute, batch 5 per minute, parse and ocr 20 per minute each, counted per server instance. Over the limit you get a 429 with a Retry-After header.
+          No API key. No signup. The chek API is free and open source. Just POST to /api/verify. Requests are rate limited per IP: verify 30 per minute, batch 5 per minute, parse and ocr 20 per minute each, counted per server instance. Over the limit you get a 429 with a Retry-After header.
         </p>
 
         {/* Code examples with interactive tabs */}
@@ -179,14 +179,14 @@ export default function DevelopersPage() {
         <div style={{ marginBottom: "40px" }}>
           <h3 id="typescript-sdk" style={h3Style}>TypeScript SDK for receipt verification</h3>
           <p style={proseStyle}>
-            npm install cheki-verify. A typed client for the REST API with verify, verifyBatch (up to 20 receipts), getBanks, getHealth and getReceiptUrl. It has no runtime dependencies (native fetch, Node.js 20+), waits up to 65 seconds per attempt and retries at most once, only where it is safe (never a verify or batch the server answered with a 5xx). Treat a receipt as paid only when isVerified(result) is true: a 200 can still be unverified, such as a BOA QR code BOA could not confirm.
+            npm install @shees/chek. A typed client for the REST API with verify, verifyBatch (up to 20 receipts), getBanks, getHealth and getReceiptUrl. It has no runtime dependencies (native fetch, Node.js 20+), waits up to 65 seconds per attempt and retries at most once, only where it is safe (never a verify or batch the server answered with a 5xx). Treat a receipt as paid only when isVerified(result) is true: a 200 can still be unverified, such as a BOA QR code BOA could not confirm.
           </p>
           <h3 id="python-library" style={{ ...h3Style, marginTop: "24px" }}>Python library for receipt verification</h3>
           <p style={proseStyle}>
-            pip install cheki (Python 3.10+). ChekiClient calls the cheki API, which fetches and parses the receipt and applies the verification gate on the server; it has verify, verify_batch, get_banks, get_health and get_receipt_url. verify returns a result instead of raising, so check result.is_verified, the only success signal. The package also installs the cheki-verify command, which exits 0 only when the receipt is verified.
+            pip install chek (Python 3.10+). ChekClient calls the chek API, which fetches and parses the receipt and applies the verification gate on the server; it has verify, verify_batch, get_banks, get_health and get_receipt_url. verify returns a result instead of raising, so check result.is_verified, the only success signal. The package also installs the @shees/chek command, which exits 0 only when the receipt is verified.
           </p>
           <p style={proseStyle}>
-            Go, PHP and Dart SDKs follow the same API contract: <a href="https://github.com/1RB/cheki/tree/main/sdks" target="_blank" rel="noopener noreferrer">all SDKs on GitHub</a>.
+            Go, PHP and Dart SDKs follow the same API contract: <a href="https://github.com/Joelorbit/chek/tree/main/sdks" target="_blank" rel="noopener noreferrer">all SDKs on GitHub</a>.
           </p>
         </div>
 
@@ -196,8 +196,8 @@ export default function DevelopersPage() {
           background: "var(--code-bg)", color: "var(--code-text)", padding: "20px 24px", borderRadius: "8px",
           fontSize: "13px", fontFamily: "var(--mono)", lineHeight: 1.6, overflow: "auto", marginBottom: "40px", margin: 0,
         }}>
-          <code>{`git clone https://github.com/1RB/cheki.git
-cd cheki
+          <code>{`git clone https://github.com/Joelorbit/chek.git
+cd chek
 docker-compose up -d
 
 # API available at http://localhost:3000/api/verify
@@ -211,7 +211,7 @@ docker-compose up -d
         }}>
           <h2 style={{ fontSize: "20px", fontWeight: 800, marginBottom: "14px" }}>Clean architecture</h2>
           <p style={{ fontSize: "14px", color: "var(--ink-2)", lineHeight: 1.6, marginBottom: "16px" }}>
-            cheki v1.0 uses hexagonal architecture (ports &amp; adapters). The core domain has zero runtime dependencies.
+            chek v1.0 uses hexagonal architecture (ports &amp; adapters). The core domain has zero runtime dependencies.
             Bank parsers are pluggable plugins. Configuration lives in a single JSON manifest.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
@@ -234,8 +234,8 @@ docker-compose up -d
           <a href="/docs" style={{ padding: "12px 24px", borderRadius: "8px", background: "var(--green-cta)", color: "var(--green-cta-fg)", fontSize: "14px", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "6px" }}>
             Full API docs <Icon icon={ArrowRight01Icon} size={14} color="var(--green-cta-fg)" />
           </a>
-          <a href="https://github.com/1RB/cheki" target="_blank" rel="noopener" style={{ padding: "12px 24px", borderRadius: "8px", border: "1px solid var(--border)", color: "var(--ink)", fontSize: "14px", fontWeight: 600, background: "var(--surface)" }}>GitHub repo</a>
-          <a href="https://github.com/1RB/cheki/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style={{ padding: "12px 24px", borderRadius: "8px", border: "1px solid var(--border)", color: "var(--ink)", fontSize: "14px", fontWeight: 600, background: "var(--surface)" }}>Contributing guide</a>
+          <a href="https://github.com/Joelorbit/chek" target="_blank" rel="noopener" style={{ padding: "12px 24px", borderRadius: "8px", border: "1px solid var(--border)", color: "var(--ink)", fontSize: "14px", fontWeight: 600, background: "var(--surface)" }}>GitHub repo</a>
+          <a href="https://github.com/Joelorbit/chek/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener" style={{ padding: "12px 24px", borderRadius: "8px", border: "1px solid var(--border)", color: "var(--ink)", fontSize: "14px", fontWeight: 600, background: "var(--surface)" }}>Contributing guide</a>
         </div>
       </main>
       <Footer />

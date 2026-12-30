@@ -4,7 +4,7 @@ import { ogHome } from "@/lib/og/render";
 import { OG_AB, OG_ARMS, isOgArm } from "@/lib/og/ab";
 
 export const runtime = "nodejs";
-export const alt = "cheki: verify an Ethiopian receipt against the bank's own record";
+export const alt = "chek: verify an Ethiopian receipt against the bank's own record";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 export const dynamicParams = false;

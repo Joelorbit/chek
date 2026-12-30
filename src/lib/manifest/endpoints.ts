@@ -119,7 +119,7 @@ function ebirrTenant(id: string, label: string, tenant: string): EndpointDoc {
     fixture: "tests/parsers/ebirr.test.ts",
     probe: {
       parser: "ebirr",
-      ref: `${tenant}/chekiprobe000000`,
+      ref: `${tenant}/chek0probe000000`,
       expect: NOT_FOUND_PAGE,
       observed: "Oregon, US, 2026-10-10",
     },
@@ -150,18 +150,18 @@ export const endpointDocs: EndpointDoc[] = [
       {
         name: "{RECEIPT_ID}",
         what: "The CBE Receipt ID: the last part of the receipt link the CBE app shares.",
-        whereToFind: "Share the receipt from the CBE app, or scan its QR code. The link is mbreciept.cbe.com.et/{Receipt ID}. cheki reads it from mbreciept.cbe.com.et/api/receipt/{Receipt ID}, the JSON address CBE's own receipt page calls.",
+        whereToFind: "Share the receipt from the CBE app, or scan its QR code. The link is mbreciept.cbe.com.et/{Receipt ID}. chek reads it from mbreciept.cbe.com.et/api/receipt/{Receipt ID}, the JSON address CBE's own receipt page calls.",
         format: "Opaque token, letters and digits: fHCx... on v1 receipts, v2-... on newer ones. Length varies (about 18 to 24 characters).",
         traps: "It is not the FT reference. An FT reference sent in its place gets the same HTTP 502 \"Could not retrieve the transaction\" as any id CBE returns nothing for.",
       },
     ],
     redactedExample: "https://mbreciept.cbe.com.et/fHCxXXXXXXXXXXXXXX",
     fieldsParsed: ["senderName", "senderAccount", "receiverName", "receiverAccount", "amount", "currency", "date", "reference", "reason", "transactionStatus", "serviceFee", "totalPaid"],
-    unknownRef: 'HTTP 502 application/json {"error":true,"statusCode":502,"message":"Could not retrieve the transaction. Please try again later."} (seen 2026-12-24 for made-up ids). Another verifier reports the same answer for a real receipt older than about a day, so cheki reports it as not confirmed, not as no such receipt.',
+    unknownRef: 'HTTP 502 application/json {"error":true,"statusCode":502,"message":"Could not retrieve the transaction. Please try again later."} (seen 2026-12-24 for made-up ids). Another verifier reports the same answer for a real receipt older than about a day, so chek reports it as not confirmed, not as no such receipt.',
     gotchas: [
-      "CBE moved this address on 2026-12-24. The old JSON API, mb.cbe.com.et/api/v1/transactions/public/transaction-detail/{id}, answers HTTP 403 \"APP_IS_SUSPENDED\". A link on that host carries the same token, and cheki reads it from the new address.",
+      "CBE moved this address on 2026-12-24. The old JSON API, mb.cbe.com.et/api/v1/transactions/public/transaction-detail/{id}, answers HTTP 403 \"APP_IS_SUSPENDED\". A link on that host carries the same token, and chek reads it from the new address.",
       "The receipt is nested: payer, receiver, amount, dateTime, referenceNo and reason sit under payment, with customer and amountInWords beside it. Confirmed on a real CBE-to-CBE receipt on 2026-12-25: amounts are text (\"250.00 ETB\"), dateTime reads \"Oct 3, 2026, 9:05 AM\", status is COMPLETED. A receipt CBE returns without marking it completed is not confirmed.",
-      "CBE's firewall answers a request it rejects with HTTP 200 and an HTML \"Request Rejected\" page. cheki treats that as CBE not answering.",
+      "CBE's firewall answers a request it rejects with HTTP 200 and an HTML \"Request Rejected\" page. chek treats that as CBE not answering.",
       "Account numbers come back masked.",
       "A Receipt ID can't be derived from an FT reference, so an older receipt with only an FT reference needs the legacy format below.",
     ],
@@ -188,10 +188,10 @@ export const endpointDocs: EndpointDoc[] = [
         unknownRef: 'HTTP 404 text/html, "You Are Not Allowed to See This Data, Please Check your Link" (seen 2026-10-10; the host is often unreachable).',
         probe: {
           parser: "cbe",
-          ref: "FT00000CHEKI0",
+          ref: "FT00000CHEK00",
           account: "00000000",
           expect: { status: 404, bodyIncludes: ["You Are Not Allowed to See This Data"] },
-          observed: "Oregon, US, 2026-10-10; unreachable from cheki's egress 2026-10-11",
+          observed: "Oregon, US, 2026-10-10; unreachable from chek's egress 2026-10-11",
         },
       },
     ],
@@ -199,10 +199,10 @@ export const endpointDocs: EndpointDoc[] = [
     fixture: "tests/parsers/cbe.test.ts",
     // No parser here: the probe follows CBE's primary (current) format, cbe-new.
     probe: {
-      ref: "chekiprobe000",
+      ref: "chek0probe000",
       useManifestHeaders: true,
       expect: { status: 502, contentType: "json", bodyIncludes: ["Could not retrieve the transaction"] },
-      observed: "cheki sandbox, 2026-12-24 (same endpoint as the cbe-new probe)",
+      observed: "chek sandbox, 2026-12-24 (same endpoint as the cbe-new probe)",
     },
   },
   {
@@ -226,10 +226,10 @@ export const endpointDocs: EndpointDoc[] = [
     parserSource: "src/lib/parsers/cbe.ts",
     fixture: "tests/parsers/cbe.test.ts",
     probe: {
-      ref: "chekiprobe000",
+      ref: "chek0probe000",
       useManifestHeaders: true,
       expect: { status: 502, contentType: "json", bodyIncludes: ["Could not retrieve the transaction"] },
-      observed: "cheki sandbox, 2026-12-24",
+      observed: "chek sandbox, 2026-12-24",
     },
   },
   {
@@ -240,7 +240,7 @@ export const endpointDocs: EndpointDoc[] = [
       {
         name: "{REFERENCE}",
         what: "The Telebirr transaction number.",
-        whereToFind: "In the Telebirr SMS sent to payer and receiver, and on the in-app receipt. The receipt's Payment QR Code holds it too: scan or upload the QR and cheki reads the number out of it.",
+        whereToFind: "In the Telebirr SMS sent to payer and receiver, and on the in-app receipt. The receipt's Payment QR Code holds it too: scan or upload the QR and chek reads the number out of it.",
         format: "10 characters: a 2 or 3 letter prefix (DET, CHQ, DAB, DJA, DEL, ADQ, ...) plus letters and digits, e.g. DET0SAMPLE.",
       },
     ],
@@ -248,13 +248,13 @@ export const endpointDocs: EndpointDoc[] = [
     fieldsParsed: ["senderName", "senderAccount", "receiverName", "receiverAccount", "amount", "currency", "date", "reference", "invoiceNumber", "transactionStatus", "settledAmount", "stampDuty", "discountAmount", "serviceFee", "serviceFeeVat", "totalPaid", "amountInWords", "paymentMode", "paymentChannel", "reason", "transactionType", "bankAccountNumber", "bankAccountName"],
     unknownRef: "Not checked from CI. The endpoint only answers Ethiopian IP addresses.",
     gotchas: [
-      "Geo-blocked: requests from outside Ethiopia time out or are refused. cheki shows the official link as a fallback.",
-      "The receipt's Payment QR Code is base64 of a hex string holding TLV data: tag 81 contains tag 00, the transaction number in ASCII; tag 63 is a CRC-16/CCITT-FALSE over the characters before it, case-sensitive. It holds nothing else cheki uses (no amount, no names), so cheki only takes the transaction number from it and checks that like a typed one. A QR is never proof of payment. Decoder: src/lib/qr/telebirr.ts, write-up: docs/telebirr-qr.md.",
+      "Geo-blocked: requests from outside Ethiopia time out or are refused. chek shows the official link as a fallback.",
+      "The receipt's Payment QR Code is base64 of a hex string holding TLV data: tag 81 contains tag 00, the transaction number in ASCII; tag 63 is a CRC-16/CCITT-FALSE over the characters before it, case-sensitive. It holds nothing else chek uses (no amount, no names), so chek only takes the transaction number from it and checks that like a typed one. A QR is never proof of payment. Decoder: src/lib/qr/telebirr.ts, write-up: docs/telebirr-qr.md.",
     ],
     changelog: [],
     parserSource: "src/lib/parsers/telebirr.ts",
     fixture: "tests/parsers/telebirr-mpesa.test.ts",
-    probe: { ref: "DET0CHEKI0", expect: {}, observed: "not observed (geo-blocked)" },
+    probe: { ref: "DET0CHEK00", expect: {}, observed: "not observed (geo-blocked)" },
   },
   {
     id: "boa",
@@ -280,7 +280,7 @@ export const endpointDocs: EndpointDoc[] = [
     gotchas: [
       "A miss still returns HTTP 200, so the parser must read the body.",
       "Fee and charge receipts (e.g. Transaction Type \"Account Transfer MB Maintenance\") have no Receiver's Name or Receiver's Account; receiver fields stay empty.",
-      "Slip links put the 5 account digits straight after the reference (trx=FT25SAMPLE0612345); cheki splits them off.",
+      "Slip links put the 5 account digits straight after the reference (trx=FT25SAMPLE0612345); chek splits them off.",
       "\"VAT (15%)\" is not mapped: on the fee receipt observed it was 15% of the Transferred Amount, not of the Service Charge, so it does not fit serviceFeeVat. totalPaid includes it.",
     ],
     changelog: [
@@ -289,7 +289,7 @@ export const endpointDocs: EndpointDoc[] = [
     parserSource: "src/lib/parsers/boa.ts",
     fixture: "tests/parsers/boa.test.ts",
     probe: {
-      ref: "FT00000CHEKI",
+      ref: "FT00000CHEK0",
       account: "00000",
       expect: { status: 200, contentType: "json", bodyIncludes: ["Invalid reference number"] },
       observed: "Oregon, US, 2026-10-10",
@@ -329,14 +329,14 @@ export const endpointDocs: EndpointDoc[] = [
       'Not checked from CI (geo-blocked). Other verifiers treat any responseCode other than "0", or a missing base64Data, as no receipt; the exact error code and wording are not known.',
     gotchas: [
       "Geo-blocked: requests from outside Ethiopia time out or are refused.",
-      'The answer is JSON, but the receipt itself is a PDF in base64Data. cheki checks the base64, caps the decoded PDF at 5 MB, and reads the PDF text (TRANSACTION ID, SENDER or PAYER NAME, RECEIPT NO / PAYMENT DATE / SETTLED AMOUNT, TOTAL, ...).',
-      "Beta: the envelope and the PDF labels come from other open-source verifiers' source code. cheki's tests use a synthetic receipt; no real receipt has been checked yet.",
-      "Other verifiers send a Referer of https://m-pesabusiness.safaricom.et/; one notes the endpoint requires it. cheki sends it too.",
+      'The answer is JSON, but the receipt itself is a PDF in base64Data. chek checks the base64, caps the decoded PDF at 5 MB, and reads the PDF text (TRANSACTION ID, SENDER or PAYER NAME, RECEIPT NO / PAYMENT DATE / SETTLED AMOUNT, TOTAL, ...).',
+      "Beta: the envelope and the PDF labels come from other open-source verifiers' source code. chek's tests use a synthetic receipt; no real receipt has been checked yet.",
+      "Other verifiers send a Referer of https://m-pesabusiness.safaricom.et/; one notes the endpoint requires it. chek sends it too.",
     ],
     changelog: [{ date: "2026-10-11", note: "Parser reads the base64 PDF envelope instead of flat JSON fields. Labelled beta until a real receipt verifies." }],
     parserSource: "src/lib/parsers/mpesa.ts",
     fixture: "tests/parsers/mpesa.test.ts",
-    probe: { ref: "SE0CHEKI00", expect: {}, observed: "not observed (geo-blocked)" },
+    probe: { ref: "SE0CHEK000", expect: {}, observed: "not observed (geo-blocked)" },
   },
   {
     id: "dashen",
@@ -346,7 +346,7 @@ export const endpointDocs: EndpointDoc[] = [
       {
         name: "{REFERENCE}",
         what: "The Dashen FT Ref.",
-        whereToFind: 'In the Dashen app it is labelled "FT Ref". On the web receipt it is labelled "Transaction Reference". The receipt page\'s QR holds it too: scan or upload the QR and cheki reads the FT Ref out of it.',
+        whereToFind: 'In the Dashen app it is labelled "FT Ref". On the web receipt it is labelled "Transaction Reference". The receipt page\'s QR holds it too: scan or upload the QR and chek reads the FT Ref out of it.',
         format: "16 characters, letters and digits, e.g. B22WDTI00SAMPLE1.",
         traps: 'The app also shows a longer "Transaction Ref" or "Transfer Reference" (WDTI... or OBTI...). The endpoint rejects it. Use the FT Ref.',
       },
@@ -356,14 +356,14 @@ export const endpointDocs: EndpointDoc[] = [
     unknownRef: 'HTTP 400 application/json, {"statusCode":400,"message":"Transaction not found"}.',
     gotchas: [
       "The old host receipt.dashensuperapp.com now returns 502 Bad Gateway. Old PDF links on api.dashensuperapp.com are still detected and routed to the new host.",
-      "The live endpoint returns an HTML receipt, not a PDF. GET /api/receipt redirects to it rather than serving the bank's HTML from cheki.",
-      "The receipt page's QR reads superappreceipt_<32 hex>.<32 hex>: the first half is the 16-byte FT Ref XOR a fixed 16-byte key, the second half is opaque 32 hex (not a UUID). The endpoint refuses the raw token with HTTP 401, so cheki decodes the FT Ref before any request and then checks it exactly like a typed one. The QR holds nothing else cheki uses (no amount, no names), so it is never proof of payment. Decoder: src/lib/qr/dashen.ts, write-up: docs/dashen-qr.md.",
+      "The live endpoint returns an HTML receipt, not a PDF. GET /api/receipt redirects to it rather than serving the bank's HTML from chek.",
+      "The receipt page's QR reads superappreceipt_<32 hex>.<32 hex>: the first half is the 16-byte FT Ref XOR a fixed 16-byte key, the second half is opaque 32 hex (not a UUID). The endpoint refuses the raw token with HTTP 401, so chek decodes the FT Ref before any request and then checks it exactly like a typed one. The QR holds nothing else chek uses (no amount, no names), so it is never proof of payment. Decoder: src/lib/qr/dashen.ts, write-up: docs/dashen-qr.md.",
     ],
     changelog: [],
     parserSource: "src/lib/parsers/dashen.ts",
     fixture: "tests/parsers/dashen.test.ts",
     probe: {
-      ref: "CHEKIPROBE000000",
+      ref: "CHEK0PROBE000000",
       expect: { status: 400, contentType: "json", bodyIncludes: ["Transaction not found"] },
       observed: "Oregon, US, 2026-10-10",
     },
@@ -384,7 +384,7 @@ export const endpointDocs: EndpointDoc[] = [
         what: "A server counter issued when the receipt is shared.",
         whereToFind: "The second segment of the share link.",
         format: "About 6 characters, base 36.",
-        traps: "cheki does not derive it from the Transaction ID, so a bare Transaction ID is not enough. Paste the full link.",
+        traps: "chek does not derive it from the Transaction ID, so a bare Transaction ID is not enough. Paste the full link.",
       },
     ],
     redactedExample: "https://awashpay.awashbank.com:8225/-2KDLXXXXXX-4UXXXX",
@@ -395,7 +395,7 @@ export const endpointDocs: EndpointDoc[] = [
     parserSource: "src/lib/parsers/awash.ts",
     fixture: "tests/fixtures/awash",
     probe: {
-      ref: "CHEKIPROBE-000000",
+      ref: "CHEK0PROBE-000000",
       expect: { status: 200, contentType: "text/html", bodyIncludes: ["Receipt not found"] },
       observed: "Oregon, US, 2026-10-10",
     },
@@ -438,7 +438,7 @@ export const endpointDocs: EndpointDoc[] = [
     ],
     parserSource: "src/lib/parsers/zemen.ts",
     probe: {
-      ref: "00000000CHEKIPROBE000000",
+      ref: "00000000CHEK0PROBE000000",
       expect: { status: 404, contentType: "json", bodyIncludes: ["Transaction not found."] },
       observed: "contributor probe, 2026-12-01",
     },
@@ -460,7 +460,7 @@ export const endpointDocs: EndpointDoc[] = [
         name: "{PAYER_PHONE}",
         what: "The phone number of the wallet that paid.",
         whereToFind: "Ask the payer, or read it from the SMS.",
-        format: "251 then 9 digits starting with 9 (Ethio telecom) or 7 (Safaricom), e.g. 2519XXXXXXXX. cheki also accepts 09XXXXXXXX, 07XXXXXXXX and +251 and sends 251XXXXXXXXX, the form CBE Birr's own links use.",
+        format: "251 then 9 digits starting with 9 (Ethio telecom) or 7 (Safaricom), e.g. 2519XXXXXXXX. chek also accepts 09XXXXXXXX, 07XXXXXXXX and +251 and sends 251XXXXXXXXX, the form CBE Birr's own links use.",
         traps: "The receiver's phone does not work: a pair that does not match gets the empty Auto Receipt page. A leading + sent as-is (%2B251...) makes the server drop the connection.",
       },
     ],
@@ -468,11 +468,11 @@ export const endpointDocs: EndpointDoc[] = [
     fieldsParsed: ["senderName", "senderAccount", "receiverName", "receiverAccount", "orderId", "transactionStatus", "reference", "date", "amount", "serviceFee", "serviceFeeVat", "totalPaid", "amountInWords", "reason", "transactionType", "paymentChannel"],
     unknownRef: 'HTTP 200 text/html: an empty Telerik ReportViewer shell titled "Auto Receipt" with no transaction data. A real receipt number with the wrong phone gets the same page.',
     gotchas: [
-      "A miss still returns HTTP 200 (the Telerik shell), and so does a real receipt number with the wrong phone, so cheki reports it as 'could not confirm' with a hint to check both, never as 'not found'.",
-      "A real receipt is a one-page PDF (about 0.5 MB). The values are drawn in a different order from their labels (the four amounts before their labels, the payment reason and channel after all three labels), so cheki groups the text by position into rows instead of reading it in stream order.",
-      "The PDF prints the payer's and receiver's phone numbers in full (Debit Account '<phone> - <NAME>'); cheki masks them (09****1234).",
+      "A miss still returns HTTP 200 (the Telerik shell), and so does a real receipt number with the wrong phone, so chek reports it as 'could not confirm' with a hint to check both, never as 'not found'.",
+      "A real receipt is a one-page PDF (about 0.5 MB). The values are drawn in a different order from their labels (the four amounts before their labels, the payment reason and channel after all three labels), so chek groups the text by position into rows instead of reading it in stream order.",
+      "The PDF prints the payer's and receiver's phone numbers in full (Debit Account '<phone> - <NAME>'); chek masks them (09****1234).",
       "The receipt time (yyyy-mm-dd HH:MM) has no offset; it is Addis Ababa time.",
-      "Not geo-blocked: the real receipts were fetched from cheki's egress outside Ethiopia.",
+      "Not geo-blocked: the real receipts were fetched from chek's egress outside Ethiopia.",
       "The QR at the bottom right of the receipt (vector graphics, not an image) is this same URL with TID and PH, so a scanned QR supplies the receipt number and the payer phone.",
     ],
     changelog: [
@@ -484,7 +484,7 @@ export const endpointDocs: EndpointDoc[] = [
     parserSource: "src/lib/parsers/cbebirr.ts",
     fixture: "tests/parsers/cbebirr.test.ts",
     probe: {
-      ref: "CHEKIPROBE",
+      ref: "CHEK0PROBE",
       phone: "251900000000",
       expect: { status: 200, contentType: "text/html", bodyIncludes: ["Auto Receipt", "ReportViewer"] },
       observed: "Oregon, US, 2026-10-10",
@@ -508,14 +508,14 @@ export const endpointDocs: EndpointDoc[] = [
     ],
     redactedExample: "https://receipts.siinqeebank.com:871/generate/SYN000a000000001",
     fieldsParsed: ["senderName", "senderAccount", "receiverName", "receiverAccount", "amount", "currency", "date", "reference", "transactionType", "transactionStatus", "serviceFee", "serviceFeeVat", "totalPaid"],
-    unknownRef: "Unconfirmed: on 2026-11-17 an unknown reference and a real one both answered HTTP 502 text/html \"Siinqee Bank - Receipt Unavailable\". cheki treats any page without \"Transaction is successful\" and the exact reference asked for as not confirmed (HTTP 422 with checkedUrl), never as fake.",
+    unknownRef: "Unconfirmed: on 2026-11-17 an unknown reference and a real one both answered HTTP 502 text/html \"Siinqee Bank - Receipt Unavailable\". chek treats any page without \"Transaction is successful\" and the exact reference asked for as not confirmed (HTTP 422 with checkedUrl), never as fake.",
     gotchas: [
       "Port 871, HTTPS. The host and port are allowlisted together; the URL is rebuilt from the validated reference, never fetched as pasted.",
-      "Another verifier reports that each receipt link opens about five times in total (unverified by cheki). cheki makes one request per check, never retries (not even on a timeout or 5xx), and caches a confirmed receipt; failures are not cached.",
+      "Another verifier reports that each receipt link opens about five times in total (unverified by chek). chek makes one request per check, never retries (not even on a timeout or 5xx), and caches a confirmed receipt; failures are not cached.",
       "Seen as an HTML page (a text reader showed it titled \"C B\"); another verifier reports PDFs. A body starting with %PDF goes through PDF text extraction, anything else has its tags stripped; fields are read by label either way.",
-      "The page also prints a Customer Information block (customer name, phone, TIN, branch). cheki never returns it or keeps it in raw.",
+      "The page also prints a Customer Information block (customer name, phone, TIN, branch). chek never returns it or keeps it in raw.",
       "On an incoming instant payment (IIPS), Payer Name reads \"Incoming from Other Bank\" and the amount label is Amount instead of Transferred Amount.",
-      "Not yet fetched from cheki's server. The parser follows real receipts the maintainer opened; the first live check settles HTML or PDF.",
+      "Not yet fetched from chek's server. The parser follows real receipts the maintainer opened; the first live check settles HTML or PDF.",
     ],
     changelog: [],
     legacy: [
@@ -563,7 +563,7 @@ export const endpointDocs: EndpointDoc[] = [
     redactedExample: "https://receipt.ebirr.com/nib/XXXXXXXXXXXX",
     gotchas: [
       "An unknown token still returns HTTP 200, so the parser must check the page body.",
-      "KAAFI receipts can link to transactioninfo.ebirr.com/kaafimf-Ebirr/receipt/{12 digits}. That host is NXDOMAIN on public DNS (dns.google, 2026-11-10) and the same number on receipt.ebirr.com/kaafimf/ answers the Not Found Page, so cheki never fetches it: /api/verify answers 502 with the link, rebuilt on the fixed host, as fallbackUrl.",
+      "KAAFI receipts can link to transactioninfo.ebirr.com/kaafimf-Ebirr/receipt/{12 digits}. That host is NXDOMAIN on public DNS (dns.google, 2026-11-10) and the same number on receipt.ebirr.com/kaafimf/ answers the Not Found Page, so chek never fetches it: /api/verify answers 502 with the link, rebuilt on the fixed host, as fallbackUrl.",
     ],
   },
   ebirrTenant("nib", "Nib", "nib"),
@@ -576,7 +576,7 @@ export const endpointDocs: EndpointDoc[] = [
       {
         name: "{SHARE_ID}",
         what: "The 24-character id Wegagen puts after ?id= in every share link.",
-        whereToFind: "Share the receipt from Wegagen: the link it gives back is transinfo.wegagenbanksc.com.et:8183/?id={SHARE_ID}. cheki also reads it out of the QR printed on the receipt page.",
+        whereToFind: "Share the receipt from Wegagen: the link it gives back is transinfo.wegagenbanksc.com.et:8183/?id={SHARE_ID}. chek also reads it out of the QR printed on the receipt page.",
         format: "24 letters and digits: the 16-character Reference No printed on the receipt, the first 4 digits of the account the record is filed under, the debit/credit flag (D) and the transaction code (FTD, AAT, ...).",
         traps: "The 16-character Reference No printed on the receipt is not a lookup key on its own. Anything shorter or longer than 24 characters is refused before any request is sent.",
         confirmed: true,
@@ -587,11 +587,11 @@ export const endpointDocs: EndpointDoc[] = [
     unknownRef: 'HTTP 200 with the 41 byte body "Transaction not found in Daily or History".',
     gotchas: [
       "The share id is the only lookup key, and the record never echoes it: it carries the printed 16-character Reference No, which is the first 16 characters of the id. The parser checks that the record's reference is a prefix of the requested id, and the shared gate treats the id as an opaque token.",
-      "An unknown id still returns HTTP 200, so the parser must read the body. The same words come back as text/plain when the request sends Accept: */* and as application/json when it asks for JSON; cheki asks for JSON, so the not-found body arrives with a JSON content type and is not JSON.",
-      "cheki masks every account with Wegagen's own rule from its public receipt app before anything is shown or cached: a 13 digit account keeps its first digit and last 7, a 12 character one the first 4 and last 2, a 10 character one the first 2 and last 2. The literal Not_required means there is no account.",
+      "An unknown id still returns HTTP 200, so the parser must read the body. The same words come back as text/plain when the request sends Accept: */* and as application/json when it asks for JSON; chek asks for JSON, so the not-found body arrives with a JSON content type and is not JSON.",
+      "chek masks every account with Wegagen's own rule from its public receipt app before anything is shown or cached: a 13 digit account keeps its first digit and last 7, a 12 character one the first 4 and last 2, a 10 character one the first 2 and last 2. The literal Not_required means there is no account.",
       "messageStatus is the SMS delivery state (\"0: Accepted for delivery\"), not the transaction's state, so the record's status is left unset rather than guessed. charge and vat stay in the raw record: ParsedReceipt has no field that means only a fee.",
       "trnDt is UTC. Addis Ababa is UTC+3 all year, so the receipt date is that instant read 3 hours later, which is what Wegagen's own receipt page prints.",
-      "The receipt page's QR is prose with the share link inside it. cheki reads only the id after ?id= and ignores the names, accounts and amount in the same text; a QR is never proof of payment.",
+      "The receipt page's QR is prose with the share link inside it. chek reads only the id after ?id= and ignores the names, accounts and amount in the same text; a QR is never proof of payment.",
       "The service answers intermittently from a single network, so a check can fail without meaning anything. The parser retries once.",
     ],
     changelog: [
@@ -600,10 +600,10 @@ export const endpointDocs: EndpointDoc[] = [
     parserSource: "src/lib/parsers/wegagen.ts",
     fixture: "tests/parsers/wegagen.test.ts",
     probe: {
-      ref: "CHEKIPROBE00000000000000",
+      ref: "CHEK0PROBE00000000000000",
       useParserHeaders: true,
       expect: { status: 200, contentType: "json", bodyIncludes: ["Transaction not found"] },
-      observed: "cheki, 2026-11-11",
+      observed: "chek, 2026-11-11",
     },
   },
   {
@@ -618,7 +618,7 @@ export const endpointDocs: EndpointDoc[] = [
         what: "The token in the es query parameter of the Ahadu receipt link.",
         whereToFind: "The receipt link Ahadu shares. It is the value of the es parameter: receipt.ahadubank.com/digitalReceiptIPS?es={TOKEN}.",
         format: "26 characters on the reference printed on the receipt seen so far.",
-        traps: "That printed reference did not open a receipt (HTTP 302 then 404), so a bare reference is not known to work. Only a link from Ahadu can be trusted, and cheki has never seen a working one.",
+        traps: "That printed reference did not open a receipt (HTTP 302 then 404), so a bare reference is not known to work. Only a link from Ahadu can be trusted, and chek has never seen a working one.",
         confirmed: false,
       },
     ],
@@ -626,18 +626,18 @@ export const endpointDocs: EndpointDoc[] = [
     fieldsParsed: [],
     unknownRef: "Unknown. No working es token has been found, so neither a receipt nor a miss has been observed.",
     gotchas: [
-      "cheki has never seen a working es token, so the PDF layout and the unknown-reference shape are unknown. Another verifier lists receipt.ahadubank.com (PDF).",
-      "The health probe does not fetch receipt.ahadubank.com: no cheki parser can build that URL yet, so the probe follows the eBirr tenant route (receipt.ebirr.com/ahadu/...) that cheki would use today instead. The two hosts are different services, and a healthy probe says nothing about the PDF endpoint above.",
-      "An eBirr receipt link (receipt.ebirr.com/ahadu/{token}) is the Ahadu format cheki can actually check, through the shared eBirr parser. Its receipt layout is not confirmed with a real receipt either.",
+      "chek has never seen a working es token, so the PDF layout and the unknown-reference shape are unknown. Another verifier lists receipt.ahadubank.com (PDF).",
+      "The health probe does not fetch receipt.ahadubank.com: no chek parser can build that URL yet, so the probe follows the eBirr tenant route (receipt.ebirr.com/ahadu/...) that chek would use today instead. The two hosts are different services, and a healthy probe says nothing about the PDF endpoint above.",
+      "An eBirr receipt link (receipt.ebirr.com/ahadu/{token}) is the Ahadu format chek can actually check, through the shared eBirr parser. Its receipt layout is not confirmed with a real receipt either.",
     ],
     changelog: [
       { date: "2026-11-11", note: "Receipt endpoint recorded as receipt.ahadubank.com/digitalReceiptIPS?es={TOKEN}. Still in development: no working token has been found to verify it with." },
     ],
     probe: {
       parser: "ebirr",
-      ref: "ahadu/chekiprobe000000",
+      ref: "ahadu/chek0probe000000",
       expect: NOT_FOUND_PAGE,
-      observed: "cheki, 2026-10-10",
+      observed: "chek, 2026-10-10",
     },
   },
   {
@@ -662,8 +662,8 @@ export const endpointDocs: EndpointDoc[] = [
     gotchas: [
       "An unknown token still returns HTTP 200, so the parser must check the page body.",
       "The page is eBirr's bilingual layout (\"የከፋይ ስም/Sender Name\"), read cell by cell; values sit in the row under their label.",
-      "The page never prints the token, so the gate treats it as opaque. cheki always rebuilds the URL on receipt.ebirr.com under the kaafimf tenant and requires KAAFI's issuer name on the page.",
-      "The page prints both wallet (phone) numbers, and the payment reason can repeat them. cheki masks them (2519****1234) before anything is returned or cached.",
+      "The page never prints the token, so the gate treats it as opaque. chek always rebuilds the URL on receipt.ebirr.com under the kaafimf tenant and requires KAAFI's issuer name on the page.",
+      "The page prints both wallet (phone) numbers, and the payment reason can repeat them. chek masks them (2519****1234) before anything is returned or cached.",
     ],
     changelog: [
       { date: "2026-12-01", note: "Live (beta): two real receipt links answered with eBirr's bilingual receipt page; parser added." },
@@ -672,9 +672,9 @@ export const endpointDocs: EndpointDoc[] = [
     fixture: "tests/parsers/kaafi.test.ts",
     probe: {
       parser: "kaafi",
-      ref: "kaafimf/chekiprobe000000",
+      ref: "kaafimf/chek0probe000000",
       expect: NOT_FOUND_PAGE,
-      observed: "cheki, 2026-12-01",
+      observed: "chek, 2026-12-01",
     },
   },
   {
@@ -712,7 +712,7 @@ export const endpointDocs: EndpointDoc[] = [
       // raw body never holds "404 Not Found" (the probe read SHAPE_CHANGED on
       // every run, 2026-12-05).
       expect: { status: 404, contentType: "text/html", bodyIncludes: ["<title>Abay Bank Info</title>", "Not Found"] },
-      observed: "cheki, 2026-12-05",
+      observed: "chek, 2026-12-05",
     },
   },
   unknownBank("addis"),
@@ -735,10 +735,10 @@ export const endpointDocs: EndpointDoc[] = [
     fieldsParsed: ["senderName", "senderAccount", "receiverName", "receiverAccount", "amount", "currency", "date", "reference", "transactionType", "branch", "serviceFee", "serviceFeeVat", "totalPaid"],
     unknownRef: 'HTTP 500 application/json {"status":false,"message":"Internal server error."} for a well-formed FT reference with no record (until 2026-12-22); HTTP 400 {"status":false,"message":"Invalid input."} for a malformed one.',
     gotchas: [
-      "The receipt page is a React app; its data comes from GET transaction.amharabank.com.et/{ref}, which needs no credential. The page then POSTs /createTransaction; cheki never calls that.",
-      "An unknown reference is HTTP 500 with Amhara's JSON error envelope, not 404. Since 2026-12-22 the service times out or answers HTTP 400 \"Unable to verify transaction.\" in the same envelope. Neither message says the receipt does not exist, so cheki reports both as not confirmed; only \"Invalid input.\" is not found. A 5xx without the envelope stays an endpoint error.",
+      "The receipt page is a React app; its data comes from GET transaction.amharabank.com.et/{ref}, which needs no credential. The page then POSTs /createTransaction; chek never calls that.",
+      "An unknown reference is HTTP 500 with Amhara's JSON error envelope, not 404. Since 2026-12-22 the service times out or answers HTTP 400 \"Unable to verify transaction.\" in the same envelope. Neither message says the receipt does not exist, so chek reports both as not confirmed; only \"Invalid input.\" is not found. A 5xx without the envelope stays an endpoint error.",
       "For IPS transfers one side of debitorName/creditorName is Amhara's settlement account (\"A2A Transfer - ETH Outgoing/Incoming\", an ETB+13 account). The counterparty is in receiverName + reveiverAccount on outgoing transfers and sendorName + sendorAccount on incoming ones (Amhara's spelling).",
-      "Every account in the record is in full. cheki masks each one (first digit and last 4) before anything is shown, returned or cached, and keeps none in raw.",
+      "Every account in the record is in full. chek masks each one (first digit and last 4) before anything is shown, returned or cached, and keeps none in raw.",
       "amount is a plain string; the fees and total carry an ETB prefix (\"ETB30\"). dateTime is YYMMDDHHMM (Addis Ababa time assumed) and is shown as the date; bookingDate (YYYYMMDD) can be the next day.",
       "status was \"MAT\" on both receipts seen. Any other status is not confirmed.",
     ],
@@ -748,9 +748,9 @@ export const endpointDocs: EndpointDoc[] = [
     parserSource: "src/lib/parsers/amhara.ts",
     fixture: "tests/parsers/amhara.test.ts",
     probe: {
-      ref: "FT00000CHEKI",
+      ref: "FT00000CHEK0",
       expect: { status: 500, contentType: "json", bodyIncludes: ['"status":false'] },
-      observed: "cheki, 2026-12-04",
+      observed: "chek, 2026-12-04",
     },
   },
   unknownBank("berhan"),
@@ -774,10 +774,10 @@ export const endpointDocs: EndpointDoc[] = [
     unknownRef: 'HTTP 200 application/json {"status":"FAILURE","message":"Something went wrong!"}.',
     gotchas: [
       "The token is in the URL fragment, so the receipt page's HTML never carries it or the receipt. The Angular app fetches online.bunnabanksc.com/st_backend/api/v1/advice?data={token}; no credential is needed.",
-      "Bunna answers HTTP 200 for everything: status SUCCESS with a receipt object, or status FAILURE \"Something went wrong!\" for an unknown token, a malformed one and (most likely) its own errors. cheki reports FAILURE as not confirmed, never as fake.",
-      "The receipt QR points at online.bunnabanksc.com/#/receipt-v2/{token} (the site root, not /receipt/), which the server redirects to internet banking. cheki reads the token out of it either way.",
+      "Bunna answers HTTP 200 for everything: status SUCCESS with a receipt object, or status FAILURE \"Something went wrong!\" for an unknown token, a malformed one and (most likely) its own errors. chek reports FAILURE as not confirmed, never as fake.",
+      "The receipt QR points at online.bunnabanksc.com/#/receipt-v2/{token} (the site root, not /receipt/), which the server redirects to internet banking. chek reads the token out of it either way.",
       "Bunna masks both account numbers itself (first 4, last 4). tranDate carries a date only. serviceCharge, vat and totalAmount were 0.0 on the receipt seen (even the total), so they are not mapped.",
-      "The server also accepts the token without padding and with \"+\" sent as a space; cheki always sends standard padded base64.",
+      "The server also accepts the token without padding and with \"+\" sent as a space; chek always sends standard padded base64.",
     ],
     changelog: [
       { date: "2026-10-23", note: "Live (beta): receipts are read from Bunna's JSON endpoint. Confirmed with one real receipt." },
@@ -787,7 +787,7 @@ export const endpointDocs: EndpointDoc[] = [
     probe: {
       ref: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
       expect: { status: 200, contentType: "json", bodyIncludes: ['"FAILURE"'] },
-      observed: "cheki, 2026-10-23",
+      observed: "chek, 2026-10-23",
     },
   },
   unknownBank("enat"),
@@ -805,7 +805,7 @@ export const endpointDocs: EndpointDoc[] = [
         name: "{RECEIPT_ID}",
         what: "The numeric id of the ZamZam receipt, the last part of the receipt link.",
         whereToFind: "The receipt link shared from the ZamZam app: https://receipt.zamzambank.com.et/receipt/{id}.",
-        format: "Digits only (8 digits on the receipts seen so far). cheki accepts up to 12.",
+        format: "Digits only (8 digits on the receipts seen so far). chek accepts up to 12.",
         traps: "Not the transaction reference printed on the receipt (letters and digits). Only the number from the link works.",
       },
     ],
@@ -813,12 +813,12 @@ export const endpointDocs: EndpointDoc[] = [
     fieldsParsed: ["senderName", "senderAccount", "receiverName", "receiverAccount", "amount", "currency", "date", "reference", "transactionType"],
     unknownRef: "HTTP 200 application/json with the body null.",
     gotchas: [
-      "The receipt page is a React app; the data comes from receipt-backend.zamzambank.com.et/api/v1/invoice/{id}, which answers HTTP 401 without an HTTP Basic credential. That credential is hardcoded in ZamZam's public receipt web app, so cheki sends it (kept in the parser, never in a response).",
+      "The receipt page is a React app; the data comes from receipt-backend.zamzambank.com.et/api/v1/invoice/{id}, which answers HTTP 401 without an HTTP Basic credential. That credential is hardcoded in ZamZam's public receipt web app, so chek sends it (kept in the parser, never in a response).",
       "An unknown id still returns HTTP 200, with the body null.",
-      "The record names the ZamZam account holder (name, acc_NUM) and a debit/credit flag (drcr) from that account's side. cheki infers the holder is the sender on D and the receiver on C; other_NAME, when filled, is the other side. ZamZam does not document this.",
-      "acc_NUM is the full account number. cheki masks it (first digit and last 4) before it reaches any output or the cache.",
+      "The record names the ZamZam account holder (name, acc_NUM) and a debit/credit flag (drcr) from that account's side. chek infers the holder is the sender on D and the receiver on C; other_NAME, when filled, is the other side. ZamZam does not document this.",
+      "acc_NUM is the full account number. chek masks it (first digit and last 4) before it reaches any output or the cache.",
       "dt carries a date only (time 00:00:00); other_NAME and parameter can be the literal string \"NULL\". vat is not mapped (it may be VAT on a fee, not on the amount).",
-      "Ids are sequential. cheki checks one id or link at a time, never a range, under the usual per-IP rate limits.",
+      "Ids are sequential. chek checks one id or link at a time, never a range, under the usual per-IP rate limits.",
     ],
     changelog: [
       { date: "2026-10-12", note: "Live (beta): receipts are read from ZamZam's JSON endpoint. Confirmed with one real receipt." },
@@ -830,7 +830,7 @@ export const endpointDocs: EndpointDoc[] = [
       useParserHeaders: true,
       // Exactly "null": a real record also contains null values, so a substring check would not tell them apart.
       expect: { status: 200, contentType: "json", bodyIs: "null" },
-      observed: "cheki, 2026-10-12",
+      observed: "chek, 2026-10-12",
     },
   },
   {
@@ -844,8 +844,8 @@ export const endpointDocs: EndpointDoc[] = [
         name: "{REFNO}",
         what: "The number after refNo= in the link inside the receipt QR (also the PDF's file name).",
         whereToFind: "Scan the QR printed on the Hijra receipt, or paste the link it holds.",
-        format: "Digits only (7 digits on the receipts seen so far). cheki accepts up to 12.",
-        traps: "refNos look sequential. cheki checks one at a time, never a range, under the usual per-IP rate limits.",
+        format: "Digits only (7 digits on the receipts seen so far). chek accepts up to 12.",
+        traps: "refNos look sequential. chek checks one at a time, never a range, under the usual per-IP rate limits.",
         confirmed: true,
       },
     ],
@@ -868,7 +868,7 @@ export const endpointDocs: EndpointDoc[] = [
     probe: {
       ref: "999999999999",
       expect: { status: 404 },
-      observed: "cheki, 2026-12-01",
+      observed: "chek, 2026-12-01",
     },
   },
   unknownBank("shabelle"),
@@ -886,8 +886,8 @@ export const endpointDocs: EndpointDoc[] = [
         name: "{REFNO}",
         what: "The number after refNo= in the link inside the receipt QR (also the PDF's file name).",
         whereToFind: "Scan the QR printed on the Rammis receipt, or paste the link it holds.",
-        format: "Digits only (6 digits on the receipts seen so far). cheki accepts up to 12.",
-        traps: "refNos look sequential. cheki checks one at a time, never a range, under the usual per-IP rate limits.",
+        format: "Digits only (6 digits on the receipts seen so far). chek accepts up to 12.",
+        traps: "refNos look sequential. chek checks one at a time, never a range, under the usual per-IP rate limits.",
         confirmed: true,
       },
     ],
@@ -896,7 +896,7 @@ export const endpointDocs: EndpointDoc[] = [
     unknownRef: "HTTP 404 with an empty body.",
     gotchas: [
       "Same Transaction Receipt template and vendor (iText pdfHTML) as Hijra Bank. Labels and values are two columns, so the PDF text is read by position (src/lib/parsers/hijra.ts).",
-      "Two layouts. The newer one (Dec 2025) prints TNX-REF, which must equal the refNo, and full account numbers, which cheki masks (first digit and last 4). The older one (Jun 2025) prints neither, so for it the match rests on Rammis answering that refNo.",
+      "Two layouts. The newer one (Dec 2025) prints TNX-REF, which must equal the refNo, and full account numbers, which chek masks (first digit and last 4). The older one (Jun 2025) prints neither, so for it the match rests on Rammis answering that refNo.",
       "The TLS certificate on invoice.rammisbank.et had expired when this was checked (2026-12-02). Verified via a temporary key pin while the bank's certificate is expired; pin expires 2027-03-01. Only this exact host, only an expired leaf whose chain, signatures and hostname still verify, and only the key seen on 2026-12-02 (src/lib/http/cert-pin.ts); any other certificate problem still fails. The hourly health check uses the same pin (src/lib/status/probe.ts), so the host shows as working while the pin holds.",
     ],
     changelog: [
@@ -910,15 +910,15 @@ export const endpointDocs: EndpointDoc[] = [
     probe: {
       ref: "999999999999",
       expect: { status: 404 },
-      observed: "cheki, 2026-12-01",
+      observed: "chek, 2026-12-01",
     },
   },
 ];
 
-export const REPO_URL = "https://github.com/1RB/cheki";
+export const REPO_URL = "https://github.com/Joelorbit/chek";
 export const REPORT_CHANGE_URL = `${REPO_URL}/issues/new?template=bank-request.yml`;
 /**
- * The one place cheki credits the third-party provider list that most
+ * The one place chek credits the third-party provider list that most
  * "inferred" formats come from: a single line in the /endpoints intro.
  * Evidence strings say "another verifier" instead of repeating the name
  * (tests/content/credits.test.ts).

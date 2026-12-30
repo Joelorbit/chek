@@ -7,9 +7,9 @@
  *   { "responseCode": "0", "responseDescription": "...", "base64Data": "JVBERi0..." }
  *
  * A non-"0" responseCode, or no base64Data, is an upstream error (no receipt).
- * Geo-blocked from non-Ethiopian IPs, so cheki has not observed it itself.
+ * Geo-blocked from non-Ethiopian IPs, so chek has not observed it itself.
  *
- * Evidence (inferred, not observed by cheki): every open-source verifier that
+ * Evidence (inferred, not observed by chek): every open-source verifier that
  * calls this endpoint reads that envelope and parses the PDF -
  * Vixen878/verifier-api src/services/verifyMpesa.ts, nahom-d54/tx-verify
  * src/providers/mpesa.ts, nahom-d54/veri-py, kira-coding/kira-verify-opensource
@@ -228,6 +228,8 @@ function parseReceiptRow(row: string): { receiptNo?: string; date?: string; sett
   };
 }
 
+const CRITICAL_FIELDS: ReadonlySet<Field> = new Set<Field>(["receiverName", "receiverAccount", "receiverBusinessName", "transactionId", "total", "status"]);
+
 export class MpesaParser extends BaseParser {
   readonly bankId = "mpesa";
   readonly bankName = "M-Pesa Ethiopia";
@@ -348,6 +350,7 @@ export class MpesaParser extends BaseParser {
 
     const values: Partial<Record<Field, string>> = {};
     let header: ReturnType<typeof parseReceiptRow> = {};
+    let conflict = false;
     lines.forEach((line, i) => {
       for (const [field, value] of splitAtLabels(line)) {
         if (field === "stop") continue;
@@ -356,7 +359,11 @@ export class MpesaParser extends BaseParser {
           if (!header.date) header = parseReceiptRow(value || lines[i + 1] || "");
           continue;
         }
-        if (values[field] === undefined && !blank(value)) values[field] = value;
+        if (blank(value)) continue;
+        // The payment reason is free text: a critical field with two different
+        // values may have one of them typed by the payer.
+        if (CRITICAL_FIELDS.has(field) && values[field] !== undefined && values[field] !== value) conflict = true;
+        if (values[field] === undefined) values[field] = value;
       }
     });
 
@@ -370,7 +377,7 @@ export class MpesaParser extends BaseParser {
     const date = header.date ?? lines.join(" ").slice(0, MAX_TEXT_CHARS).match(DATE_TIME_RE)?.slice(1, 3).join(" ");
 
     return {
-      verified: !!(reference && amount !== undefined && amount > 0 && (senderName || receiverName || senderAccount || receiverAccount)),
+      verified: !!(!conflict && reference && amount !== undefined && amount > 0 && (senderName || receiverName || senderAccount || receiverAccount)),
       senderName,
       senderAccount,
       receiverName,

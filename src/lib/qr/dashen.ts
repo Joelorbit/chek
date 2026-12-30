@@ -2,8 +2,8 @@
  * Dashen Bank Super App receipt QR (the QR on the receipt page).
  *
  * The QR is an INPUT, never proof of payment. It carries the transaction
- * reference and nothing else cheki uses: no amount, no names. Whoever has the
- * reference can make one, so a decoded QR only tells cheki which receipt to
+ * reference and nothing else chek uses: no amount, no names. Whoever has the
+ * reference can make one, so a decoded QR only tells chek which receipt to
  * look up; Dashen's own receipt page decides the verdict, exactly as if the
  * user had typed the reference.
  *
@@ -27,7 +27,7 @@
  *
  * The trailing 32 hex is NOT a UUID, despite looking like one. Of three
  * observed payloads only one had a version nibble of 4, and none carried
- * RFC 4122 variant bits. cheki checks that it is 32 hex characters and reads
+ * RFC 4122 variant bits. chek checks that it is 32 hex characters and reads
  * nothing else from it.
  *
  * Defensive by construction: hard size caps before any regex or decode, only

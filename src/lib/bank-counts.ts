@@ -20,7 +20,7 @@ export const IN_DEVELOPMENT_BANK_COUNT = TOTAL_BANK_COUNT - LIVE_BANK_COUNT;
 
 /**
  * Live providers the hosted server can reach and confirm with the bank. The
- * others (geoBlocked: Telebirr, M-Pesa) block cloud servers, so cheki.et sends
+ * others (geoBlocked: Telebirr, M-Pesa) block cloud servers, so chek.shees.pro.et sends
  * the user to the official receipt page instead. `status` stays "live" in
  * /api/banks: a self-hosted server on an Ethiopian network checks them directly.
  */
@@ -45,7 +45,7 @@ export function liveBankList(style: "short" | "long" = "long"): string {
   return nameList(liveProviders, style);
 }
 
-/** The live providers cheki.et checks with the bank itself. */
+/** The live providers chek.shees.pro.et checks with the bank itself. */
 export function directBankList(style: "short" | "long" = "long"): string {
   return nameList(directProviders, style);
 }
@@ -55,7 +55,7 @@ export function inDevelopmentBankList(): string {
   return nameList(providers.filter((b) => b.status !== "live"), "short");
 }
 
-/** "Telebirr and M-Pesa": live providers cheki.et links out to. */
+/** "Telebirr and M-Pesa": live providers chek.shees.pro.et links out to. */
 export function linkOutBankList(): string {
   return nameList(linkOutProviders, "short");
 }
@@ -66,8 +66,8 @@ export function coverageSentence(): string {
   return LINK_OUT_BANK_COUNT ? `${direct}, plus ${linkOutBankList()} through their official receipt pages` : direct;
 }
 
-/** Why the link-out providers are not checked from cheki.et, and what the user does instead. */
+/** Why the link-out providers are not checked from chek.shees.pro.et, and what the user does instead. */
 export function linkOutNote(): string {
   if (!LINK_OUT_BANK_COUNT) return "";
-  return `${linkOutBankList()} block cloud servers, so cheki opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.`;
+  return `${linkOutBankList()} block cloud servers, so chek opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.`;
 }

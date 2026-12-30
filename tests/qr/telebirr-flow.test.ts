@@ -36,7 +36,7 @@ const receiptHtml = (ref: string, status = "Completed") =>
 
 let ip = 0;
 const req = (url: string, body: unknown) =>
-  new NextRequest(`https://cheki.et${url}`, {
+  new NextRequest(`https://chek.shees.pro.et${url}`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-real-ip": `10.88.${Math.floor(++ip / 250)}.${ip % 250}` },
     body: JSON.stringify(body),
@@ -89,7 +89,7 @@ describe("detectInput", () => {
   });
 
   it("a typed DJA transaction number is a Telebirr candidate", () => {
-    expect(detectInput("DJA0CHEKI1").candidates.map((b) => b.code)).toContain("telebirr");
+    expect(detectInput("DJA0CHEK01").candidates.map((b) => b.code)).toContain("telebirr");
   });
 });
 

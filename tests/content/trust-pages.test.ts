@@ -42,7 +42,7 @@ describe("maintainer identity", () => {
     const first = who.paragraphs![0];
     expect(first[0]).toBe("I'm Ray (");
     expect(first[1]).toEqual({ href: "https://github.com/1RB", text: "@1RB on GitHub" });
-    expect(String(first[2])).toMatch(/^\)\. I build and maintain cheki/);
+    expect(String(first[2])).toMatch(/^\)\. I build and maintain chek/);
   });
 
   it("contact names Ray (@1RB) as the one who answers", () => {
@@ -50,13 +50,13 @@ describe("maintainer identity", () => {
     expect(trustPageLinks(CONTACT)).toContainEqual({ href: "https://github.com/1RB", text: "@1RB" });
   });
 
-  it("about says what cheki is, that it is MIT and open source, and links the repo and the maintainer", () => {
+  it("about says what chek is, that it is MIT and open source, and links the repo and the maintainer", () => {
     const t = trustPageText(ABOUT);
     expect(t).toMatch(/MIT licensed/);
     expect(t).toMatch(/open-source/);
     expect(t).toMatch(/not affiliated with/);
     const hrefs = trustPageLinks(ABOUT).map((l) => l.href);
-    expect(hrefs).toContain("https://github.com/1RB/cheki");
+    expect(hrefs).toContain("https://github.com/Joelorbit/chek");
     expect(hrefs).toContain("https://github.com/1RB");
   });
 
@@ -70,7 +70,7 @@ describe("maintainer identity", () => {
     expect(sec.heading).toBe("Why I built it");
     const text = sec.paragraphs!.map((p) => p.map((x) => (typeof x === "string" ? x : x.text)).join("")).join("\n");
     expect(text).toMatch(/^Every day in Ethiopia, shops hand over goods/);
-    expect(text).toMatch(/If cheki saves one shop from one fake receipt, it's done its job\.$/);
+    expect(text).toMatch(/If chek saves one shop from one fake receipt, it's done its job\.$/);
     for (const name of [/verify\.et/i, /check\.et/i, /veritas/i, /leul/i, /verifier-api/i]) {
       expect(text).not.toMatch(name);
       expect(trustPageText(ABOUT)).not.toMatch(name);
@@ -105,13 +105,13 @@ describe("privacy matches the code", () => {
 
   it("analytics strips query and hash and never counts the API", () => {
     const known = new Set(["/", "/banks/cbe"]);
-    expect(analyticsUrl("https://cheki.et/banks/cbe?ref=FT123#x", known)).toBe("https://cheki.et/banks/cbe");
-    expect(analyticsUrl("https://cheki.et/api/verify", known)).toBeNull();
-    expect(analyticsUrl("https://cheki.et/FT26SAMPLE01", known)).toBeNull();
+    expect(analyticsUrl("https://chek.shees.pro.et/banks/cbe?ref=FT123#x", known)).toBe("https://chek.shees.pro.et/banks/cbe");
+    expect(analyticsUrl("https://chek.shees.pro.et/api/verify", known)).toBeNull();
+    expect(analyticsUrl("https://chek.shees.pro.et/FT26SAMPLE01", known)).toBeNull();
     expect(t).toMatch(/no cookies/);
   });
 
-  it("cheki sets no cookies and has no database", () => {
+  it("chek sets no cookies and has no database", () => {
     for (const f of walk("src")) {
       const src = read(f);
       expect(src, f).not.toMatch(/document\.cookie\s*=|cookies\(\)\.set|\.cookies\.set\(/);
@@ -123,7 +123,7 @@ describe("privacy matches the code", () => {
 
   it("names no third party beyond Vercel and Telegram", () => {
     for (const l of trustPageLinks(PRIVACY).filter((x) => /^https?:/.test(x.href))) {
-      expect(l.href).toMatch(/^https:\/\/(github\.com\/1RB\/cheki|vercel\.com\/)/);
+      expect(l.href).toMatch(/^https:\/\/(github\.com\/1RB\/chek|vercel\.com\/)/);
     }
   });
 });
@@ -131,13 +131,13 @@ describe("privacy matches the code", () => {
 describe("contact", () => {
   it("offers GitHub issues and the repo's existing Telegram bot, no personal email", () => {
     const hrefs = trustPageLinks(CONTACT).map((l) => l.href);
-    expect(hrefs).toContain("https://github.com/1RB/cheki/issues");
-    expect(hrefs).toContain("https://t.me/raysterminalbot");
+    expect(hrefs).toContain("https://github.com/Joelorbit/chek/issues");
+    expect(hrefs).toContain("https://github.com/Joelorbit/chek/issues");
     // New-bank requests use the repo's issue form, so they get its bank-wanted label.
-    expect(hrefs).toContain("https://github.com/1RB/cheki/issues/new?template=bank-request.yml");
+    expect(hrefs).toContain("https://github.com/Joelorbit/chek/issues/new?template=bank-request.yml");
     expect(read(".github/ISSUE_TEMPLATE/bank-request.yml")).toMatch(/^name: /m);
     // The same bot /banks already links, so contact adds no new channel.
-    expect(read("src/app/banks/page.tsx")).toContain("https://t.me/raysterminalbot");
+    expect(read("src/app/banks/page.tsx")).toContain("https://github.com/Joelorbit/chek/issues");
     expect(trustPageText(CONTACT)).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}/i);
   });
 
@@ -153,7 +153,7 @@ describe("wiring", () => {
   it("each trust page is in the sitemap, dated by its own update", () => {
     const entries = sitemap();
     for (const p of TRUST_PAGES) {
-      const e = entries.find((x) => x.url === `https://cheki.et${p.path}`);
+      const e = entries.find((x) => x.url === `https://chek.shees.pro.et${p.path}`);
       expect(e, p.path).toBeDefined();
       expect(new Date(e!.lastModified!).toISOString().slice(0, 10)).toBe(p.updated);
     }

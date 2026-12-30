@@ -1,5 +1,5 @@
 {
-  "$comment": "Canonical cheki HTTP API contract fixtures. Every SDK test suite decodes these, and tests/contract/sdk-fixtures.test.ts checks that the real route handlers still produce the same shapes (same keys, same JSON types). Change a route and this file together, or CI fails. Values are illustrative; references and names are fake. receiptUrlCases: what getReceiptUrl must build (query params, any order) or reject. Current formats need no account; a legacy CBE FT reference does. served says how /api/receipt answers: a redirect to the bank's own page, or the bank's PDF. retryCases is SDK-only (not checked against the routes): what every SDK must do when an attempt gets that answer, served on every attempt with maxRetries 1. retried true means exactly 2 attempts, false exactly 1. A body or rawBody (non-JSON, as the platform sends on a 504) is the response.",
+  "$comment": "Canonical chek HTTP API contract fixtures. Every SDK test suite decodes these, and tests/contract/sdk-fixtures.test.ts checks that the real route handlers still produce the same shapes (same keys, same JSON types). Change a route and this file together, or CI fails. Values are illustrative; references and names are fake. receiptUrlCases: what getReceiptUrl must build (query params, any order) or reject. Current formats need no account; a legacy CBE FT reference does. served says how /api/receipt answers: a redirect to the bank's own page, or the bank's PDF. retryCases is SDK-only (not checked against the routes): what every SDK must do when an attempt gets that answer, served on every attempt with maxRetries 1. retried true means exactly 2 attempts, false exactly 1. A body or rawBody (non-JSON, as the platform sends on a 504) is the response.",
   "limits": {
     "batchMaxReceipts": 20,
     "verifyBodyBytes": 16384,
@@ -14,7 +14,7 @@
     "receiptDownloadBanks": ["cbe", "zemen", "dashen", "zamzam"]
   },
   "gate": {
-    "$comment": "Parsers whose bank is looked up by an opaque share token, never by the transaction reference printed on the receipt, so the reference the bank returns can never equal the requested one and the verification gate's reference check is skipped for them. On the server the flag is on the parser (BaseParser.referenceIsOpaqueToken) and is passed into src/lib/core/gate.ts, which fails closed when it is absent; python/cheki/registry.py keeps its own copy for the deprecated direct verify. tests/contract/opaque-parsers.test.ts checks the parsers, the gate and the verifier against this list, and python/tests/test_contract.py checks the Python copy against it.",
+    "$comment": "Parsers whose bank is looked up by an opaque share token, never by the transaction reference printed on the receipt, so the reference the bank returns can never equal the requested one and the verification gate's reference check is skipped for them. On the server the flag is on the parser (BaseParser.referenceIsOpaqueToken) and is passed into src/lib/core/gate.ts, which fails closed when it is absent; python/chek/registry.py keeps its own copy for the deprecated direct verify. tests/contract/opaque-parsers.test.ts checks the parsers, the gate and the verifier against this list, and python/tests/test_contract.py checks the Python copy against it.",
     "opaqueLookupParsers": ["awash", "ebirr", "siinqee-ebirr", "cbe-new", "zamzam", "bunna", "wegagen", "zemen", "kaafi", "abay"]
   },
   "receiptUrlCases": [
@@ -59,7 +59,7 @@
       "method": "POST",
       "path": "/api/verify",
       "status": 200,
-      "headers": { "x-cheki-cache": "miss" },
+      "headers": { "x-chek-cache": "miss" },
       "body": {
         "success": true,
         "senderName": "ABEBE KEBEDE",
@@ -83,7 +83,7 @@
       "method": "POST",
       "path": "/api/verify",
       "status": 200,
-      "headers": { "x-cheki-cache": "hit" },
+      "headers": { "x-chek-cache": "hit" },
       "body": {
         "success": true,
         "senderName": "ABEBE KEBEDE",
@@ -102,7 +102,7 @@
       "method": "POST",
       "path": "/api/verify",
       "status": 200,
-      "headers": { "x-cheki-cache": "miss" },
+      "headers": { "x-chek-cache": "miss" },
       "body": {
         "success": true,
         "senderName": "ABEBE KEBEDE",
@@ -127,7 +127,7 @@
       "method": "POST",
       "path": "/api/verify",
       "status": 200,
-      "headers": { "x-cheki-cache": "miss" },
+      "headers": { "x-chek-cache": "miss" },
       "body": {
         "success": true,
         "senderName": "SELAM TADESSE",

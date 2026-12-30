@@ -9,14 +9,14 @@
  */
 
 /** Made-up 32-byte token, standard base64 with "+", "/" and padding. */
-export const SYNTH_BUNNA_TOKEN = "Te+st/Tok3nForCheki+Only/NotReal0000000000Q=";
+export const SYNTH_BUNNA_TOKEN = "Te+st/Tok3nForChekz+Only/NotReal0000000000Q=";
 /** The receipt link a Bunna customer would share (token URL-encoded, slashes left as is). */
-export const SYNTH_BUNNA_LINK = "https://online.bunnabanksc.com/receipt/#/Te%2Bst/Tok3nForCheki%2BOnly/NotReal0000000000Q%3D";
-/** The canonical receipt page cheki links to (token fully URL-encoded). */
+export const SYNTH_BUNNA_LINK = "https://online.bunnabanksc.com/receipt/#/Te%2Bst/Tok3nForChekz%2BOnly/NotReal0000000000Q%3D";
+/** The canonical receipt page chek links to (token fully URL-encoded). */
 export const SYNTH_BUNNA_PAGE = `https://online.bunnabanksc.com/receipt/#/${encodeURIComponent(SYNTH_BUNNA_TOKEN)}`;
 /** What the receipt page's QR encodes (site root, receipt-v2 route). */
 export const SYNTH_BUNNA_QR = `https://online.bunnabanksc.com/#/receipt-v2/${encodeURIComponent(SYNTH_BUNNA_TOKEN)}`;
-/** The JSON URL cheki fetches for it. */
+/** The JSON URL chek fetches for it. */
 export const SYNTH_BUNNA_API = `https://online.bunnabanksc.com/st_backend/api/v1/advice?data=${encodeURIComponent(SYNTH_BUNNA_TOKEN)}`;
 
 /** A transfer to a wallet, the shape seen on the real receipt. */

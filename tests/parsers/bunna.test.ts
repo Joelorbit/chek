@@ -214,7 +214,7 @@ describe("routes: Bunna", () => {
   it("POST /api/verify: link and QR share one cache entry", async () => {
     stubFetch(json(SYNTH_BUNNA_SUCCESS));
     const req = (reference: string) =>
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ reference }),
@@ -231,7 +231,7 @@ describe("routes: Bunna", () => {
   it("POST /api/verify/batch checks Bunna links like single checks", async () => {
     stubFetch(json(SYNTH_BUNNA_FAILURE));
     const r = await batchPOST(
-      new NextRequest("https://cheki.et/api/verify/batch", {
+      new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ receipts: [{ reference: SYNTH_BUNNA_LINK.replace("0000000000Q", "0000000009Q") }] }),

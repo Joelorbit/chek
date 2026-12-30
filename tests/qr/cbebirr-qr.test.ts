@@ -124,7 +124,7 @@ describe("qrData in the verifier and /api/verify", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("only the receipt number and phone are taken from the QR: the fetch always goes to cheki's own https URL", async () => {
+  it("only the receipt number and phone are taken from the QR: the fetch always goes to chek's own https URL", async () => {
     const fetchMock = pdf();
     vi.stubGlobal("fetch", fetchMock);
     await new Verifier().verify({ bank: "", qrData: "http://cbepay2.cbe.com.et/aureceipt?TID=DTS41AB2C90&PH=0911004321&x=1" });
@@ -139,7 +139,7 @@ describe("qrData in the verifier and /api/verify", () => {
   it("POST /api/verify accepts the QR as qrData", async () => {
     vi.stubGlobal("fetch", pdf());
     const res = await verifyPOST(
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", "x-real-ip": freshIp() },
         body: JSON.stringify({ bank: "cbebirr", qrData: SYNTHETIC_LINK }),

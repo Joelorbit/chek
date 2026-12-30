@@ -47,6 +47,30 @@ export const TENANT_MAP: Record<string, string> = {
   siinqee: "Siinqee Bank",
 };
 
+/** Every name one critical field goes by in the generic layout. */
+const CRITICAL_FIELDS: readonly (readonly string[])[] = [
+  ["receiver", "payee", "to", "receiver name", "beneficiary"],
+  ["amount", "transferred amount", "transfer amount"],
+  ["date", "transaction date", "time"],
+  ["reference", "ref", "reference no", "reference number", "transaction id", "transaction reference", "receipt no"],
+  ["status", "transaction status"],
+];
+
+function hasConflictingFields(text: string): boolean {
+  const seen: (string | undefined)[] = CRITICAL_FIELDS.map(() => undefined);
+  for (const line of text.split("\n")) {
+    const m = line.trim().match(/^([^:\t]{1,60})[:\t]\s*(.+)$/);
+    if (!m) continue;
+    const key = m[1].trim().toLowerCase();
+    const group = CRITICAL_FIELDS.findIndex((names) => names.includes(key));
+    if (group === -1) continue;
+    const value = m[2].trim();
+    if (seen[group] !== undefined && seen[group] !== value) return true;
+    seen[group] = value;
+  }
+  return false;
+}
+
 export class EBirrParser extends BaseParser {
   readonly bankId = "ebirr";
   readonly bankName = "eBirr";
@@ -111,6 +135,9 @@ export class EBirrParser extends BaseParser {
 
     // Parse key-value pairs from the receipt
     const fields = this.extractFields(text);
+    // Two different values for one critical field: one of them may be the
+    // payer's own note, so neither is trusted.
+    if (hasConflictingFields(text)) return { verified: false, raw: html.slice(0, 500) };
 
     // Extract tenant from the URL if available (passed via raw)
     const tenantMatch = html.match(/receipt\.ebirr\.com\/([^/]+)/i);

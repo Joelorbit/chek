@@ -20,6 +20,8 @@ import { removeScriptsAndStyles, TAG_RE } from "../core/html";
 
 function htmlToText(html: string): string[] {
   return removeScriptsAndStyles(html)
+    // A line break the payer typed in the reason must not start a new row.
+    .replace(/[\r\n]+/g, " ")
     .replace(TAG_RE, "\n")
     .replace(/&nbsp;/g, " ")
     .replace(/&amp;/g, "&")
@@ -92,6 +94,16 @@ function findValueAfterAll(labels: string[], lines: string[]): string | undefine
   return undefined;
 }
 
+/** The lines without the reason row's own text (its label stays). */
+function withoutReason(lines: string[]): string[] {
+  const at = lines.findIndex((l) => /^reason\s*[:=]?$/i.test(l.trim()));
+  let value = -1;
+  if (at !== -1) value = lines[at + 1]?.trim() === ":" ? at + 2 : at + 1;
+  // An empty reason: the next line is already the next row's label.
+  if (lines[value + 1]?.trim() === ":") value = -1;
+  return lines.filter((l, i) => i !== value && !/^reason\s*[:=]\s*\S/i.test(l.trim()));
+}
+
 export class AwashParser extends BaseParser {
   readonly bankId = "awash";
   readonly bankName = "Awash Bank";
@@ -111,8 +123,12 @@ export class AwashParser extends BaseParser {
       return { verified: false, raw: raw.slice(0, 500) };
     }
 
-    const lines = htmlToText(raw);
-    const text = lines.join("\n");
+    const allLines = htmlToText(raw);
+    const text = allLines.join("\n");
+    const reason = findValue(allLines, "Reason");
+    // The payer types the reason. It is taken out before any other field is
+    // looked up, so "Receiver Name: ..." in it can never be read as the receiver.
+    const lines = withoutReason(allLines);
 
     // Sender info can appear under "Customer Name" in the company section
     // or explicitly under "Sender Name" in the transaction section.
@@ -139,7 +155,6 @@ export class AwashParser extends BaseParser {
       findValue(lines, "Recipient") ||
       findValue(lines, "Phone Number");
 
-    const reason = findValue(lines, "Reason");
     const transactionType =
       findValue(lines, "Transaction Type") || findValue(lines, "Transaction type");
     const branch = findValue(lines, "Branch");

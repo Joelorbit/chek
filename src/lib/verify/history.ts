@@ -9,9 +9,9 @@
  *   cannot inject names or odd values into the page.
  *
  * - A BOA QR payload is never stored: it carries the receipt's names (BOA
- *   encrypts them, cheki can decrypt them). The bank's reference is kept.
+ *   encrypts them, chek can decrypt them). The bank's reference is kept.
  *
- * The old `cheki_history` key held sender and receiver names. It is migrated
+ * The old `chek_history` key held sender and receiver names. It is migrated
  * once (names dropped) and removed.
  */
 import { verificationState, type VerifyResult } from "@/lib/banks";
@@ -26,8 +26,8 @@ export interface RecentCheck {
   checkedAt: string;
 }
 
-export const HISTORY_KEY = "cheki_recent_v2";
-export const LEGACY_HISTORY_KEY = "cheki_history";
+export const HISTORY_KEY = "chek_recent_v2";
+export const LEGACY_HISTORY_KEY = "chek_history";
 export const HISTORY_LIMIT = 8;
 
 type Store = Pick<Storage, "getItem" | "setItem" | "removeItem">;

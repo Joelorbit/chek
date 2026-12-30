@@ -177,7 +177,7 @@ describe("ThemeControl", () => {
   });
 
   it("uses the Amharic strings", async () => {
-    localStorage.setItem("cheki-locale", "am");
+    localStorage.setItem("chek-locale", "am");
     render(<I18nProvider><ThemeControl /></I18nProvider>);
     expect(await screen.findByRole("radiogroup", { name: "ገጽታ" })).toBeTruthy();
     expect(screen.getByRole("radio", { name: "ጨለማ" })).toBeTruthy();

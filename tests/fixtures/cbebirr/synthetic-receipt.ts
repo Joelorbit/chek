@@ -17,7 +17,7 @@
  *   - The real PDF draws the four money values before their labels, and the
  *     words/reason/channel labels before their values, and Tip and Disaster
  *     Response Fee last. Flowed text extraction therefore scrambles them;
- *     cheki's row extractor groups text by position instead.
+ *     chek's row extractor groups text by position instead.
  *   - Base-14 fonts only (no embedded fonts), so the bytes are tiny and
  *     deterministic. The real PDF embeds fonts and is about 0.5 MB.
  *
@@ -173,7 +173,7 @@ export function buildSyntheticCbeBirrPdf(options: SyntheticCbeBirrOptions = {}):
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>",
     `<< /Length ${Buffer.byteLength(content, "latin1")} >>\nstream\n${content}\nendstream`,
-    "<< /Title (SYNTHETIC CBE Birr receipt - test fixture, not real) /Producer (cheki tests) >>",
+    "<< /Title (SYNTHETIC CBE Birr receipt - test fixture, not real) /Producer (chek tests) >>",
   ];
 
   let out = "%PDF-1.4\n";

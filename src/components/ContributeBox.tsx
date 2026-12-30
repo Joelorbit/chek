@@ -4,7 +4,7 @@
  * "Help us add <Bank>" box, shown where the BankChecker would sit on the page
  * of a provider that is still in development. Sends a receipt link, a
  * screenshot, or a reference plus phone/account to POST /api/contribute, which
- * forwards it privately to the maintainers. Nothing is stored on cheki.
+ * forwards it privately to the maintainers. Nothing is stored on chek.
  *
  * Screenshots are handled on the device first: a QR code holding the receipt
  * link is decoded and only the link is sent. Otherwise the image is redrawn
@@ -36,7 +36,7 @@ interface Shot {
   url: string;
 }
 
-const PROBE_URL = "https://github.com/1RB/cheki/blob/main/CONTRIBUTING.md#1-probe-your-own-receipt-locally";
+const PROBE_URL = "https://github.com/Joelorbit/chek/blob/main/CONTRIBUTING.md#1-probe-your-own-receipt-locally";
 const MAX_EDGE = 1600;
 const MAX_UPLOAD = 3 * 1024 * 1024;
 const MAX_RAW = 25 * 1024 * 1024;
@@ -355,7 +355,7 @@ export function ContributeBox({
             {done} {sentCredit ? `We will credit ${sentCredit} when ${shortName} goes live.` : ""}
           </p>
           <p style={{ marginTop: "8px", fontSize: "13px", color: "var(--ink-3)", lineHeight: 1.5 }}>
-            Sending a receipt here does not check it. cheki can&apos;t confirm {shortName} receipts until the bank is live.
+            Sending a receipt here does not check it. chek can&apos;t confirm {shortName} receipts until the bank is live.
           </p>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px 16px", flexWrap: "wrap", marginTop: "12px" }}>
             <p style={{ fontSize: "14px", color: "var(--ink-2)", lineHeight: 1.5, flex: "1 1 220px" }}>
@@ -467,7 +467,7 @@ export function ContributeBox({
               required
               style={{ marginTop: "2px", width: "16px", height: "16px", flexShrink: 0 }}
             />
-            <span>This receipt is mine to share, and I agree to send it to the cheki maintainers to build the parser.</span>
+            <span>This receipt is mine to share, and I agree to send it to the chek maintainers to build the parser.</span>
           </label>
 
           <button

@@ -22,7 +22,7 @@ const read = (p: string) => readFileSync(join(__dirname, "..", "..", p), "utf8")
 
 /** The parts a request resolves to, or a failure that stops it here. */
 function inputOf(result: ReferenceRead) {
-  if (result.kind === "unrecognised-link") throw new Error("expected a reference cheki can read");
+  if (result.kind === "unrecognised-link") throw new Error("expected a reference chek can read");
   return result.input;
 }
 
@@ -98,7 +98,7 @@ describe("resolveReference", () => {
     });
   });
 
-  it("rejects URL syntax that is not a receipt link cheki knows", () => {
+  it("rejects URL syntax that is not a receipt link chek knows", () => {
     for (const reference of [
       "http:/mbreciept.cbe.com.et/x",
       "http:mbreciept.cbe.com.et/x",
@@ -218,7 +218,7 @@ describe("the rewrite lives in one module", () => {
     clearCache();
     const urls = notFoundFetch();
     await verifyPOST(
-      new NextRequest("https://cheki.et/api/verify", {
+      new NextRequest("https://chek.shees.pro.et/api/verify", {
         method: "POST",
         headers: { "content-type": "application/json", ...freshIp() },
         body: JSON.stringify({ bank: "telebirr", reference: "det 0sample", fromLink: true }),

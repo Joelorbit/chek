@@ -15,7 +15,7 @@
  *     timeout. They only answer Ethiopian IPs, and no header trick changes
  *     that, so we fail fast and hand the user the receipt link instead.
  */
-import type { ParsedReceipt, HttpResult, Result, ChekiError } from "../core/types";
+import type { ParsedReceipt, HttpResult, Result, ChekError } from "../core/types";
 import { ok, err } from "../core/types";
 import { getBank } from "../manifest/loader";
 import { checkReference, type Checked } from "../security/reference";
@@ -243,7 +243,7 @@ export abstract class BaseParser {
   }
 
   protected networkFailure(e: unknown, fallbackUrl?: string): Attempt {
-    const error: ChekiError = {
+    const error: ChekError = {
       kind: "ENDPOINT_ERROR",
       bank: this.bankName,
       message: describeFetchError(e),

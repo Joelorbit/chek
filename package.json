@@ -1,17 +1,17 @@
 {
-  "name": "cheki",
+  "name": "chek",
   "version": "1.6.0",
   "description": "Verify Ethiopian bank payment receipts. Free, open source, no API key. 16 banks and wallets checked directly (CBE, BOA, Dashen, Awash, CBE Birr, Siinqee, eBirr, Wegagen, KAAFI, Abay, Bunna, ZamZam, Hijra, Rammis, Amhara, Zemen), plus Telebirr and M-Pesa through their official receipt pages.",
   "license": "MIT",
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/1RB/cheki.git"
+    "url": "git+https://github.com/Joelorbit/chek.git"
   },
   "bugs": {
-    "url": "https://github.com/1RB/cheki/issues"
+    "url": "https://github.com/Joelorbit/chek/issues"
   },
-  "homepage": "https://cheki.et",
+  "homepage": "https://chek.shees.pro.et",
   "engines": {
     "node": "26.x"
   },
@@ -32,7 +32,7 @@
     "indexnow": "tsx scripts/indexnow.ts"
   },
   "bin": {
-    "cheki": "src/cli/index.ts"
+    "chek": "src/cli/index.ts"
   },
   "dependencies": {
     "@fontsource/inter": "^5.0.8",

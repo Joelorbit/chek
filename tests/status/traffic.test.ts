@@ -48,8 +48,8 @@ describe("what is stored", () => {
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://kv.example.upstash.io/pipeline");
     expect(JSON.parse(String(init!.body))).toEqual([
-      ["HINCRBY", "cheki:traffic:v1:2026120414", "dashen:notFound", 1],
-      ["EXPIRE", "cheki:traffic:v1:2026120414", 691200],
+      ["HINCRBY", "chek:traffic:v1:2026120414", "dashen:notFound", 1],
+      ["EXPIRE", "chek:traffic:v1:2026120414", 691200],
     ]);
   });
 
@@ -113,7 +113,7 @@ describe("reading", () => {
     const now = new Date(Date.UTC(2026, 11, 4, 14, 30));
     vi.stubGlobal("fetch", vi.fn(async (_u: unknown, i?: RequestInit) => {
       const cmds = JSON.parse(String(i?.body)) as string[][];
-      expect(cmds[0]).toEqual(["HGETALL", "cheki:traffic:v1:2026120413"]);
+      expect(cmds[0]).toEqual(["HGETALL", "chek:traffic:v1:2026120413"]);
       expect(cmds).toHaveLength(24);
       return new Response(JSON.stringify(cmds.map((_, k) => ({ result: k === 0 ? ["cbe:ok", "3", "cbe:timeout", "1", "evil:<script>", "9"] : k === 5 ? ["cbe:ok", "10"] : [] }))));
     }));
@@ -144,7 +144,7 @@ describe("a verify is never slowed or failed by counting", () => {
       throw new Error("unexpected fetch");
     }));
     const { POST } = await import("@/app/api/verify/route");
-    const req = new NextRequest("https://cheki.et/api/verify", {
+    const req = new NextRequest("https://chek.shees.pro.et/api/verify", {
       method: "POST",
       headers: { "content-type": "application/json", "x-real-ip": "10.99.0.1" },
       body: JSON.stringify({ bank: "dashen", reference: "FT26167ABCDE" }),
@@ -163,7 +163,7 @@ describe("a verify is never slowed or failed by counting", () => {
     vi.spyOn(Verifier.prototype, "verify").mockResolvedValue(ok({ verified: true, bank: "Dashen", bankCode: "dashen", reference: "FT26167ABCDE", sourceUrl: "https://x" } as Receipt));
     vi.stubGlobal("fetch", vi.fn(() => { throw new Error("boom"); }));
     const { POST } = await import("@/app/api/verify/route");
-    const res = await POST(new NextRequest("https://cheki.et/api/verify", {
+    const res = await POST(new NextRequest("https://chek.shees.pro.et/api/verify", {
       method: "POST",
       headers: { "content-type": "application/json", "x-real-ip": "10.99.0.2" },
       body: JSON.stringify({ bank: "dashen", reference: "FT26167ABCDE" }),
@@ -211,7 +211,7 @@ describe("review fixes (CodeRabbit #87)", () => {
     expect(trafficBankId(undefined, err({ kind: "ENDPOINT_ERROR", bank: "Siinqee Bank", message: "m" }))).toBe("siinqee");
   });
 
-  it("falls back to the typed bank only when the error names no bank cheki knows", () => {
+  it("falls back to the typed bank only when the error names no bank chek knows", () => {
     expect(trafficBankId("awash", err({ kind: "ENDPOINT_ERROR", bank: "Some Other Bank", message: "m" }))).toBe("awash");
     expect(trafficBankId(undefined, err({ kind: "ENDPOINT_ERROR", bank: "Some Other Bank", message: "m" }))).toBeUndefined();
     expect(trafficBankId("not-a-bank", err({ kind: "ENDPOINT_ERROR", bank: "Some Other Bank", message: "m" }))).toBeUndefined();

@@ -32,17 +32,17 @@ export function parseAlert(body: unknown): AlertRequest | null {
 
 export function alertText(a: AlertRequest): string {
   const lines: string[] = [];
-  if (a.test) lines.push("Test from cheki: bank alerts work.");
+  if (a.test) lines.push("Test from chek: bank alerts work.");
   for (const { id, code } of a.down) {
     const name = WATCHED_BANKS[id];
     // HTTP_* and SHAPE_CHANGED: the bank answered, but not as before.
     const changed = code.startsWith("HTTP_4") || code === "SHAPE_CHANGED";
     lines.push(
       `🔴 ${name} is down (${code})`,
-      changed ? `${name} changed how it answers. We may need to fix cheki.` : `cheki can't get an answer. Usually ${name}'s side.`,
+      changed ? `${name} changed how it answers. We may need to fix chek.` : `chek can't get an answer. Usually ${name}'s side.`,
     );
   }
   for (const id of a.back) lines.push(`🟢 ${WATCHED_BANKS[id]} is working again`);
-  if (a.down.length) lines.push("https://cheki.et/status");
+  if (a.down.length) lines.push("https://chek.shees.pro.et/status");
   return lines.join("\n");
 }

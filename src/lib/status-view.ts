@@ -19,7 +19,7 @@
  *                cloud probe (outside Ethiopia) cannot see it
  *   unknown      reserved: no status row maps here today. "not checked" is
  *                only ever the geo skip, which maps to geo
- *   unsupported  cheki does not check this bank's receipts yet (in development)
+ *   unsupported  chek does not check this bank's receipts yet (in development)
  */
 import type { BankManifestEntry, ReceiptFormat } from "./core/types";
 import type { BankHealth, HealthStatus } from "./health";
@@ -68,11 +68,11 @@ export function stateMeaning(
   if (cadence === "daily") {
     switch (state) {
       case "working":
-        return `cheki can check ${bank} receipts. The endpoint answered the last daily check in the expected shape.`;
+        return `chek can check ${bank} receipts. The endpoint answered the last daily check in the expected shape.`;
       case "degraded":
       case "down":
       case "unreachable":
-        return `The last daily check of ${bank} from ${measuredFrom} did not get the expected answer. Checks from cheki may or may not work right now. ${never}`;
+        return `The last daily check of ${bank} from ${measuredFrom} did not get the expected answer. Checks from chek may or may not work right now. ${never}`;
       case "unknown":
         return `The last daily check did not check ${bank}, so its state is unknown. ${never}`;
       default:
@@ -81,7 +81,7 @@ export function stateMeaning(
   }
   switch (state) {
     case "working":
-      return `cheki can check ${bank} receipts. The endpoint answered the last hourly probe in the expected shape.`;
+      return `chek can check ${bank} receipts. The endpoint answered the last hourly probe in the expected shape.`;
     case "degraded":
       if (kind === "unexpected-response") {
         return `${bank} answered the last hourly probe, but not in the expected shape (after 3 attempts). One failed run is often a blip; if the next run fails too, it shows as down. ${never}`;
@@ -95,13 +95,13 @@ export function stateMeaning(
       // runs failed, and how the latest one did (the earlier one may differ).
       return `${bank} checks may fail right now: two or more hourly probes in a row failed, and on the latest one the endpoint answered differently than expected. ${never}`;
     case "unreachable":
-      return `Two or more hourly probes of ${bank} in a row failed, and on the latest one our checker in ${measuredFrom} got no answer. That may be the network between our checker and the bank rather than the bank itself, so checks from cheki may or may not work. ${never}`;
+      return `Two or more hourly probes of ${bank} in a row failed, and on the latest one our checker in ${measuredFrom} got no answer. That may be the network between our checker and the bank rather than the bank itself, so checks from chek may or may not work. ${never}`;
     case "geo":
       return `${bank} only answers Ethiopian networks, so the probe from ${measuredFrom} cannot reach it. From an Ethiopian network, checks usually work.`;
     case "unknown":
       return `The hourly probe from ${measuredFrom} got no answer from ${bank}, so its state is unknown. ${never}`;
     case "unsupported":
-      return `cheki does not check ${bank} receipts yet, whatever its endpoint does.`;
+      return `chek does not check ${bank} receipts yet, whatever its endpoint does.`;
   }
 }
 
@@ -132,7 +132,7 @@ export function bankState(bank: Pick<BankManifestEntry, "status" | "geoBlocked">
 }
 
 /**
- * The tag /endpoints puts on a format, in the reader's words. Whether cheki
+ * The tag /endpoints puts on a format, in the reader's words. Whether chek
  * fetches the format is isSupportedFormat's call (has a parser, not retired),
  * never the status alone: a current format with a parser is checked, a legacy
  * one without a parser is not, and the status by itself says neither.

@@ -1,6 +1,6 @@
 "use strict";
 /**
- * cheki - TypeScript SDK for the cheki receipt verification API.
+ * chek - TypeScript SDK for the chek receipt verification API.
  *
  * Verify Ethiopian bank transfer receipts from CBE, Telebirr, BOA, Dashen,
  * M-Pesa, and more. Zero runtime dependencies: uses the global Fetch API
@@ -13,17 +13,17 @@
  *
  * @example
  * ```ts
- * import { Cheki, isVerified } from "cheki-verify";
+ * import { Chek, isVerified } from "@shees/chek";
  *
- * const cheki = new Cheki();
- * const result = await cheki.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
+ * const chek = new Chek();
+ * const result = await chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
  * if (isVerified(result)) console.log(result.amount, result.senderName);
  * ```
  *
- * @module cheki
+ * @module chek
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.Cheki = exports.ChekiTimeoutError = exports.ChekiNetworkError = exports.ChekiPayloadTooLargeError = exports.ChekiRateLimitError = exports.ChekiAPIError = exports.ChekiValidationError = exports.ChekiError = exports.RECEIPT_DOWNLOAD_BANKS = exports.RECOMMENDED_BATCH_CHUNK = exports.MAX_BATCH_SIZE = exports.MAX_RETRIES = exports.DEFAULT_TIMEOUT_MS = void 0;
+exports.Chek = exports.ChekTimeoutError = exports.ChekNetworkError = exports.ChekPayloadTooLargeError = exports.ChekRateLimitError = exports.ChekAPIError = exports.ChekValidationError = exports.ChekError = exports.RECEIPT_DOWNLOAD_BANKS = exports.RECOMMENDED_BATCH_CHUNK = exports.MAX_BATCH_SIZE = exports.MAX_RETRIES = exports.DEFAULT_TIMEOUT_MS = void 0;
 exports.isVerified = isVerified;
 exports.parseRetryAfter = parseRetryAfter;
 // ============================================================================
@@ -32,7 +32,7 @@ exports.parseRetryAfter = parseRetryAfter;
 /** SDK version, reflected in the default User-Agent header. */
 const VERSION = "1.6.0";
 /** Default API base URL. */
-const DEFAULT_BASE_URL = "https://cheki.et";
+const DEFAULT_BASE_URL = "https://chek.shees.pro.et";
 /**
  * Default per-attempt timeout (65 s). The server gives a verification up to
  * 60 s (`maxDuration`), so a shorter client timeout would abandon requests
@@ -41,7 +41,7 @@ const DEFAULT_BASE_URL = "https://cheki.et";
 exports.DEFAULT_TIMEOUT_MS = 65000;
 /**
  * SDK retries on top of the first attempt, and only where a retry is safe
- * (see {@link Cheki} "Retries"). The server already makes up to 2 attempts
+ * (see {@link Chek} "Retries"). The server already makes up to 2 attempts
  * per bank fetch, so the SDK retries at most once.
  */
 exports.MAX_RETRIES = 1;
@@ -116,23 +116,23 @@ function isVerified(result) {
 // Error Hierarchy
 // ============================================================================
 /** Base class for every error the SDK throws. */
-class ChekiError extends Error {
+class ChekError extends Error {
     constructor(message) {
         super(message);
-        this.name = "ChekiError";
-        Object.setPrototypeOf(this, ChekiError.prototype);
+        this.name = "ChekError";
+        Object.setPrototypeOf(this, ChekError.prototype);
     }
 }
-exports.ChekiError = ChekiError;
+exports.ChekError = ChekError;
 /** Invalid input caught before any request was made (e.g. more than 20 receipts). */
-class ChekiValidationError extends ChekiError {
+class ChekValidationError extends ChekError {
     constructor(message) {
         super(message);
-        this.name = "ChekiValidationError";
-        Object.setPrototypeOf(this, ChekiValidationError.prototype);
+        this.name = "ChekValidationError";
+        Object.setPrototypeOf(this, ChekValidationError.prototype);
     }
 }
-exports.ChekiValidationError = ChekiValidationError;
+exports.ChekValidationError = ChekValidationError;
 /**
  * The API answered with a non-2xx status. The server's own message is in
  * `serverMessage` (and in `message`); geo-blocked banks add `fallbackUrl`,
@@ -142,10 +142,10 @@ exports.ChekiValidationError = ChekiValidationError;
  * 422 receipt not found / not a valid receipt, 429 rate limited, 502 bank
  * unreachable, 500 internal error.
  */
-class ChekiAPIError extends ChekiError {
+class ChekAPIError extends ChekError {
     constructor(message, statusCode, body, endpoint) {
         super(message);
-        this.name = "ChekiAPIError";
+        this.name = "ChekAPIError";
         this.statusCode = statusCode;
         this.body = body;
         this.endpoint = endpoint;
@@ -156,52 +156,52 @@ class ChekiAPIError extends ChekiError {
             this.fallbackUrl = obj.fallbackUrl;
         if (typeof obj?.checkedUrl === "string")
             this.checkedUrl = obj.checkedUrl;
-        Object.setPrototypeOf(this, ChekiAPIError.prototype);
+        Object.setPrototypeOf(this, ChekAPIError.prototype);
     }
 }
-exports.ChekiAPIError = ChekiAPIError;
+exports.ChekAPIError = ChekAPIError;
 /** HTTP 429. `retryAfterSeconds` is the server's Retry-After, when sent. */
-class ChekiRateLimitError extends ChekiAPIError {
+class ChekRateLimitError extends ChekAPIError {
     constructor(message, body, endpoint, retryAfterSeconds) {
         super(message, 429, body, endpoint);
-        this.name = "ChekiRateLimitError";
+        this.name = "ChekRateLimitError";
         this.retryAfterSeconds = retryAfterSeconds;
-        Object.setPrototypeOf(this, ChekiRateLimitError.prototype);
+        Object.setPrototypeOf(this, ChekRateLimitError.prototype);
     }
 }
-exports.ChekiRateLimitError = ChekiRateLimitError;
+exports.ChekRateLimitError = ChekRateLimitError;
 /** HTTP 413: the request body is over the route's cap (verify 16 KB, batch 64 KB). */
-class ChekiPayloadTooLargeError extends ChekiAPIError {
+class ChekPayloadTooLargeError extends ChekAPIError {
     constructor(message, body, endpoint) {
         super(message, 413, body, endpoint);
-        this.name = "ChekiPayloadTooLargeError";
-        Object.setPrototypeOf(this, ChekiPayloadTooLargeError.prototype);
+        this.name = "ChekPayloadTooLargeError";
+        Object.setPrototypeOf(this, ChekPayloadTooLargeError.prototype);
     }
 }
-exports.ChekiPayloadTooLargeError = ChekiPayloadTooLargeError;
+exports.ChekPayloadTooLargeError = ChekPayloadTooLargeError;
 /** Network-level failure (DNS, connection refused, TLS) or a caller abort. */
-class ChekiNetworkError extends ChekiError {
+class ChekNetworkError extends ChekError {
     constructor(message, cause) {
         super(message);
-        this.name = "ChekiNetworkError";
+        this.name = "ChekNetworkError";
         this.cause = cause;
-        Object.setPrototypeOf(this, ChekiNetworkError.prototype);
+        Object.setPrototypeOf(this, ChekNetworkError.prototype);
     }
 }
-exports.ChekiNetworkError = ChekiNetworkError;
+exports.ChekNetworkError = ChekNetworkError;
 /**
  * An attempt exceeded the timeout. Timeouts are not retried: the server may
  * still be working on the request (and talking to the bank).
  */
-class ChekiTimeoutError extends ChekiError {
+class ChekTimeoutError extends ChekError {
     constructor(message, timeoutMs) {
         super(message);
-        this.name = "ChekiTimeoutError";
+        this.name = "ChekTimeoutError";
         this.timeoutMs = timeoutMs;
-        Object.setPrototypeOf(this, ChekiTimeoutError.prototype);
+        Object.setPrototypeOf(this, ChekTimeoutError.prototype);
     }
 }
-exports.ChekiTimeoutError = ChekiTimeoutError;
+exports.ChekTimeoutError = ChekTimeoutError;
 const clampRetries = (n, fallback) => {
     const v = n ?? fallback;
     if (!Number.isFinite(v) || v <= 0)
@@ -222,7 +222,7 @@ function parseRetryAfter(value, now = Date.now()) {
 }
 /**
  * Whether one more attempt is safe for this answer. Shared rule of every
- * cheki SDK (sdks/fixtures/api-contract.json `retryCases`):
+ * chek SDK (sdks/fixtures/api-contract.json `retryCases`):
  *
  * - never when the body carries a `fallbackUrl` (a geo-blocked bank
  *   answers the same way every time);
@@ -246,12 +246,12 @@ function shouldRetryStatus(method, status, retryAfterSeconds, body) {
     return false;
 }
 // ============================================================================
-// Cheki Client
+// Chek Client
 // ============================================================================
 /**
- * cheki API client.
+ * chek API client.
  *
- * Retries (at most one, the same in every cheki SDK):
+ * Retries (at most one, the same in every chek SDK):
  * - `GET` (banks, health): network errors and 5xx.
  * - `POST /api/verify`: network errors only, plus 429/503 with a short Retry-After.
  * - `POST /api/verify/batch`: only 429/503 with a short Retry-After. Never on a
@@ -260,7 +260,7 @@ function shouldRetryStatus(method, status, retryAfterSeconds, body) {
  * - Never: timeouts, other 4xx, or an answer that carries a `fallbackUrl`
  *   (geo-blocked bank).
  */
-class Cheki {
+class Chek {
     constructor(config) {
         const cfg = typeof config === "string" ? { baseUrl: config } : config ?? {};
         this.config = {
@@ -269,14 +269,14 @@ class Cheki {
             maxRetries: clampRetries(cfg.maxRetries, exports.MAX_RETRIES),
             apiKey: cfg.apiKey,
             defaultHeaders: cfg.defaultHeaders ?? {},
-            userAgent: cfg.userAgent ?? `cheki-sdk-typescript/${VERSION}`,
+            userAgent: cfg.userAgent ?? `chek-sdk-typescript/${VERSION}`,
         };
     }
     /**
      * Verify one receipt.
      *
      * Resolves for HTTP 200, which includes unverified decoded-only BOA QR
-     * results: check {@link isVerified}. Throws {@link ChekiAPIError} for
+     * results: check {@link isVerified}. Throws {@link ChekAPIError} for
      * everything else (422 not found, 404 unsupported bank, ...).
      *
      * @param reference - Reference or receipt link. Pass `""` with `options.qrData` for QR-only.
@@ -290,14 +290,14 @@ class Cheki {
      * replayed on a 5xx or network error; split long lists into chunks of
      * {@link RECOMMENDED_BATCH_CHUNK} or fewer.
      *
-     * @throws {ChekiValidationError} For an empty batch or more than 20 receipts (no request is made).
+     * @throws {ChekValidationError} For an empty batch or more than 20 receipts (no request is made).
      */
     async verifyBatch(receipts, requestOptions) {
         if (!Array.isArray(receipts) || receipts.length === 0) {
-            throw new ChekiValidationError("verifyBatch needs at least one receipt.");
+            throw new ChekValidationError("verifyBatch needs at least one receipt.");
         }
         if (receipts.length > exports.MAX_BATCH_SIZE) {
-            throw new ChekiValidationError(`verifyBatch accepts at most ${exports.MAX_BATCH_SIZE} receipts (got ${receipts.length}). Split the list into chunks of ${exports.MAX_BATCH_SIZE}.`);
+            throw new ChekValidationError(`verifyBatch accepts at most ${exports.MAX_BATCH_SIZE} receipts (got ${receipts.length}). Split the list into chunks of ${exports.MAX_BATCH_SIZE}.`);
         }
         const raw = await this.request("POST", BATCH_PATH, { receipts: receipts.map(cleanReceipt) }, requestOptions);
         const results = (raw.results ?? []).map((r, index) => ({ ...r, index }));
@@ -348,27 +348,27 @@ class Cheki {
      * its last 8 digits) and comes back as the bank's PDF. Pure helper, no
      * request is made.
      *
-     * @throws {ChekiValidationError} For an unsupported bank, a bad reference, or a legacy CBE FT reference without the account.
+     * @throws {ChekValidationError} For an unsupported bank, a bad reference, or a legacy CBE FT reference without the account.
      */
     getReceiptUrl(bank, reference, accountNumber) {
         const id = String(bank ?? "").trim().toLowerCase();
         const spec = Object.prototype.hasOwnProperty.call(exports.RECEIPT_DOWNLOAD_BANKS, id) ? exports.RECEIPT_DOWNLOAD_BANKS[id] : undefined;
         if (!spec) {
-            throw new ChekiValidationError(`Receipt download is only supported for: ${Object.keys(exports.RECEIPT_DOWNLOAD_BANKS).join(", ")}.`);
+            throw new ChekValidationError(`Receipt download is only supported for: ${Object.keys(exports.RECEIPT_DOWNLOAD_BANKS).join(", ")}.`);
         }
         const ref = canonicalReceiptReference(id, String(reference ?? "").trim());
         if (!SAFE_REFERENCE_RE.test(ref) || ref.includes("..")) {
-            throw new ChekiValidationError("reference must be 1-64 letters, digits, dots, dashes or underscores.");
+            throw new ChekValidationError("reference must be 1-64 letters, digits, dots, dashes or underscores.");
         }
         if (spec.referencePattern && !spec.referencePattern.test(ref)) {
-            throw new ChekiValidationError(spec.referenceHint ?? `That reference is not valid for ${id}.`);
+            throw new ChekValidationError(spec.referenceHint ?? `That reference is not valid for ${id}.`);
         }
         const params = new URLSearchParams({ bank: id, reference: ref });
         // Only the legacy format needs the account (CBE FT reference); a current Receipt ID never sends it.
         if (spec.accountDigits && (!spec.legacyReference || spec.legacyReference.test(ref))) {
             const digits = String(accountNumber ?? "").replace(/[\s-]/g, "");
             if (!/^\d+$/.test(digits) || digits.length < spec.accountDigits) {
-                throw new ChekiValidationError(`An older ${id} FT reference needs the receiving account number (at least the last ${spec.accountDigits} digits). A Receipt ID from the receipt link needs none.`);
+                throw new ChekValidationError(`An older ${id} FT reference needs the receiving account number (at least the last ${spec.accountDigits} digits). A Receipt ID from the receipt link needs none.`);
             }
             params.set("account", digits);
         }
@@ -392,12 +392,12 @@ class Cheki {
     sleep(ms, signal) {
         return new Promise((resolve, reject) => {
             if (signal?.aborted) {
-                reject(new ChekiNetworkError("Request aborted by caller signal"));
+                reject(new ChekNetworkError("Request aborted by caller signal"));
                 return;
             }
             const onAbort = () => {
                 clearTimeout(timer);
-                reject(new ChekiNetworkError("Request aborted by caller signal"));
+                reject(new ChekNetworkError("Request aborted by caller signal"));
             };
             const timer = setTimeout(() => {
                 signal?.removeEventListener("abort", onAbort);
@@ -426,7 +426,7 @@ class Cheki {
         for (let attempt = 0;; attempt++) {
             const canRetry = attempt < maxRetries;
             if (externalSignal?.aborted)
-                throw new ChekiNetworkError("Request aborted by caller signal");
+                throw new ChekNetworkError("Request aborted by caller signal");
             const controller = new AbortController();
             let timedOut = false;
             const timer = setTimeout(() => {
@@ -453,12 +453,12 @@ class Cheki {
             catch (err) {
                 cleanup();
                 if (timedOut) {
-                    throw new ChekiTimeoutError(`Request to ${path} timed out after ${timeoutMs}ms`, timeoutMs);
+                    throw new ChekTimeoutError(`Request to ${path} timed out after ${timeoutMs}ms`, timeoutMs);
                 }
                 if (externalSignal?.aborted) {
-                    throw new ChekiNetworkError(`Request to ${path} aborted by caller signal`, err instanceof Error ? err : undefined);
+                    throw new ChekNetworkError(`Request to ${path} aborted by caller signal`, err instanceof Error ? err : undefined);
                 }
-                const networkError = new ChekiNetworkError(`Network request to ${path} failed: ${err instanceof Error ? err.message : String(err)}`, err instanceof Error ? err : undefined);
+                const networkError = new ChekNetworkError(`Network request to ${path} failed: ${err instanceof Error ? err.message : String(err)}`, err instanceof Error ? err : undefined);
                 // A batch may have reached the server before the connection broke;
                 // replaying it would run (and charge) every receipt again.
                 if (canRetry && path !== BATCH_PATH) {
@@ -477,7 +477,7 @@ class Cheki {
             }
             if (response.ok) {
                 if (parsed === undefined || typeof parsed !== "object") {
-                    throw new ChekiAPIError(`cheki API returned a non-JSON body for ${method} ${path}`, response.status, parsed, path);
+                    throw new ChekAPIError(`chek API returned a non-JSON body for ${method} ${path}`, response.status, parsed, path);
                 }
                 return parsed;
             }
@@ -485,21 +485,21 @@ class Cheki {
             const serverMessage = parsed && typeof parsed === "object" && typeof parsed.error === "string"
                 ? parsed.error
                 : undefined;
-            const message = `cheki API returned ${status} for ${method} ${path}${serverMessage ? `: ${serverMessage}` : ""}`;
+            const message = `chek API returned ${status} for ${method} ${path}${serverMessage ? `: ${serverMessage}` : ""}`;
             const retryAfter = parseRetryAfter(response.headers.get("retry-after"));
             if (canRetry && shouldRetryStatus(method, status, retryAfter, parsed)) {
                 await this.sleep(this.retryDelayMs(retryAfter), externalSignal);
                 continue;
             }
             if (status === 429)
-                throw new ChekiRateLimitError(message, parsed, path, retryAfter);
+                throw new ChekRateLimitError(message, parsed, path, retryAfter);
             if (status === 413)
-                throw new ChekiPayloadTooLargeError(message, parsed, path);
-            throw new ChekiAPIError(message, status, parsed, path);
+                throw new ChekPayloadTooLargeError(message, parsed, path);
+            throw new ChekAPIError(message, status, parsed, path);
         }
     }
 }
-exports.Cheki = Cheki;
+exports.Chek = Chek;
 /** Drop empty optional fields so the server sees exactly what was given. */
 function cleanReceipt(r) {
     const out = { bank: r.bank };
@@ -513,4 +513,4 @@ function cleanReceipt(r) {
         out.qrData = r.qrData;
     return out;
 }
-exports.default = Cheki;
+exports.default = Chek;

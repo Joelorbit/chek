@@ -42,7 +42,7 @@ const html = (body: string, status = 200) =>
 
 let ip = 0;
 const req = (url: string, body: unknown) =>
-  new NextRequest(`https://cheki.et${url}`, {
+  new NextRequest(`https://chek.shees.pro.et${url}`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-real-ip": `10.88.${Math.floor(++ip / 250)}.${ip % 250}` },
     body: JSON.stringify(body),

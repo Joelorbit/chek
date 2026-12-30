@@ -32,7 +32,7 @@ let ipCounter = 0;
 async function postBatch(body: unknown): Promise<Response> {
   ipCounter++;
   return batchPOST(
-    new NextRequest("https://cheki.et/api/verify/batch", {
+    new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
       method: "POST",
       headers: { "content-type": "application/json", "x-forwarded-for": `10.77.${ipCounter}.1` },
       body: JSON.stringify(body),

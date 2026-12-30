@@ -102,7 +102,7 @@ export function StatusView({ status, traffic }: { status: StatusFile; traffic?: 
             <StaleNote generatedAt={status.generatedAt} cadence={cadence} />
           </p>
 
-          <ul className="st-list" aria-label="Banks cheki checks">
+          <ul className="st-list" aria-label="Banks chek checks">
             {live.map((r) => {
               const label = r.doc.label;
               const h = r.health;
@@ -212,10 +212,10 @@ export function StatusView({ status, traffic }: { status: StatusFile; traffic?: 
           One failed run marks a bank <strong>degraded</strong>; only two failed runs in a row mark it <strong>down</strong>, and one good run brings it back. When our checker gets no answer at all, the bank shows as <strong>unreachable</strong> rather than down: the problem may be the network between the checker and the bank, not the bank. The last 7 days of runs give each bank its uptime.
         </p>
         <p>
-          This is about the endpoints, not about any receipt. <strong>Working</strong> means cheki checks receipts for that bank and its endpoint answered as expected; a receipt only counts as verified when the bank&apos;s own record confirms it. <strong>In development</strong> banks are not checked by cheki yet, whatever their endpoint does.
+          This is about the endpoints, not about any receipt. <strong>Working</strong> means chek checks receipts for that bank and its endpoint answered as expected; a receipt only counts as verified when the bank&apos;s own record confirms it. <strong>In development</strong> banks are not checked by chek yet, whatever their endpoint does.
         </p>
         <p>
-          Where the server records them, <strong>real checks</strong> show how often the bank answered cheki&apos;s own verifications, counted per bank per hour: only the bank, the hour and whether it answered, never a reference, an amount, a name or an IP address. For a fresh reading, <code>GET /api/health</code> probes the live banks with the same retries and the same rule (cached for 5 minutes).
+          Where the server records them, <strong>real checks</strong> show how often the bank answered chek&apos;s own verifications, counted per bank per hour: only the bank, the hour and whether it answered, never a reference, an amount, a name or an IP address. For a fresh reading, <code>GET /api/health</code> probes the live banks with the same retries and the same rule (cached for 5 minutes).
         </p>
         <p>
           Raw data: <a href="/status.json" className="ref-link">status.json</a> and <a href="/status-history.json" className="ref-link">status-history.json</a>. Placeholders, error shapes and changelogs per bank: <Link href="/endpoints" className="ref-link">endpoint reference</Link>.

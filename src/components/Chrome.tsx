@@ -67,7 +67,7 @@ function MobileMenu({ links, onClose, t }: { links: { href: string; label: strin
     <div ref={ref} className="nav-mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" onKeyDown={onKeyDown}>
       <div className="nmm-head">
         <Link href="/" onClick={onClose} className="nav-logo" prefetch={false}>
-          <span className="nav-logo-word">cheki</span>
+          <span className="nav-logo-word">chek</span>
         </Link>
         <button type="button" onClick={onClose} className="nav-icon-btn" aria-label="Close menu">
           <Icon icon={Cancel01Icon} size={22} color="var(--ink)" />
@@ -93,7 +93,7 @@ function MobileMenu({ links, onClose, t }: { links: { href: string; label: strin
             <span id="nmm-theme-label">{t("theme.label")}</span>
             <ThemeControl labelledBy="nmm-theme-label" />
           </div>
-          <a href="https://github.com/1RB/cheki" target="_blank" rel="noopener noreferrer" onClick={onClose} className="nmm-gh">
+          <a href="https://github.com/Joelorbit/chek" target="_blank" rel="noopener noreferrer" onClick={onClose} className="nmm-gh">
             <Icon icon={GithubIcon} size={18} color="var(--ink)" />
             GitHub
           </a>
@@ -148,7 +148,7 @@ export function Nav() {
         <div className="container nav-inner">
           <div className="nav-left">
             <Link href="/" className="nav-logo" prefetch={false}>
-              <span className="nav-logo-word">cheki</span>
+              <span className="nav-logo-word">chek</span>
             </Link>
             <div className="nav-desktop nav-links">
               {links.map((l) => {
@@ -168,7 +168,7 @@ export function Nav() {
             </button>
             <LanguageSwitcher variant="compact" />
             <ThemeControl variant="compact" />
-            <a href="https://github.com/1RB/cheki" target="_blank" rel="noopener noreferrer" className="nav-gh">
+            <a href="https://github.com/Joelorbit/chek" target="_blank" rel="noopener noreferrer" className="nav-gh">
               <Icon icon={GithubIcon} size={15} color="var(--ink-2)" />
               GitHub
             </a>
@@ -220,8 +220,8 @@ export function Footer() {
     { href: "/docs", label: t("footer.apiDocs") },
     { href: "/endpoints", label: "Endpoints" },
     { href: "/status", label: "Status" },
-    { href: "https://github.com/1RB/cheki", label: t("footer.github") },
-    { href: "https://github.com/1RB/cheki/tree/main/python", label: t("footer.python") },
+    { href: "https://github.com/Joelorbit/chek", label: t("footer.github") },
+    { href: "https://github.com/Joelorbit/chek/tree/main/python", label: t("footer.python") },
   ];
   return (
     <footer style={{ marginTop: "64px", borderTop: "1px solid var(--border)", background: "var(--bg)" }}>
@@ -231,9 +231,9 @@ export function Footer() {
         }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
-              <span style={{ fontWeight: 750, fontSize: "18px", letterSpacing: "-0.035em" }}>cheki</span>
+              <span style={{ fontWeight: 750, fontSize: "18px", letterSpacing: "-0.035em" }}>chek</span>
             </div>
-            {/* No tagline: the legal line below already says what cheki is and isn't. */}
+            {/* No tagline: the legal line below already says what chek is and isn't. */}
             <Link href="/guides/contribute-translations" prefetch={false} className="footer-link footer-link--more footer-translate">
               {t("language.contribute")}
             </Link>

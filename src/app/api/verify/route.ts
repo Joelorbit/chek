@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         // Drop durationMs: it describes a fetch that did not happen.
         { ...cached, cached: true, durationMs: undefined },
-        { headers: { "x-cheki-cache": "hit" } }
+        { headers: { "x-chek-cache": "hit" } }
       );
     }
 
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
     if (verificationState(payload) === "verified") setCached(key, payload);
 
     return NextResponse.json({ ...payload, cached: false }, {
-      headers: { "x-cheki-cache": "miss" },
+      headers: { "x-chek-cache": "miss" },
     });
   } catch {
     return NextResponse.json(

@@ -2,7 +2,7 @@
  * What a Vercel Web Analytics event may say about the page it came from.
  *
  * Receipt references, receipt links (?trx=, ?id=), bank codes with account
- * digits: any of these can end up in a cheki.et address, typed or pasted by a
+ * digits: any of these can end up in a chek.shees.pro.et address, typed or pasted by a
  * visitor or carried in a shared link. The event URL is the only page detail
  * Vercel records besides the route template, so it is reduced here to a known
  * page path and nothing else:
@@ -11,7 +11,7 @@
  *      rewrite) or /ab/a|b opened directly are reported as "/ab/{arm}".
  *   2. Every other URL loses its query string and #fragment.
  *   3. /api and /dashboard are never counted.
- *   4. A path that is not one of cheki's pages (a 404, or a reference typed
+ *   4. A path that is not one of chek's pages (a 404, or a reference typed
  *      into the address bar) is dropped, not collapsed: the analytics
  *      component also sends the route, which for an unmatched path is the raw
  *      path itself, so only dropping the event keeps it out.

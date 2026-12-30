@@ -82,7 +82,7 @@ describe("public examples use the synthetic sample receipt", () => {
     expect(fixture.sourceUrl).toBe(`https://apps.cbe.com.et:100/?id=${SAMPLE.reference}${SAMPLE.accountNumber.slice(-8)}`);
   });
 
-  it("masks accounts the way cheki returns them", () => {
+  it("masks accounts the way chek returns them", () => {
     expect(SAMPLE.senderAccount).toMatch(/^\d\*{4}\d{4}$/);
     expect(SAMPLE.receiverAccount.slice(-4)).toBe(SAMPLE.accountNumber.slice(-4));
   });
@@ -102,7 +102,7 @@ describe("the redaction how-to", () => {
     });
   }
 
-  it("says what cheki keeps the way the cache and the privacy page do", () => {
+  it("says what chek keeps the way the cache and the privacy page do", () => {
     const text = JSON.stringify(getArticle("payment-fraud-ethiopia")!.content);
     expect(text).toContain(`up to ${Math.round(DEFAULT_TTL_MS / 3_600_000)} hours`);
     expect(text).toContain("no database");

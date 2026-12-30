@@ -170,9 +170,9 @@ const CERT_INVALID_CODES = new Set([
 ]);
 
 export const CERT_EXPIRED_MESSAGE =
-  "The bank's security certificate has expired, so cheki will not connect to it. This is on the bank's side; try again once the bank renews it.";
+  "The bank's security certificate has expired, so chek will not connect to it. This is on the bank's side; try again once the bank renews it.";
 export const CERT_INVALID_MESSAGE =
-  "The bank's security certificate could not be verified, so cheki will not connect to it.";
+  "The bank's security certificate could not be verified, so chek will not connect to it.";
 
 /** The TLS error code on a fetch failure (undici puts it on `cause`), if any. */
 function tlsCode(e: unknown): string | undefined {

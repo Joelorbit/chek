@@ -21,10 +21,10 @@ export const dynamic = "force-dynamic";
  *
  *   - "redirect" (CBE Receipt ID, Dashen FT Ref, ZamZam receipt id): a 302
  *     to the bank's own receipt page. These banks answer with HTML (ZamZam:
- *     a web app). Proxying bank HTML from cheki's origin would run the bank's markup and scripts as cheki (stored
+ *     a web app). Proxying bank HTML from chek's origin would run the bank's markup and scripts as chek (stored
  *     XSS if the page ever reflects input); a sandbox CSP or an attachment
  *     download would make it inert but useless (no styles, a .html file to
- *     open). A redirect shows the real page on the bank's origin, costs cheki
+ *     open). A redirect shows the real page on the bank's origin, costs chek
  *     no bank request, and is not an open redirect: the URL is the manifest
  *     template on a fixed host, filled with a validated reference.
  *   - "pdf" (CBE FT reference + account, Zemen): fetched from an allowlisted
@@ -70,7 +70,7 @@ export async function GET(request: NextRequest) {
   if (!selection.ok) return fail(selection.message, 400);
   const format = selection.format;
   if (!format?.receiptPage) {
-    return fail("This receipt format can't be opened through cheki. Verify it with POST /api/verify instead.", 400);
+    return fail("This receipt format can't be opened through chek. Verify it with POST /api/verify instead.", 400);
   }
 
   // A format whose parser has a stricter reference rule (ZamZam: digits
@@ -113,7 +113,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const resp = await safeFetch(parser.buildUrl(typed.value, account), {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; cheki)" },
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; chek)" },
       timeoutMs: 15000,
       maxBytes: MAX_PDF_BYTES,
     });

@@ -36,7 +36,7 @@ function currentBank(code: string): ReactElement {
   const bank = getBank(code);
   const name = bank?.shortName ?? code.toUpperCase();
   const live = bank?.status === "live";
-  // Telebirr and M-Pesa block cloud servers: cheki.et opens their official
+  // Telebirr and M-Pesa block cloud servers: chek.shees.pro.et opens their official
   // receipt page instead of confirming them, so their card shows no verified
   // result until a local relay exists.
   const linkOut = live && bank?.geoBlocked === true;
@@ -68,7 +68,7 @@ export function ogHome(variant: OgVariant = OG_VARIANT): ReactElement {
     case "banknote":
       return <BanknoteCard />;
     case "chat":
-      // Telebirr is most of the demand, but cheki.et only links out to it until
+      // Telebirr is most of the demand, but chek.shees.pro.et only links out to it until
       // a local relay exists, so the home card shows a bank it confirms.
       return <ChatCard bank={cardBank("cbe")} />;
     case "paid":
@@ -97,7 +97,7 @@ export function ogHome(variant: OgVariant = OG_VARIANT): ReactElement {
 export function ogBank(code: string, variant: OgVariant = OG_VARIANT): ReactElement {
   const bank = getBank(code);
   // Every concept shows a bank-confirmed result, which a bank still in
-  // development, or one cheki.et only links out to (geoBlocked), cannot give
+  // development, or one chek.shees.pro.et only links out to (geoBlocked), cannot give
   // yet, so those keep the shipped card (mark, no result).
   if (variant === "current" || bank?.status !== "live" || bank?.geoBlocked) return currentBank(code);
   const b = cardBank(code);

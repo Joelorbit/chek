@@ -29,43 +29,43 @@ const sdkExamples = [
   {
     lang: "TypeScript",
     shikiLang: "typescript",
-    code: `npm install cheki-verify
+    code: `npm install @shees/chek
 
-import { Cheki, isVerified, ChekiAPIError, ChekiRateLimitError } from "cheki-verify";
+import { Chek, isVerified, ChekAPIError, ChekRateLimitError } from "@shees/chek";
 
-const cheki = new Cheki(); // 65 s timeout, at most 1 retry
+const chek = new Chek(); // 65 s timeout, at most 1 retry
 
 try {
-  const result = await cheki.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
+  const result = await chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
   // Older receipt with only an FT reference (legacy format):
-  // await cheki.verify("cbe", "FT26SAMPLE01", { accountNumber: "1000000006171" });
+  // await chek.verify("cbe", "FT26SAMPLE01", { accountNumber: "1000000006171" });
   // verified is the only success signal (a decoded-only BOA QR is success: true, verified: false)
   if (isVerified(result)) console.log(result.amount, result.senderName);
 } catch (err) {
-  if (err instanceof ChekiRateLimitError) console.log("retry in", err.retryAfterSeconds, "s");
-  else if (err instanceof ChekiAPIError) console.log(err.statusCode, err.serverMessage, err.fallbackUrl);
+  if (err instanceof ChekRateLimitError) console.log("retry in", err.retryAfterSeconds, "s");
+  else if (err instanceof ChekAPIError) console.log(err.statusCode, err.serverMessage, err.fallbackUrl);
 }
 
 // Max 20 receipts per batch (checked before sending)
-const batch = await cheki.verifyBatch([
+const batch = await chek.verifyBatch([
   { bank: "cbe", reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01" },
   { bank: "telebirr", reference: "DET0SAMPLE" },
 ]);
 console.log(batch.verified, batch.failed, batch.total);
 
-const { banks } = await cheki.getBanks();   // banks[i].id
-const health = await cheki.getHealth();     // health.banks[i].status`,
+const { banks } = await chek.getBanks();   // banks[i].id
+const health = await chek.getHealth();     // health.banks[i].status`,
   },
   {
     lang: "Python",
     shikiLang: "python",
-    code: `pip install cheki
+    code: `pip install chek
 
-from cheki import ChekiClient
+from chek import ChekClient
 
-with ChekiClient() as cheki:  # 65 s timeout, at most 1 retry
-    result = cheki.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
-    # Older receipt, FT reference only (legacy): cheki.verify("cbe", "FT26SAMPLE01", account_number="1000000006171")
+with ChekClient() as chek:  # 65 s timeout, at most 1 retry
+    result = chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
+    # Older receipt, FT reference only (legacy): chek.verify("cbe", "FT26SAMPLE01", account_number="1000000006171")
     if result.is_verified:  # the only success signal
         print(result.amount, result.sender_name)
     elif result.is_rate_limited:
@@ -73,31 +73,31 @@ with ChekiClient() as cheki:  # 65 s timeout, at most 1 retry
     else:
         print(result.http_status, result.error, result.fallback_url)
 
-    batch = cheki.verify_batch([  # max 20
+    batch = chek.verify_batch([  # max 20
         {"bank": "cbe", "reference": "https://mbreciept.cbe.com.et/fHCxExampleRcpt01"},
         {"bank": "telebirr", "reference": "DET0SAMPLE"},
     ])
     print(batch.verified, batch.failed, batch.total)
 
-# CLI (uses the API): cheki-verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01`,
+# CLI (uses the API): @shees/chek cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01`,
   },
   {
     lang: "Go",
     shikiLang: "go",
-    code: `go get github.com/1RB/cheki/sdks/go
+    code: `go get github.com/Joelorbit/chek/sdks/go
 
-import cheki "github.com/1RB/cheki/sdks/go"
+import chek "github.com/Joelorbit/chek/sdks/go"
 
-client := cheki.NewClient() // 65 s timeout, at most 1 retry
+client := chek.NewClient() // 65 s timeout, at most 1 retry
 
-result, err := client.Verify(ctx, cheki.VerifyOptions{
+result, err := client.Verify(ctx, chek.VerifyOptions{
     Bank:      "cbe",
     Reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01",
     // Older receipt, FT reference only (legacy): Reference: "FT26SAMPLE01", AccountNumber: "1000000006171"
 })
-var apiErr *cheki.APIError
+var apiErr *chek.APIError
 switch {
-case errors.Is(err, cheki.ErrRateLimited) && errors.As(err, &apiErr):
+case errors.Is(err, chek.ErrRateLimited) && errors.As(err, &apiErr):
     fmt.Println("retry in", apiErr.RetryAfter)
 case errors.As(err, &apiErr):
     fmt.Println(apiErr.StatusCode, apiErr.Message, apiErr.FallbackURL)
@@ -105,7 +105,7 @@ case err == nil && result.IsVerified(): // the only success signal
     fmt.Println(result.Amount, result.SenderName)
 }
 
-batch, err := client.VerifyBatch(ctx, []cheki.VerifyOptions{ // max 20
+batch, err := client.VerifyBatch(ctx, []chek.VerifyOptions{ // max 20
     {Bank: "cbe", Reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01"},
     {Bank: "telebirr", Reference: "DET0SAMPLE"},
 })
@@ -116,11 +116,11 @@ health, err := client.GetHealth(ctx) // health.Banks[i].Status`,
   {
     lang: "Dart",
     shikiLang: "bash",
-    code: `// dart pub add cheki   (or: flutter pub add cheki)
+    code: `// dart pub add chek   (or: flutter pub add chek)
 
-import 'package:cheki/cheki.dart';
+import 'package:chek/chek.dart';
 
-final client = ChekiClient(); // 65 s timeout, at most 1 retry
+final client = ChekClient(); // 65 s timeout, at most 1 retry
 
 try {
   final result = await client.verify(
@@ -129,9 +129,9 @@ try {
     // Older receipt, FT reference only (legacy): reference: 'FT26SAMPLE01', accountNumber: '1000000006171'
   );
   if (result.isVerified) print(result.amount); // the only success signal
-} on ChekiRateLimitException catch (e) {
+} on ChekRateLimitException catch (e) {
   print('retry in \${e.retryAfter}');
-} on ChekiException catch (e) {
+} on ChekException catch (e) {
   print('\${e.statusCode} \${e.message} \${e.fallbackUrl}');
 }
 
@@ -145,11 +145,11 @@ client.close();`,
   {
     lang: "PHP",
     shikiLang: "php",
-    code: `composer require cheki/cheki
+    code: `composer require chek/chek
 
-use Cheki\\ChekiClient;
+use Chek\\ChekClient;
 
-$client = new ChekiClient(); // 65 s timeout, at most 1 retry
+$client = new ChekClient(); // 65 s timeout, at most 1 retry
 
 $result = $client->verify('cbe', 'https://mbreciept.cbe.com.et/fHCxExampleRcpt01');
 // Older receipt, FT reference only (legacy): $client->verify('cbe', 'FT26SAMPLE01', '1000000006171');
@@ -173,16 +173,16 @@ $health = $client->getHealth(); // $health->banks[0]->status`,
   {
     lang: "cURL",
     shikiLang: "bash",
-    code: `curl -X POST https://cheki.et/api/verify \\
+    code: `curl -X POST https://chek.shees.pro.et/api/verify \\
   -H "Content-Type: application/json" \\
   -d '{"bank":"cbe","reference":"https://mbreciept.cbe.com.et/fHCxExampleRcpt01"}'`,
   },
   {
     lang: "CLI",
     shikiLang: "bash",
-    code: `# The CLI runs from a clone of the repo. (The npm package named "cheki"
-# is an unrelated project, so "npx cheki" does not run this CLI.)
-git clone https://github.com/1RB/cheki.git && cd cheki && npm install
+    code: `# The CLI runs from a clone of the repo. (The npm package named "chek"
+# is an unrelated project, so "npx chek" does not run this CLI.)
+git clone https://github.com/Joelorbit/chek.git && cd chek && npm install
 npm run cli -- info
 npm run cli -- verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01
 npm run cli -- verify cbe FT26SAMPLE01 -a 1000000006171   # older FT receipt (legacy)
@@ -190,7 +190,7 @@ npm run cli -- verify telebirr CHQ0SAMPLE
 npm run cli -- verify-qr boa KPHO0k4YlK/5s6...
 npm run cli -- health
 
-# Or, through the hosted API: pip install cheki && cheki-verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01`,
+# Or, through the hosted API: pip install chek && @shees/chek cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01`,
   },
 ];
 
@@ -211,7 +211,7 @@ const verifyParams = [
   { name: "bank", type: "string", required: "Yes (unless URL)", desc: `Bank id (the id field from GET /api/banks). Live: ${liveProviders.map((b) => b.id).join(", ")}` },
   { name: "reference", type: "string", required: "Yes (unless qrData)", desc: "Receipt link, Receipt ID or transaction reference, in the bank's current format (e.g. a CBE mbreciept.cbe.com.et link, a Dashen FT Ref, a Telebirr transaction number, a ZamZam receipt.zamzambank.com.et link, a Siinqee receipts.siinqeebank.com:871 link, a Wegagen share link). A bare ZamZam receipt id needs bank \"zamzam\"; a typed Siinqee reference needs bank \"siinqee\". Not case-sensitive for CBE FT references, BOA, Telebirr, M-Pesa, Dashen and CBE Birr: the server uppercases them and drops spaces and dashes typed inside. CBE Receipt IDs, share-link tokens and Siinqee references (they can hold a lowercase letter) are used exactly as sent" },
   { name: "accountNumber", type: "string", required: "BOA (typed reference); older CBE FT receipts", desc: "BOA: the last 5 digits of the account on the receipt, not needed when you send a BOA slip link that ends with them. Last 8 digits only for an older CBE receipt that shows just an FT reference (legacy format); a CBE Receipt ID or link needs none" },
-  { name: "qrData", type: "string", required: "BOA, Telebirr, CBE Birr, Bunna or Wegagen QR", desc: "Raw QR payload: a BOA inter-bank receipt QR (bank \"boa\"), the Payment QR Code on a Telebirr receipt (bank \"telebirr\" or empty), whose transaction number is checked exactly like a typed one, or the QR on a CBE Birr receipt (bank \"cbebirr\" or empty), a cbepay1.cbe.com.et receipt link whose receipt number and payer phone are used, so no phoneNumber is needed. A Bunna Bank receipt QR (online.bunnabanksc.com/#/receipt-v2/{token}) is read the same way as its receipt link. A Wegagen Bank receipt QR is prose with its share link inside; cheki reads the share id after ?id= and ignores the rest. A QR alone is never proof of payment." },
+  { name: "qrData", type: "string", required: "BOA, Telebirr, CBE Birr, Bunna or Wegagen QR", desc: "Raw QR payload: a BOA inter-bank receipt QR (bank \"boa\"), the Payment QR Code on a Telebirr receipt (bank \"telebirr\" or empty), whose transaction number is checked exactly like a typed one, or the QR on a CBE Birr receipt (bank \"cbebirr\" or empty), a cbepay1.cbe.com.et receipt link whose receipt number and payer phone are used, so no phoneNumber is needed. A Bunna Bank receipt QR (online.bunnabanksc.com/#/receipt-v2/{token}) is read the same way as its receipt link. A Wegagen Bank receipt QR is prose with its share link inside; chek reads the share id after ?id= and ignores the rest. A QR alone is never proof of payment." },
   { name: "phoneNumber", type: "string", required: "CBE Birr", desc: "Payer phone number: 09XXXXXXXX, 07XXXXXXXX or 251XXXXXXXXX (sent to CBE Birr as 251XXXXXXXXX)" },
 ];
 
@@ -222,7 +222,7 @@ const batchParams = [
 const errorCodes = [
   { code: "400", name: "Bad Request", desc: "Missing required fields or malformed reference number" },
   { code: "404", name: "Not Found", desc: "Bank not supported: unknown id, or still in development" },
-  { code: "422", name: "Unprocessable", desc: "Receipt not found at the bank, or the bank's response failed verification (no amount, wrong reference, failed or pending status). Includes checkedUrl, the bank page cheki asked, when there is one." },
+  { code: "422", name: "Unprocessable", desc: "Receipt not found at the bank, or the bank's response failed verification (no amount, wrong reference, failed or pending status). Includes checkedUrl, the bank page chek asked, when there is one." },
   { code: "413", name: "Payload Too Large", desc: "Request body is over the limit (16 KB verify, 64 KB batch, 256 KB parse, 10 MB ocr)" },
   { code: "429", name: "Too Many Requests", desc: "Per-IP rate limit reached. Wait the number of seconds in the Retry-After header, then retry." },
   { code: "502", name: "Bad Gateway", desc: "Bank endpoint is unreachable, geo-blocked, or timed out. Geo-blocked banks, and eBirr transactioninfo.ebirr.com links (Ethiopian networks only, never fetched), include a fallbackUrl to open in a browser." },
@@ -236,7 +236,7 @@ const responseFields = [
   { name: "parsed", type: "boolean", desc: "/api/parse only: read from content you supplied, never checked with the bank. Always paired with verified: false." },
   { name: "bank", type: "string", desc: "Full bank name" },
   { name: "bankCode", type: "string", desc: "Bank id (e.g. cbe)" },
-  { name: "cached", type: "boolean", desc: "Served from cheki's receipt cache (verified receipts only). durationMs is absent when true." },
+  { name: "cached", type: "boolean", desc: "Served from chek's receipt cache (verified receipts only). durationMs is absent when true." },
   { name: "reference", type: "string", desc: "Transaction reference number" },
   { name: "senderName", type: "string", desc: "Name of the account that sent the payment" },
   { name: "senderAccount", type: "string", desc: "Masked sender account number" },
@@ -245,7 +245,7 @@ const responseFields = [
   { name: "amount", type: "number", desc: "Transfer amount in ETB" },
   { name: "currency", type: "string", desc: "Currency code (always ETB for domestic)" },
   { name: "date", type: "string", desc: "Transaction date and time" },
-  { name: "sourceUrl", type: "string", desc: "The bank endpoint URL cheki fetched the data from" },
+  { name: "sourceUrl", type: "string", desc: "The bank endpoint URL chek fetched the data from" },
   { name: "durationMs", type: "number", desc: "Time spent fetching from the bank endpoint, in milliseconds" },
 ];
 
@@ -395,7 +395,7 @@ export default async function DocsPage() {
   );
 
   // Pre-highlight all standalone code blocks
-  const baseUrlHtml = await highlightCode("https://cheki.et", "plaintext");
+  const baseUrlHtml = await highlightCode("https://chek.shees.pro.et", "plaintext");
   const verifyReqHtml = await highlightCode(
     JSON.stringify(
       {
@@ -508,8 +508,8 @@ export default async function DocsPage() {
     "json"
   );
   const dockerHtml = await highlightCode(
-    `git clone https://github.com/1RB/cheki.git
-cd cheki
+    `git clone https://github.com/Joelorbit/chek.git
+cd chek
 docker-compose up -d
 
 # API at http://localhost:3000/api/verify
@@ -517,7 +517,7 @@ docker-compose up -d
     "bash"
   );
   const quickstartHtml = await highlightCode(
-    `curl -X POST https://cheki.et/api/verify \\
+    `curl -X POST https://chek.shees.pro.et/api/verify \\
   -H "Content-Type: application/json" \\
   -d '{"bank":"cbe","reference":"https://mbreciept.cbe.com.et/fHCxExampleRcpt01"}'`,
     "bash"
@@ -541,8 +541,8 @@ docker-compose up -d
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://cheki.et/" },
-      { "@type": "ListItem", position: 2, name: "API Docs", item: "https://cheki.et/docs" },
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://chek.shees.pro.et/" },
+      { "@type": "ListItem", position: 2, name: "API Docs", item: "https://chek.shees.pro.et/docs" },
     ],
   };
 
@@ -643,7 +643,7 @@ docker-compose up -d
                   maxWidth: "60ch",
                 }}
               >
-                The cheki API verifies Ethiopian bank and mobile money receipts by
+                The chek API verifies Ethiopian bank and mobile money receipts by
                 fetching public bank endpoints. No authentication is required. No
                 API key. Requests are rate limited per IP: verify 30 per minute, batch
                 5 per minute, parse and ocr 20 per minute each, counted per server
@@ -673,7 +673,7 @@ docker-compose up -d
                 Base URL
               </p>
               <CodeBlock
-                code="https://cheki.et"
+                code="https://chek.shees.pro.et"
                 highlightedHtml={baseUrlHtml}
                 langLabel="url"
               />
@@ -691,7 +691,7 @@ docker-compose up -d
                 Verify a CBE receipt with one cURL call:
               </p>
               <CodeBlock
-                code={`curl -X POST https://cheki.et/api/verify \\
+                code={`curl -X POST https://chek.shees.pro.et/api/verify \\
   -H "Content-Type: application/json" \\
   -d '{"bank":"cbe","reference":"https://mbreciept.cbe.com.et/fHCxExampleRcpt01"}'`}
                 highlightedHtml={quickstartHtml}
@@ -722,7 +722,7 @@ docker-compose up -d
               <EndpointHeader
                 method="POST"
                 path="/api/verify"
-                desc="Verify a single receipt. Send the bank code and the receipt link or reference in the bank's current format (a CBE mbreciept link needs no account number). BOA, and older CBE receipts with only an FT reference, also need the account number. For BOA inter-bank transfers, send the QR payload in qrData instead. A Telebirr receipt QR also goes in qrData: cheki reads the transaction number out of it and checks that number with Telebirr. A Wegagen receipt QR goes in qrData too: cheki reads the share id after ?id= out of it."
+                desc="Verify a single receipt. Send the bank code and the receipt link or reference in the bank's current format (a CBE mbreciept link needs no account number). BOA, and older CBE receipts with only an FT reference, also need the account number. For BOA inter-bank transfers, send the QR payload in qrData instead. A Telebirr receipt QR also goes in qrData: chek reads the transaction number out of it and checks that number with Telebirr. A Wegagen receipt QR goes in qrData too: chek reads the share id after ?id= out of it."
               />
               <p
                 style={{
@@ -760,7 +760,7 @@ docker-compose up -d
               <details style={{ margin: "8px 0 16px", fontSize: "14px", color: "var(--ink-2)" }}>
                 <summary style={{ cursor: "pointer", fontWeight: 600 }}>Older receipt? (legacy formats)</summary>
                 <p style={{ margin: "8px 0" }}>
-                  A CBE receipt that shows only an FT reference uses the legacy format: send the FT reference and the receiving account (cheki uses the last 8 digits). CBE&apos;s older receipt host is often unreachable, so prefer the receipt link when you have it. Old Dashen Super App links still work: cheki reads the FT Ref from them. Each bank&apos;s formats, current first, are in <code>GET /api/banks</code> and on the <a href="/endpoints">endpoint reference</a>.
+                  A CBE receipt that shows only an FT reference uses the legacy format: send the FT reference and the receiving account (chek uses the last 8 digits). CBE&apos;s older receipt host is often unreachable, so prefer the receipt link when you have it. Old Dashen Super App links still work: chek reads the FT Ref from them. Each bank&apos;s formats, current first, are in <code>GET /api/banks</code> and on the <a href="/endpoints">endpoint reference</a>.
                 </p>
                 <CodeBlock
                   code={JSON.stringify({ bank: "cbe", reference: SAMPLE.reference, accountNumber: SAMPLE.accountNumber }, null, 2)}
@@ -948,7 +948,7 @@ docker-compose up -d
               />
               <SubTitle id="bank-picker">Building a bank picker</SubTitle>
               <p style={prose}>
-                Show the banks with status live, and use requiresAccount, accountDigits and requiresPhone to decide which extra field to ask for. Only live banks can be verified; the others answer 404 from /api/verify. With a receipt link instead of a reference you can skip the picker: send the link as the reference and cheki detects the bank.
+                Show the banks with status live, and use requiresAccount, accountDigits and requiresPhone to decide which extra field to ask for. Only live banks can be verified; the others answer 404 from /api/verify. With a receipt link instead of a reference you can skip the picker: send the link as the reference and chek detects the bank.
               </p>
 
               {/* GET /api/health */}
@@ -1001,7 +1001,7 @@ docker-compose up -d
               <EndpointHeader
                 method="GET"
                 path="/api/receipt?bank=cbe&reference={Receipt ID}"
-                desc="Open the bank's own copy of a receipt. Supported: cbe, dashen, zemen, zamzam. CBE Receipt ID, Dashen FT Ref and ZamZam receipt id (current formats, HTML at the bank): a 302 redirect to the bank's own receipt page, so bank HTML is never served from cheki. Older CBE FT reference (legacy, add account with at least the last 8 digits) and Zemen: the bank's PDF, returned only if it is a PDF (application/pdf, attachment). Reference and account are validated like /api/verify. Errors are JSON with 400, 404 or 502, and the verify rate limit (429) applies."
+                desc="Open the bank's own copy of a receipt. Supported: cbe, dashen, zemen, zamzam. CBE Receipt ID, Dashen FT Ref and ZamZam receipt id (current formats, HTML at the bank): a 302 redirect to the bank's own receipt page, so bank HTML is never served from chek. Older CBE FT reference (legacy, add account with at least the last 8 digits) and Zemen: the bank's PDF, returned only if it is a PDF (application/pdf, attachment). Reference and account are validated like /api/verify. Errors are JSON with 400, 404 or 502, and the verify rate limit (429) applies."
               />
 
               {/* SDKs */}
@@ -1077,14 +1077,14 @@ docker-compose up -d
               {/* Bank endpoints */}
               <SectionTitle id="bank-endpoints">Bank endpoints</SectionTitle>
               <p style={{ fontSize: "15px", color: "var(--ink-2)", lineHeight: 1.7, marginBottom: "12px" }}>
-                The <Link href="/endpoints" style={{ color: "var(--green-dark)", fontWeight: 600 }}>endpoint reference</Link> lists every bank receipt URL cheki reads, with placeholders, unknown-reference error shapes and a dated changelog. It is generated from the manifest. Hourly health checks, with 7-day uptime, are on the <Link href="/status" style={{ color: "var(--green-dark)", fontWeight: 600 }}>status page</Link>.
+                The <Link href="/endpoints" style={{ color: "var(--green-dark)", fontWeight: 600 }}>endpoint reference</Link> lists every bank receipt URL chek reads, with placeholders, unknown-reference error shapes and a dated changelog. It is generated from the manifest. Hourly health checks, with 7-day uptime, are on the <Link href="/status" style={{ color: "var(--green-dark)", fontWeight: 600 }}>status page</Link>.
               </p>
 
               {/* Self-hosting */}
               <SectionTitle id="self-host">Self-hosting with Docker</SectionTitle>
               <CodeBlock
-                code={`git clone https://github.com/1RB/cheki.git
-cd cheki
+                code={`git clone https://github.com/Joelorbit/chek.git
+cd chek
 docker-compose up -d
 
 # API at http://localhost:3000/api/verify
@@ -1125,7 +1125,7 @@ docker-compose up -d
                   <Icon icon={ArrowRight01Icon} size={14} color="var(--green-cta-fg)" />
                 </a>
                 <a
-                  href="https://github.com/1RB/cheki"
+                  href="https://github.com/Joelorbit/chek"
                   target="_blank"
                   rel="noopener"
                   style={{
@@ -1141,7 +1141,7 @@ docker-compose up -d
                   GitHub repo
                 </a>
                 <a
-                  href="https://github.com/1RB/cheki/blob/main/CONTRIBUTING.md"
+                  href="https://github.com/Joelorbit/chek/blob/main/CONTRIBUTING.md"
                   target="_blank"
                   rel="noopener"
                   style={{

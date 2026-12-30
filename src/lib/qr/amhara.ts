@@ -10,7 +10,7 @@
  * The QR is an INPUT, never proof of payment. Only transactionId (the FT
  * reference Amhara looks the receipt up by) is read; creditAccountNo is
  * ignored, never shown and never sent anywhere. Whoever holds a receipt can
- * make such a QR, so it only tells cheki which receipt to ask Amhara for.
+ * make such a QR, so it only tells chek which receipt to ask Amhara for.
  *
  * Defensive by construction: a size cap before parsing, JSON only (no regex
  * over the raw text), exactly the two known keys and nothing else, never

@@ -24,7 +24,7 @@ export function mainContent(html: string): string {
  * Normalized same-site paths that `html`'s <main> links to with a plain
  * <a href> (no rel=nofollow), excluding the page itself and fragment-only
  * links. `pageUrl` resolves relative hrefs; `hosts` are the hosts that count
- * as this site (cheki.et and the server the audit runs against).
+ * as this site (chek.shees.pro.et and the server the audit runs against).
  */
 export function extractMainLinks(html: string, pageUrl: string, hosts: string[]): string[] {
   const self = normalizePath(new URL(pageUrl).pathname);

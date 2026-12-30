@@ -6,7 +6,7 @@
  * verify_verified case in sdks/fixtures/api-contract.json, and
  * tests/content/redaction.test.ts holds the two together, so an example can
  * never drift back to a real receipt. The Receipt ID and the FT reference
- * point at no real transaction, so pasting them into cheki returns "not found".
+ * point at no real transaction, so pasting them into chek returns "not found".
  *
  * Plain data with no imports, so client pages (/developers) can use it too.
  */

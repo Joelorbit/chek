@@ -8,14 +8,14 @@ const matcher = new RegExp(`^${config.matcher[0]}$`);
 
 describe("lowercase URL proxy", () => {
   it("redirects a mixed-case path once, permanently, keeping the query", () => {
-    const res = proxy(new NextRequest("https://cheki.et/Guides/Payment-Fraud-Ethiopia?ref=x"));
+    const res = proxy(new NextRequest("https://chek.shees.pro.et/Guides/Payment-Fraud-Ethiopia?ref=x"));
     expect(res.status).toBe(301);
-    expect(res.headers.get("location")).toBe("https://cheki.et/guides/payment-fraud-ethiopia?ref=x");
+    expect(res.headers.get("location")).toBe("https://chek.shees.pro.et/guides/payment-fraud-ethiopia?ref=x");
   });
 
   it("passes lowercase paths through", () => {
     expect(lowercasePath("/banks/cbe")).toBeNull();
-    expect(proxy(new NextRequest("https://cheki.et/banks/cbe")).headers.get("location")).toBeNull();
+    expect(proxy(new NextRequest("https://chek.shees.pro.et/banks/cbe")).headers.get("location")).toBeNull();
   });
 
   it("only matches paths with a capital letter, never the API, assets or files", () => {

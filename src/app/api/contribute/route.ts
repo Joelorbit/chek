@@ -101,7 +101,7 @@ export async function POST(request: NextRequest) {
   // visitors post here (a CORS "simple" request) and spread spam over many
   // IPs. Non-browser clients send no Sec-Fetch-Site and are unaffected.
   if (request.headers.get("sec-fetch-site") === "cross-site") {
-    return fail("Submit from the cheki.et form.", 403);
+    return fail("Submit from the chek.shees.pro.et form.", 403);
   }
 
   const retryAfter = limiter.check(clientIp(request.headers));

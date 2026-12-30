@@ -3,7 +3,7 @@
  * (OG_VARIANT moneylender | pixels | bitmap | ember).
  *
  * Every card says one thing in a glance: a payment screenshot can be faked,
- * and cheki checks it with the bank. The picture carries the doubt (someone
+ * and chek checks it with the bank. The picture carries the doubt (someone
  * scrutinising a phone on a green-tick success screen); a short headline
  * carries the wit; a plain sub-line spells the point out for anyone who
  * missed it.
@@ -77,7 +77,7 @@ const DARK_LIFT = "0 2px 18px rgba(0, 0, 0, 0.75)";
 
 /** 1. The Moneylender (Matsys, 1514). Wry recognition: merchants have always doubted payments; now the doubt is a phone. */
 export function MoneylenderCard({ bank }: { bank?: CardBank }) {
-  const sub = bank ? `A ${bank.shortName} screenshot can be faked. cheki checks it with ${bank.shortName}.` : "A screenshot can be faked. cheki checks it with the bank.";
+  const sub = bank ? `A ${bank.shortName} screenshot can be faked. chek checks it with ${bank.shortName}.` : "A screenshot can be faked. chek checks it with the bank.";
   return (
     <Hero name="moneylender">
       <At left={60} top={44}>
@@ -97,7 +97,7 @@ export function MoneylenderCard({ bank }: { bank?: CardBank }) {
 
 /** 2. By candlelight, in amber dots. Quiet suspicion: a merchant holds the phone to the flame, the way you'd hold a banknote. */
 export function EmberCard({ bank }: { bank?: CardBank }) {
-  const sub = bank ? `Screenshots can be faked. cheki checks them with ${bank.shortName}.` : "Screenshots can be faked. cheki checks them with the bank.";
+  const sub = bank ? `Screenshots can be faked. chek checks them with ${bank.shortName}.` : "Screenshots can be faked. chek checks them with the bank.";
   return (
     <Hero name="ember">
       <At left={60} top={44}>
@@ -117,7 +117,7 @@ export function EmberCard({ bank }: { bank?: CardBank }) {
 
 /** 3. Just pixels. Disillusion with a grin: the dither shows what a screenshot really is. */
 export function PixelsCard({ bank }: { bank?: CardBank }) {
-  const sub = bank ? `Anyone can fake one. cheki checks it with ${bank.shortName}, in seconds.` : "Anyone can fake one. cheki checks it with the bank, in seconds.";
+  const sub = bank ? `Anyone can fake one. chek checks it with ${bank.shortName}, in seconds.` : "Anyone can fake one. chek checks it with the bank, in seconds.";
   return (
     <Hero name="pixels">
       <At left={60} top={44}>
@@ -138,7 +138,7 @@ export function PixelsCard({ bank }: { bank?: CardBank }) {
 /** 4. The hybrid: the 1514 moneylender in 1-bit. Deadpan authority: old wisdom, new medium. */
 export function BitmapCard({ bank }: { bank?: CardBank }) {
   const first = bank ? `Trust ${bank.shortName},` : "Trust the bank,";
-  const sub = bank ? `cheki checks any ${bank.shortName} receipt with ${bank.shortName}, in seconds.` : "cheki checks any receipt with the bank, in seconds.";
+  const sub = bank ? `chek checks any ${bank.shortName} receipt with ${bank.shortName}, in seconds.` : "chek checks any receipt with the bank, in seconds.";
   return (
     <Hero name="bitmap">
       <At left={60} top={44}>

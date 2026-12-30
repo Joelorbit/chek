@@ -15,11 +15,11 @@ export interface InternalPageLink {
 const HUB_PAGES: Record<string, Omit<InternalPageLink, "href">> = {
   "/banks": {
     title: "Supported banks and wallets",
-    excerpt: "Every live bank and wallet cheki checks, and what you need from each receipt.",
+    excerpt: "Every live bank and wallet chek checks, and what you need from each receipt.",
   },
   "/compare": {
     title: "How the services compare",
-    excerpt: "cheki, check.et, verify.et and others side by side: price, banks, API and openness.",
+    excerpt: "chek, check.et, verify.et and others side by side: price, banks, API and openness.",
   },
   "/developers": {
     title: "Developer guide",

@@ -50,7 +50,7 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
       },
     ],
-    sitemap: "https://cheki.et/sitemap.xml",
-    host: "https://cheki.et",
+    sitemap: "https://chek.shees.pro.et/sitemap.xml",
+    host: "https://chek.shees.pro.et",
   };
 }

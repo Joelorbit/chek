@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tells cheki.et when a major bank goes down or comes back, and cheki.et sends
+# Tells chek.shees.pro.et when a major bank goes down or comes back, and chek.shees.pro.et sends
 # it to the maintainers on Telegram (docs/status.md, "Alerts").
 #
 #   outage-alert.sh <status.json> <status-history.json>
@@ -12,7 +12,7 @@ set -euo pipefail
 
 STATUS="$1"
 HISTORY="$2"
-URL="https://cheki.et/api/status/alert"
+URL="https://chek.shees.pro.et/api/status/alert"
 # Same ids as WATCHED_BANKS in src/lib/status/alert.ts.
 WATCHED='["cbe","telebirr","mpesa","cbebirr","boa","awash","dashen"]'
 

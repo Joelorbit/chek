@@ -4,7 +4,7 @@ import { buildShareLink, parseShareHash } from "@/lib/verify/share-link";
 describe("re-check share links", () => {
   it("round-trips a reference with its bank and account digits", () => {
     const link = buildShareLink({ input: "FT00000SAMPLE", bank: "boa", extra: "12345" });
-    expect(link).toBe("https://cheki.et/#r=FT00000SAMPLE&b=boa&x=12345");
+    expect(link).toBe("https://chek.shees.pro.et/#r=FT00000SAMPLE&b=boa&x=12345");
     expect(parseShareHash(new URL(link).hash)).toEqual({ input: "FT00000SAMPLE", bank: "boa", extra: "12345" });
   });
 
@@ -15,13 +15,13 @@ describe("re-check share links", () => {
   });
 
   it("keeps everything in the fragment, never the path or query", () => {
-    const u = new URL(buildShareLink({ input: "DET0SAMPLE", bank: "telebirr" }, "https://cheki.et/"));
+    const u = new URL(buildShareLink({ input: "DET0SAMPLE", bank: "telebirr" }, "https://chek.shees.pro.et/"));
     expect(u.pathname).toBe("/");
     expect(u.search).toBe("");
   });
 
   it("drops a bank that is not live and rejects malformed fragments", () => {
-    expect(buildShareLink({ input: "X1", bank: "nope" })).toBe("https://cheki.et/#r=X1");
+    expect(buildShareLink({ input: "X1", bank: "nope" })).toBe("https://chek.shees.pro.et/#r=X1");
     expect(parseShareHash("")).toBeNull();
     expect(parseShareHash("#faq")).toBeNull();
     expect(parseShareHash("#r=")).toBeNull();

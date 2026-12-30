@@ -1,21 +1,21 @@
 /**
- * cheki - ESM wrapper that re-exports the CommonJS build.
+ * chek - ESM wrapper that re-exports the CommonJS build.
  *
- * This file enables `import { Cheki } from "cheki-verify"` in ES module
+ * This file enables `import { Chek } from "@shees/chek"` in ES module
  * environments (Node.js ESM, bundlers with ESM output) while the
  * primary compiled build remains CommonJS (`index.js`).
  */
 
 import cjs from "./index.js";
 
-export const Cheki = cjs.Cheki;
-export const ChekiError = cjs.ChekiError;
-export const ChekiAPIError = cjs.ChekiAPIError;
-export const ChekiRateLimitError = cjs.ChekiRateLimitError;
-export const ChekiPayloadTooLargeError = cjs.ChekiPayloadTooLargeError;
-export const ChekiValidationError = cjs.ChekiValidationError;
-export const ChekiNetworkError = cjs.ChekiNetworkError;
-export const ChekiTimeoutError = cjs.ChekiTimeoutError;
+export const Chek = cjs.Chek;
+export const ChekError = cjs.ChekError;
+export const ChekAPIError = cjs.ChekAPIError;
+export const ChekRateLimitError = cjs.ChekRateLimitError;
+export const ChekPayloadTooLargeError = cjs.ChekPayloadTooLargeError;
+export const ChekValidationError = cjs.ChekValidationError;
+export const ChekNetworkError = cjs.ChekNetworkError;
+export const ChekTimeoutError = cjs.ChekTimeoutError;
 export const isVerified = cjs.isVerified;
 export const parseRetryAfter = cjs.parseRetryAfter;
 export const DEFAULT_TIMEOUT_MS = cjs.DEFAULT_TIMEOUT_MS;

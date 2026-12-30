@@ -1,5 +1,5 @@
 /**
- * cheki banks - UI-facing bank data derived from the manifest.
+ * chek banks - UI-facing bank data derived from the manifest.
  *
  * The canonical source of truth is `src/lib/manifest/banks.json`.
  * This file is a thin compatibility layer that:
@@ -11,7 +11,7 @@
  */
 import manifestData from "./manifest/banks.json";
 import { PARSER_ONLY_IDS } from "./bank-ids";
-import type { BankManifestEntry, BankRefPattern, BankSwift, ChekiErrorCode, ManifestResponseType, ReceiptFormat } from "./core/types";
+import type { BankManifestEntry, BankRefPattern, BankSwift, ChekErrorCode, ManifestResponseType, ReceiptFormat } from "./core/types";
 
 export interface Bank {
   code: string;
@@ -34,7 +34,7 @@ export interface Bank {
   geoBlocked?: boolean;
   endpoint: string;
   endpointFormat: string;
-  /** How the endpoint authenticates (a public credential cheki sends); absent: none. */
+  /** How the endpoint authenticates (a public credential chek sends); absent: none. */
   endpointAuth?: string;
   responseType: ManifestResponseType;
   description: string;
@@ -159,7 +159,7 @@ export interface VerifyResult {
   success: boolean;
   error?: string;
   fallbackUrl?: string;
-  /** On a 422: the bank page cheki asked, so the user can see the bank's own answer. */
+  /** On a 422: the bank page chek asked, so the user can see the bank's own answer. */
   checkedUrl?: string;
   /** True when the API served this from the in-memory receipt cache. */
   cached?: boolean;
@@ -171,12 +171,12 @@ export interface VerifyResult {
   /** Seconds to wait, from Retry-After, when httpStatus is 429. */
   retryAfter?: number;
   /**
-   * Why a failed check failed, as data (see ChekiErrorCode). presentVerdict
+   * Why a failed check failed, as data (see ChekErrorCode). presentVerdict
    * switches on this; `error` is copy for humans and is never pattern-matched.
    * Absent on successes and on answers from an older server, which then keep
    * the default classification.
    */
-  code?: ChekiErrorCode;
+  code?: ChekErrorCode;
   /** Bank-supplied detail for a code, e.g. the status word a gate:status shows. */
   detail?: string;
   /** The request field a 400 was about (a missing or invalid input). */

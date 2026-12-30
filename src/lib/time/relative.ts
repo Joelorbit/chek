@@ -48,7 +48,7 @@ function hour12(h: number, ampm: string | undefined): number {
 }
 
 /**
- * Reads the timestamp shapes cheki's parsers return:
+ * Reads the timestamp shapes chek's parsers return:
  *   ISO 8601 (with or without an offset)        2026-10-11T14:32:00+03:00
  *   date and time                               2026-06-07 11:22:03
  *   day-first, dashes (Telebirr)                11-10-2026 14:32:05
@@ -103,7 +103,7 @@ export function parseTimestamp(raw: string | Date | number | null | undefined): 
   return null;
 }
 
-/** BCP 47 tag for a cheki locale ("en" reads day-first, like the banks). */
+/** BCP 47 tag for a chek locale ("en" reads day-first, like the banks). */
 export function intlLocale(locale: string): string {
   return locale === "am" ? "am-ET" : "en-GB";
 }

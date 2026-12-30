@@ -2,7 +2,7 @@
  * Concept 1, "Stamp": a thermal receipt cropped huge on a night background,
  * with a green rubber stamp "ተረጋግጧል / VERIFIED" pressed across the amount.
  * One physical object, one gesture. The stamp is green because it stands for
- * the bank's confirmation, the only thing green means on cheki.
+ * the bank's confirmation, the only thing green means on chek.
  */
 import { AM_VERIFIED, Mark, P, RubberStamp, ThermalReceipt, type CardBank } from "./parts";
 
@@ -42,7 +42,7 @@ export function StampCard({ bank }: { bank?: CardBank }) {
           Ask the bank.
         </div>
       </div>
-      <div style={{ display: "flex", position: "absolute", right: 60, bottom: 56, fontSize: 24, color: "#ada395" }}>cheki.et</div>
+      <div style={{ display: "flex", position: "absolute", right: 60, bottom: 56, fontSize: 24, color: "#ada395" }}>chek.shees.pro.et</div>
     </div>
   );
 }

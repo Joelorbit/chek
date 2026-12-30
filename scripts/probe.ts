@@ -11,7 +11,7 @@
  *   --raw        print the first 2,000 characters of the response body
  *   --no-verify  skip the full Verifier run (one request to the bank instead of two)
  *
- * It runs the same URL detector, parsers and Verifier as cheki.et and prints
+ * It runs the same URL detector, parsers and Verifier as chek.shees.pro.et and prints
  * the raw response metadata plus the parsed result.
  */
 import { detectBankFromUrl, isUrl } from "../src/lib/adapters/url-detector";

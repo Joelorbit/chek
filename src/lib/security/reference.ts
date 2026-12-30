@@ -72,7 +72,7 @@ export function checkPhone(input: unknown): Checked<string> {
 
 export const EBIRR_HOST = "receipt.ebirr.com";
 
-/** Tenants cheki knows on receipt.ebirr.com. Anything else is rejected. */
+/** Tenants chek knows on receipt.ebirr.com. Anything else is rejected. */
 export const EBIRR_TENANTS = new Set(["nib", "wegagen", "ahadu", "kaafimf", "coopay", "siinqee"]);
 
 const EBIRR_TOKEN_RE = /^[A-Za-z0-9_-]{4,128}$/;
@@ -126,7 +126,7 @@ export function parseEbirrReference(
   }
   tenant = tenant.toLowerCase();
   if (!EBIRR_TENANTS.has(tenant)) {
-    return bad("cheki does not know that eBirr issuer yet.");
+    return bad("chek does not know that eBirr issuer yet.");
   }
   if (!EBIRR_TOKEN_RE.test(token)) return bad();
   return { ok: true, value: { tenant, token } };

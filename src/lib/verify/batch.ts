@@ -12,7 +12,7 @@ export type BatchRowStatus =
   | "scanning" // looking for a QR on the device
   | "reading" // no QR: reading the text (OCR)
   | "checking" // asking the bank
-  | "done" // the bank (or cheki) answered: see verdict
+  | "done" // the bank (or chek) answered: see verdict
   | "needsAccount" // a reference was read, but this bank also needs account digits
   | "noQr" // no QR on the device; reading the text (OCR) is opt-in, it is slow
   | "noReceipt"; // nothing checkable in the image, even after reading the text
