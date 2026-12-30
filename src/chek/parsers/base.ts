@@ -8,6 +8,7 @@ import { assertAllowedUrl } from "../net/hosts";
 import {
   safeFetch,
   describeFetchError,
+  isTimeoutError,
   isCertificateError,
   isPlainHttpOnTls,
   MAX_PDF_BYTES,
@@ -28,7 +29,7 @@ export const RETRY_BACKOFF_MS = 500;
 export const MAX_UNSENT_RETRIES = 3;
 export const DEFAULT_TIMEOUT_MS = 15000;
 export const SLOW_BANK_TIMEOUT_MS = 30000; // CBE legacy PDF endpoint is slow
-export const GEO_TIMEOUT_MS = 8000;
+export const GEO_TIMEOUT_MS = 7000;
 
 export const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
 
@@ -226,8 +227,8 @@ export abstract class BaseParser {
     }
   }
 
-  /** Geo-blocked fetch: one plain request with a short timeout. */
-  private async fetchGeoBlocked(url: string): Promise<Attempt> {
+  /** Telebirr usually answers in a second but now and then never does, so a silent request gets one fresh try. */
+  private async fetchGeoBlocked(url: string, again = true): Promise<Attempt> {
     try {
       const resp: SafeResponse = await safeFetch(url, {
         headers: { "User-Agent": BROWSER_UA, ...this.requestHeaders() },
@@ -236,6 +237,7 @@ export abstract class BaseParser {
       });
       return this.toAttempt(resp);
     } catch (e) {
+      if (again && isTimeoutError(e)) return this.fetchGeoBlocked(url, false);
       return this.networkFailure(e, url);
     }
   }

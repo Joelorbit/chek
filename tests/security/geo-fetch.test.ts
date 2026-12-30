@@ -1,6 +1,6 @@
 /**
- * Geo-blocked banks (Telebirr, M-Pesa) get one plain request: no spoofed
- * X-Forwarded-For / X-Real-IP, no pinned bank IPs, no retry. The block is on
+ * Geo-blocked banks (Telebirr, M-Pesa) get plain requests: no spoofed
+ * X-Forwarded-For / X-Real-IP, no pinned bank IPs, and one retry only after a timeout. The block is on
  * the real source address, so those tricks never helped and made Telebirr
  * take about 33 seconds to fail.
  */
@@ -22,9 +22,19 @@ describe("geo-blocked fetch", () => {
     safeFetchMock.mockReset();
   });
 
-  it("makes exactly one request, with no forwarding headers, and returns the fallback link", async () => {
+  it("tries a silent bank once more, and only once", async () => {
+    const page = { status: 200, data: "<html></html>", contentType: "text/html" };
+    const silent = () => Object.assign(new Error("timed out"), { name: "TimeoutError" });
+    safeFetchMock.mockRejectedValueOnce(silent()).mockResolvedValueOnce(page);
+    expect((await new TelebirrParser().fetchReceipt("CHQ0SAMPLE")).ok).toBe(true);
+    safeFetchMock.mockReset().mockImplementation(async () => { throw silent(); });
+    expect((await new TelebirrParser().fetchReceipt("CHQ0SAMPLE")).ok).toBe(false);
+    expect(safeFetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not repeat a refused connection, sends no forwarding headers, and returns the fallback link", async () => {
     safeFetchMock.mockImplementation(async () => {
-      throw new Error("connect ETIMEDOUT");
+      throw new Error("connect ECONNREFUSED");
     });
     const parser = new TelebirrParser();
     const fallbackUrl = "https://transactioninfo.ethiotelecom.et/receipt/CHQ0SAMPLE";
