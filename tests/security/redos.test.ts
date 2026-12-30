@@ -4,12 +4,12 @@
  * must handle 100k-character pathological input in under 200 ms.
  */
 import { describe, it, expect } from "vitest";
-import "@/lib/parsers";
-import { getParser, getRegisteredBankIds } from "@/lib/parsers/registry";
-import { BIRR_AMOUNT_RE, parseMoney } from "@/lib/core/money";
-import { CBEParser } from "@/lib/parsers/cbe";
-import { DashenParser } from "@/lib/parsers/dashen";
-import { ZemenParser } from "@/lib/parsers/zemen";
+import "@/chek/parsers/index";
+import { getParser, getRegisteredBankIds } from "@/chek/parsers/registry";
+import { BIRR_AMOUNT_RE, parseMoney } from "@/chek/text/money";
+import { CBEParser } from "@/chek/parsers/cbe";
+import { DashenParser } from "@/chek/parsers/dashen";
+import { ZemenParser } from "@/chek/parsers/zemen";
 
 const N = 100_000;
 const digits = "1".repeat(N);

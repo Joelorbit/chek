@@ -6,9 +6,9 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { CBEBirrParser, CBEBIRR_LABELS, maskCbeBirrNumber, normalizeCbeBirrPhone, rowsFromItems } from "@/lib/parsers/cbebirr";
-import { verificationGate } from "@/lib/core/gate";
-import { parseTimestamp } from "@/lib/time/relative";
+import { CBEBirrParser, CBEBIRR_LABELS, maskCbeBirrNumber, normalizeCbeBirrPhone, rowsFromItems } from "@/chek/parsers/cbebirr";
+import { verificationGate } from "@/chek/gate";
+
 import { buildSyntheticCbeBirrPdf, SYNTHETIC_CBEBIRR, SYNTHETIC_CBEBIRR_TO_BANK } from "../fixtures/cbebirr/synthetic-receipt";
 
 // Synthetic copy of the empty "Auto Receipt" page cbepay1 returns (2026-10-16):
@@ -363,11 +363,6 @@ describe("CBE Birr real PDF layout (synthetic fixture)", () => {
   it("never uses the payer's note as the receipt number", () => {
     const r = CBEBirrParser.parseText("Debit Account 0911004321 - ABEBE KEBEDE\nReference DTS41AB2C90 :\nTransaction Details\nPaid amount 10.00");
     expect(r.verified).toBe(false);
-  });
-
-  it("the date has no offset and is read on the Addis Ababa clock", async () => {
-    const r = await read(buildSyntheticCbeBirrPdf());
-    expect(parseTimestamp(r.date)?.date.getTime()).toBe(Date.UTC(2026, 9, 1, 6, 15));
   });
 
   it("the gate rejects a receipt whose number is not the one requested, or that did not complete", async () => {

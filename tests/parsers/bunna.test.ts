@@ -3,20 +3,16 @@
  * envelope, account masking, and the verify / batch / health paths around
  * them. All data is synthetic (tests/fixtures/bunna/records.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { detectBankFromUrl, bunnaTokenFromHash } from "@/lib/adapters/url-detector";
-import { BunnaParser, checkBunnaToken, maskBunnaAccount } from "@/lib/parsers/bunna";
-import { getParser } from "@/lib/parsers/registry";
-import { Verifier } from "@/lib";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { verificationGate } from "@/lib/core/gate";
-import { buildProbeTargets, matchExpectation } from "@/lib/health";
-import { detectInput } from "@/lib/verify/detect";
-import { verificationCacheKey } from "@/lib/receipt-cache";
-import { POST as verifyPOST } from "@/app/api/verify/route";
-import { POST as batchPOST } from "@/app/api/verify/batch/route";
-import "@/lib/parsers";
+import { detectBankFromUrl, bunnaTokenFromHash } from "@/chek/input/links";
+import { BunnaParser, checkBunnaToken, maskBunnaAccount } from "@/chek/parsers/bunna";
+import { getParser } from "@/chek/parsers/registry";
+
+import { isAllowedUrl } from "@/chek/net/hosts";
+import { verificationGate } from "@/chek/gate";
+
+import "@/chek/parsers/index";
 import {
   SYNTH_BUNNA_API,
   SYNTH_BUNNA_FAILURE,
@@ -34,11 +30,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-let ipCounter = 0;
-function freshIp(): Record<string, string> {
-  ipCounter++;
-  return { "x-forwarded-for": `10.78.${Math.floor(ipCounter / 250)}.${ipCounter % 250}` };
-}
 
 /** fetch stub answering every request with `body`, recording the URLs. */
 function stubFetch(body: string, status = 200) {
@@ -167,7 +158,7 @@ describe("BunnaParser.parseAdvice", () => {
 describe("Verifier: Bunna", () => {
   it("a link verifies; sourceUrl is the public receipt page", async () => {
     const calls = stubFetch(json(SYNTH_BUNNA_SUCCESS));
-    const r = await new Verifier().verify({ bank: "", reference: SYNTH_BUNNA_LINK });
+    const r = await verify({ bank: "", reference: SYNTH_BUNNA_LINK });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(calls).toEqual([SYNTH_BUNNA_API]);
@@ -177,13 +168,13 @@ describe("Verifier: Bunna", () => {
 
   it("the receipt QR verifies the same way", async () => {
     stubFetch(json(SYNTH_BUNNA_SUCCESS));
-    const r = await new Verifier().verify({ bank: "", reference: SYNTH_BUNNA_QR });
+    const r = await verify({ bank: "", reference: SYNTH_BUNNA_QR });
     expect(r.ok && r.value.verified).toBe(true);
   });
 
   it("FAILURE is not confirmed, never fake, and links Bunna's page", async () => {
     stubFetch(json(SYNTH_BUNNA_FAILURE));
-    const r = await new Verifier().verify({ bank: "", reference: SYNTH_BUNNA_LINK });
+    const r = await verify({ bank: "", reference: SYNTH_BUNNA_LINK });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.kind).toBe("EXTRACTION_ERROR");
@@ -195,60 +186,9 @@ describe("Verifier: Bunna", () => {
   it("a transaction number is rejected before any request", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await new Verifier().verify({ bank: "bunna", reference: "BB00001" });
+    const r = await verify({ bank: "bunna", reference: "BB00001" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("REF_ERROR");
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe("UI detection: Bunna", () => {
-  it("a link is detected as Bunna; beta is flagged", () => {
-    const d = detectInput(SYNTH_BUNNA_LINK);
-    expect(d).toMatchObject({ kind: "url", needsAccount: false, needsPhone: false, beta: true });
-    expect(d.bank?.code).toBe("bunna");
-  });
-});
-
-describe("routes: Bunna", () => {
-  it("POST /api/verify: link and QR share one cache entry", async () => {
-    stubFetch(json(SYNTH_BUNNA_SUCCESS));
-    const req = (reference: string) =>
-      new NextRequest("https://chek.shees.pro.et/api/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ reference }),
-      });
-    const first = await verifyPOST(req(SYNTH_BUNNA_LINK));
-    expect(first.status).toBe(200);
-    expect(await first.json()).toMatchObject({ success: true, verified: true, sourceUrl: SYNTH_BUNNA_PAGE });
-    const key = verificationCacheKey({ reference: SYNTH_BUNNA_LINK });
-    expect(verificationCacheKey({ reference: SYNTH_BUNNA_QR })).toBe(key);
-    expect(verificationCacheKey({ bank: "bunna", reference: SYNTH_BUNNA_TOKEN })).toBe(key);
-    expect(verificationCacheKey({ bank: "bunna", reference: SYNTH_BUNNA_TOKEN.replace(/=$/, "") })).toBe(key);
-  });
-
-  it("POST /api/verify/batch checks Bunna links like single checks", async () => {
-    stubFetch(json(SYNTH_BUNNA_FAILURE));
-    const r = await batchPOST(
-      new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ receipts: [{ reference: SYNTH_BUNNA_LINK.replace("0000000000Q", "0000000009Q") }] }),
-      })
-    );
-    const body = JSON.stringify(await r.json());
-    expect(body).toMatch(/did not return a receipt/);
-    expect(body).not.toMatch(/"verified":true/);
-  });
-});
-
-describe("health probe: Bunna", () => {
-  it("probes an all-zero token and expects Bunna's FAILURE envelope", () => {
-    const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "bunna")!;
-    expect(t.url).toBe(`https://online.bunnabanksc.com/st_backend/api/v1/advice?data=${encodeURIComponent("A".repeat(43) + "=")}`);
-    const ok = { status: 200, contentType: "application/json", body: json(SYNTH_BUNNA_FAILURE) };
-    expect(matchExpectation(ok, t.probe!.expect)).toEqual([]);
-    expect(matchExpectation({ ...ok, body: json(SYNTH_BUNNA_SUCCESS) }, t.probe!.expect)).not.toEqual([]);
   });
 });

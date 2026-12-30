@@ -17,8 +17,8 @@
  * rule, its minimum check and its label.
  */
 import { describe, expect, it } from "vitest";
-import { getAllBanks } from "@/lib/manifest/loader";
-import { formatNeeds } from "@/lib/manifest/formats";
+import { getAllBanks } from "@/chek/banks";
+import { formatNeeds } from "@/chek/formats";
 
 describe("a receipt asks for at most one extra field", () => {
   it("in every format's inputs (the branch where a format matched)", () => {

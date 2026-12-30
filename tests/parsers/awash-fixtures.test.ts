@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import * as fs from "fs";
 import * as path from "path";
-import { AwashParser } from "@/lib/parsers/awash";
+import { AwashParser } from "@/chek/parsers/awash";
 
 function loadFixture(name: string): string {
   return fs.readFileSync(path.join(__dirname, "../fixtures/awash", `${name}.html`), "utf-8");

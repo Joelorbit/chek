@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { EBirrParser } from "../../src/lib/parsers/ebirr";
+import { EBirrParser } from "@/chek/parsers/ebirr";
 
 describe("EBirrParser", () => {
   const parser = new EBirrParser();

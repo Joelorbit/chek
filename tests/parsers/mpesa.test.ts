@@ -4,19 +4,18 @@
  * chek has never observed a real M-Pesa receipt because the endpoint is
  * geo-blocked; the envelope and the labels are inferred from other verifiers.
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { NextRequest } from "next/server";
-import { Verifier } from "@/lib";
-import { POST as parsePOST } from "@/app/api/parse/route";
-import { ok } from "@/lib/core/types";
-import { MpesaParser, MAX_BASE64_CHARS, MAX_ENVELOPE_BYTES } from "@/lib/parsers/mpesa";
-import { getParser } from "@/lib/parsers/registry";
-import { verificationGate } from "@/lib/core/gate";
-import { MAX_PDF_BYTES } from "@/lib/http/safe-fetch";
+
+import { ok } from "@/chek/types";
+import { MpesaParser, MAX_BASE64_CHARS, MAX_ENVELOPE_BYTES } from "@/chek/parsers/mpesa";
+import { getParser } from "@/chek/parsers/registry";
+import { verificationGate } from "@/chek/gate";
+import { MAX_PDF_BYTES } from "@/chek/net/safe-fetch";
 import { buildSyntheticMpesaPdf, syntheticMpesaEnvelope, SYNTHETIC_MPESA } from "../fixtures/mpesa/synthetic-receipt";
-import "@/lib/parsers";
+import "@/chek/parsers/index";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -201,7 +200,7 @@ describe("MpesaParser PDF fields", () => {
 });
 
 describe("Verifier with M-Pesa (fetch stubbed, envelope through the shared gate)", () => {
-  const v = new Verifier();
+  const v = { verify };
   let n = 0;
   /** Distinct per test so the verifier's receipt cache never answers. */
   const ref = (prefix: string) => `${prefix}${String(Date.now()).slice(-4)}${++n}`.slice(0, 10).toUpperCase();
@@ -269,50 +268,5 @@ describe("Verifier with M-Pesa (fetch stubbed, envelope through the shared gate)
     const r = await v.verify({ bank: "mpesa", reference: ref("UCKF") });
     expect(r.ok).toBe(false);
     if (!r.ok && "message" in r.error) expect(r.error.message).toMatch(/larger than chek accepts/);
-  });
-});
-
-describe("/api/parse with M-Pesa (paste fallback, never verified)", () => {
-  let ip = 0;
-  const post = (body: unknown, contentType = "application/json") =>
-    parsePOST(
-      new NextRequest("https://chek.shees.pro.et/api/parse", {
-        method: "POST",
-        headers: { "content-type": contentType, "x-forwarded-for": `10.77.0.${++ip}` },
-        body: typeof body === "string" ? body : JSON.stringify(body),
-      })
-    );
-  // A synthetic receipt padded to a realistic size (embedded fonts and a QR make real PDFs larger).
-  const bigPdf = () => {
-    const pdf = buildSyntheticMpesaPdf();
-    return Buffer.concat([pdf, Buffer.from(`\n%${"x".repeat(400 * 1024)}\n`)]);
-  };
-  const envelopeFor = (pdf: Buffer) => JSON.stringify({ responseCode: "0", base64Data: pdf.toString("base64") });
-
-  it("reads a pasted envelope over 256 KB, as parsed (not verified), with the PDF's own reference", async () => {
-    const content = envelopeFor(bigPdf());
-    expect(content.length).toBeGreaterThan(256 * 1024);
-    const r = await post({ bank: "mpesa", content });
-    const data = await r.json();
-    expect(r.status).toBe(200);
-    expect(data).toMatchObject({ verified: false, parsed: true, reference: REF, amount: 1500 });
-  });
-
-  it("reads pasted receipt text", async () => {
-    const data = await (await post({ bank: "mpesa", content: "TRANSACTION ID UCK0SYNTH1\nSENDER NAME A PAYER\nTOTAL 20.00 Birr" })).json();
-    expect(data).toMatchObject({ verified: false, parsed: true, reference: "UCK0SYNTH1", amount: 20 });
-  });
-
-  it("keeps the 256 KB cap for other banks, for non-envelope M-Pesa content, and for non-JSON requests", async () => {
-    const big = "1".repeat(300 * 1024);
-    expect((await post({ bank: "telebirr", content: big })).status).toBe(413);
-    expect((await post({ bank: "mpesa", content: big })).status).toBe(413);
-    expect((await post({ bank: "mpesa", html: envelopeFor(bigPdf()) })).status).toBe(413);
-    expect((await post({ bank: "mpesa", content: envelopeFor(bigPdf()) }, "text/plain")).status).toBe(413);
-  });
-
-  it("refuses anything over the M-Pesa paste cap", async () => {
-    const r = await post({ bank: "mpesa", content: `{"base64Data":"${"A".repeat(4 * 1024 * 1024)}"}` });
-    expect(r.status).toBe(413);
   });
 });

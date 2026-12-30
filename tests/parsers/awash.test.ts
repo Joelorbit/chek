@@ -2,7 +2,7 @@
  * Tests for Awash Bank HTML parser.
  */
 import { describe, it, expect } from "vitest";
-import { AwashParser } from "@/lib/parsers/awash";
+import { AwashParser } from "@/chek/parsers/awash";
 
 describe("AwashParser", () => {
   const parser = new AwashParser();

@@ -4,18 +4,18 @@
  * of 1 ETB to the attacker's own account, with receipt labels in the note.
  */
 import { describe, expect, it } from "vitest";
-import { CBEParser } from "@/lib/parsers/cbe";
-import { DashenParser } from "@/lib/parsers/dashen";
-import { AwashParser } from "@/lib/parsers/awash";
-import { EBirrParser } from "@/lib/parsers/ebirr";
-import { KaafiParser } from "@/lib/parsers/kaafi";
-import { MpesaParser } from "@/lib/parsers/mpesa";
-import { TelebirrParser } from "@/lib/parsers/telebirr";
-import { ZemenParser } from "@/lib/parsers/zemen";
-import { CBEBirrParser } from "@/lib/parsers/cbebirr";
-import { parseSiinqeeText } from "@/lib/parsers/siinqee";
-import { looksLikeReceiptLabel } from "@/lib/core/ambiguity";
-import type { ParsedReceipt } from "@/lib/core/types";
+import { CBEParser } from "@/chek/parsers/cbe";
+import { DashenParser } from "@/chek/parsers/dashen";
+import { AwashParser } from "@/chek/parsers/awash";
+import { EBirrParser } from "@/chek/parsers/ebirr";
+import { KaafiParser } from "@/chek/parsers/kaafi";
+import { MpesaParser } from "@/chek/parsers/mpesa";
+import { TelebirrParser } from "@/chek/parsers/telebirr";
+import { ZemenParser } from "@/chek/parsers/zemen";
+import { CBEBirrParser } from "@/chek/parsers/cbebirr";
+import { parseSiinqeeText } from "@/chek/parsers/siinqee";
+import { looksLikeReceiptLabel } from "@/chek/text/ambiguity";
+import type { ParsedReceipt } from "@/chek/types";
 
 const SHOP = "SHEES SHOP";
 const SHOP_ACC = "1000000009999";

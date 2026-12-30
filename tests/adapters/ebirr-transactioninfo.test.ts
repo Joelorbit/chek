@@ -6,17 +6,14 @@
  * digits, and handed back as fallbackUrl with a "not checked" answer. Nothing
  * is fetched. Synthetic receipt numbers only.
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { Verifier } from "@/lib";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { presentVerdict } from "@/lib/verify/verdict";
-import { detectInput } from "@/lib/verify/detect";
-import { getBank } from "@/lib/manifest/loader";
-import { formatsOf, isSupportedFormat } from "@/lib/manifest/formats";
-import { POST as verifyPOST } from "@/app/api/verify/route";
-import "@/lib/parsers";
+
+import { detectBankFromUrl } from "@/chek/input/links";
+import { isAllowedUrl } from "@/chek/net/hosts";
+
+
+import "@/chek/parsers/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -62,27 +59,13 @@ describe("transactioninfo.ebirr.com detection", () => {
   it("is never on the fetch allowlist", () => {
     expect(isAllowedUrl(LINK)).toBe(false);
   });
-
-  it("is an eBirr format with no parser, observed, never fetched", () => {
-    const f = formatsOf(getBank("ebirr")).find((x) => x.id === "ebirr-transactioninfo-link");
-    expect(f).toBeDefined();
-    expect(f!.confidence).toBe("observed");
-    expect(isSupportedFormat(f!)).toBe(false);
-    expect(f!.linkHosts).toEqual(["transactioninfo.ebirr.com"]);
-  });
-
-  it("the checker treats it as an eBirr link", () => {
-    const d = detectInput(LINK);
-    expect(d.kind).toBe("url");
-    expect(d.bank?.code).toBe("ebirr");
-  });
 });
 
 describe("transactioninfo.ebirr.com through the verifier and API", () => {
   it("answers ENDPOINT_ERROR with the rebuilt link and makes no request", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const v = new Verifier();
+    const v = { verify };
     for (const input of [{ bank: "", reference: LINK }, { bank: "nib", reference: LINK }, { bank: "", qrData: LINK }]) {
       const r = await v.verify(input);
       expect(r.ok).toBe(false);
@@ -93,37 +76,5 @@ describe("transactioninfo.ebirr.com through the verifier and API", () => {
       }
     }
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  it("POST /api/verify: 502 with fallbackUrl, not cached", async () => {
-    const fetchSpy = vi.fn();
-    vi.stubGlobal("fetch", fetchSpy);
-    const req = () =>
-      new NextRequest("https://chek.shees.pro.et/api/verify", {
-        method: "POST",
-        body: JSON.stringify({ bank: "", reference: LINK }),
-        headers: { "content-type": "application/json", "x-forwarded-for": "10.77.0.1" },
-      });
-    for (let i = 0; i < 2; i++) {
-      const res = await verifyPOST(req());
-      expect(res.status).toBe(502);
-      const body = await res.json();
-      expect(body).toMatchObject({ success: false, fallbackUrl: LINK });
-      expect(body.cached).toBeUndefined();
-    }
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-
-  it("the verdict says the link only opens in Ethiopia and offers it, neutral", () => {
-    const v = presentVerdict({ success: false, httpStatus: 502, bankCode: "ebirr", fallbackUrl: LINK, error: "x" });
-    expect(v.kind).toBe("geoBlocked");
-    expect(v.tone).toBe("neutral");
-    expect(v.fallbackUrl).toBe(LINK);
-    expect(v.title).toMatch(/only opens in Ethiopia/);
-    expect(v.subtitle).not.toMatch(/blocks/);
-    expect(v.nextStep).toMatch(/amount, the receiver's name and the date/);
-    // Telebirr's link-out keeps its own wording.
-    const tb = presentVerdict({ success: false, httpStatus: 502, bankCode: "telebirr", fallbackUrl: "https://transactioninfo.ethiotelecom.et/receipt/DET0SAMPLE" });
-    expect(tb.title).toMatch(/blocks chek's server/);
   });
 });

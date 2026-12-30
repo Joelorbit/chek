@@ -3,13 +3,12 @@
  * receipts without a receiver. All data is synthetic
  * (tests/fixtures/boa/no-receiver.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { detectBankFromUrl, splitBoaSlipId } from "@/lib/adapters/url-detector";
-import { BOAParser } from "@/lib/parsers/boa";
-import { detectInput, accountFieldKeys } from "@/lib/verify/detect";
-import { Verifier } from "@/lib";
-import { tEn } from "@/lib/i18n/translate";
-import "@/lib/parsers";
+import { detectBankFromUrl, splitBoaSlipId } from "@/chek/input/links";
+import { BOAParser } from "@/chek/parsers/boa";
+
+import "@/chek/parsers/index";
 import {
   SYNTH_BOA_NO_RECEIVER_JSON,
   SYNTH_BOA_NO_RECEIVER_ROW,
@@ -134,50 +133,8 @@ describe("BOAParser: receipt with no receiver", () => {
   });
 });
 
-describe("detectInput: BOA slip links", () => {
-  it("a slip link with a suffix is BOA and needs no extra field", () => {
-    const d = detectInput(SYNTH_BOA_SLIP_LINK);
-    expect(d.kind).toBe("url");
-    expect(d.bank?.code).toBe("boa");
-    expect(d.urlReference).toBe(SYNTH_BOA_REF);
-    expect(d.needsAccount).toBe(false);
-  });
-
-  it("a slip link without the suffix opens the account field instead of sending a check that must fail", () => {
-    const d = detectInput(`https://cs.bankofabyssinia.com/slip/?trx=${SYNTH_BOA_REF}`);
-    expect(d.kind).toBe("url");
-    expect(d.bank?.code).toBe("boa");
-    expect(d.urlReference).toBe(SYNTH_BOA_REF);
-    expect(d.needsAccount).toBe(true);
-    expect(d.accountDigits).toBe(5);
-  });
-
-  it("links for other banks still need no extra field", () => {
-    expect(detectInput("https://apps.cbe.com.et:100/?id=FT26SAMPLE0100006171").needsAccount).toBe(false);
-    expect(detectInput("https://mbreciept.cbe.com.et/fHCxExampleRcpt01").needsAccount).toBe(false);
-    expect(detectInput("https://receipts.dashenbanksc.com/receipt/B22WDTI00SAMPLE1").needsAccount).toBe(false);
-  });
-
-  it("a typed BOA reference asks for the account on the receipt, not the receiving account", () => {
-    const d = detectInput(SYNTH_BOA_REF, { overrideBank: "boa" });
-    expect(d.bank?.code).toBe("boa");
-    expect(d.needsAccount).toBe(true);
-    expect(d.accountDigits).toBe(5);
-    const keys = accountFieldKeys(d);
-    expect(tEn(keys.label, { digits: 5 })).toBe("Account on the receipt, last 5 digits");
-    expect(tEn(keys.missing, { digits: 5 })).toMatch(/account on the receipt/);
-    expect(tEn(keys.label, { digits: 5 })).not.toMatch(/receiving/i);
-  });
-
-  it("other banks keep the receiving-account wording", () => {
-    const d = detectInput("FT26SAMPLE01");
-    expect(d.bank?.code).toBe("cbe");
-    expect(tEn(accountFieldKeys(d).label, { digits: 8 })).toBe("Receiving account, last 8 digits");
-  });
-});
-
 describe("Verifier: BOA slip link with a mocked bank", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   it("verifies a trx link with a suffix: one request to the rebuilt API URL", async () => {
     const fetchMock = vi.fn(async (_url: string | URL | Request) =>

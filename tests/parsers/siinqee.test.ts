@@ -8,10 +8,11 @@
  * 422 + checkedUrl when not confirmed, the legacy eBirr route) and the host
  * allowlist.
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { Verifier } from "@/lib";
-import { getParser } from "@/lib/parsers/registry";
-import "@/lib/parsers";
+
+import { getParser } from "@/chek/parsers/registry";
+import "@/chek/parsers/index";
 import {
   SiinqeeParser,
   parseSiinqeeText,
@@ -20,16 +21,14 @@ import {
   maskSiinqeeAccount,
   checkSiinqeeReference,
   boundedDescription,
-} from "@/lib/parsers/siinqee";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { verificationGate } from "@/lib/core/gate";
-import { canonicalReference } from "@/lib/reference-case";
-import { selectFormat } from "@/lib/manifest/formats";
-import { getBank } from "@/lib/manifest/loader";
-import { parseReceiptText } from "@/lib/ocr-parser";
-import { presentVerdict } from "@/lib/verify/verdict";
-import { SIINQEE_NOT_CONFIRMED } from "@/lib/core/verifier";
+} from "@/chek/parsers/siinqee";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { isAllowedUrl } from "@/chek/net/hosts";
+import { verificationGate } from "@/chek/gate";
+import { canonicalReference } from "@/chek/input/case";
+import { selectFormat } from "@/chek/formats";
+import { getBank } from "@/chek/banks";
+
 import {
   SYNTH_SIINQEE_REF,
   SYNTH_SIINQEE_IPS_REF,
@@ -183,7 +182,7 @@ describe("Siinqee references", () => {
   });
 
   it("a typed reference picks the current format; a receipt.ebirr.com/siinqee token the legacy one", () => {
-    const bank = getBank("siinqee");
+    const bank = getBank("siinqee")!;
     const cur = selectFormat(bank, { reference: SYNTH_SIINQEE_REF });
     expect(cur.ok && cur.format?.id).toBe("siinqee-bank-receipt");
     const legacy = selectFormat(bank, { reference: "siinqee/AbCdEf123456" });
@@ -206,26 +205,10 @@ describe("Siinqee links", () => {
     expect(detectBankFromUrl(`https://receipts.siinqeebank.com.evil.example:871/generate/${SYNTH_SIINQEE_REF}`)).toBeNull();
     expect(detectBankFromUrl(`https://evil.example/receipts.siinqeebank.com:871/generate/${SYNTH_SIINQEE_REF}`)).toBeNull();
   });
-
-  it("OCR reads the SMS reference with its case kept", () => {
-    const r = parseReceiptText(`Siinqee Bank\nDear Customer, ETB 1,500.00 has been debited. Ref: ${SYNTH_SIINQEE_REF} Balance ETB 10.00`);
-    expect(r).toMatchObject({ bank: "siinqee", reference: SYNTH_SIINQEE_REF });
-    // A 16-digit number is not taken for a Siinqee reference.
-    expect(parseReceiptText("Siinqee Bank account 1000000000000001")?.reference).not.toBe("1000000000000001");
-  });
-
-  it("OCR keeps Siinqee (and the reference's case) when the receipt also names CBE", () => {
-    const text = `Siinqee Bank S.C\nCustomer Receipt\nTransaction is successful!\nReceiver Bank: Commercial Bank of Ethiopia (CBE)\nReference No ${SYNTH_SIINQEE_IPS_REF.replace("IIPS", "iiPS")}\nAmount 1,500.00`;
-    expect(parseReceiptText(text)).toMatchObject({ bank: "siinqee", reference: SYNTH_SIINQEE_IPS_REF.replace("IIPS", "iiPS") });
-    // A CBE receipt with no Siinqee-shaped reference stays CBE.
-    expect(parseReceiptText("Commercial Bank of Ethiopia\nTransferred to Siinqee Bank\nReference No FT26304ABCDE")?.bank).toBe("cbe");
-    // A Dashen receipt to a Siinqee account stays Dashen, though its FT ref has Siinqee's shape.
-    expect(parseReceiptText("Dashen Bank\nReceiver Bank: Siinqee Bank\nFT Reference: B22WDTI000000001")?.bank).toBe("dashen");
-  });
 });
 
 describe("Siinqee through the verifier", () => {
-  const v = new Verifier();
+  const v = { verify };
   let n = 0;
   /** A unique synthetic reference per test so the receipt cache never answers. */
   const ref = () => `SYN000a26000${String(++n).padStart(4, "0")}`;
@@ -346,16 +329,6 @@ describe("Siinqee through the verifier", () => {
     const res = await v.verify({ bank: "", reference: "https://receipt.ebirr.com/siinqee/AbCd1234Legacy" });
     expect(res.ok && res.value.verified).toBe(true);
     expect(calls).toEqual(["https://receipt.ebirr.com/siinqee/AbCd1234Legacy"]);
-  });
-});
-
-describe("Siinqee verdicts", () => {
-  it("not confirmed is amber, never 'no matching receipt' or fake", () => {
-    // The card classifies on the error's code (never on the wording): the
-    // producer sets "unconfirmed" for a Siinqee page that showed no success.
-    const v = presentVerdict({ success: false, httpStatus: 422, bankCode: "siinqee", code: "unconfirmed", error: `[Siinqee Bank] ${SIINQEE_NOT_CONFIRMED}`, checkedUrl: SYNTH_SIINQEE_LINK });
-    expect(v.kind).toBe("unconfirmed");
-    expect(v.tone).toBe("amber");
   });
 });
 

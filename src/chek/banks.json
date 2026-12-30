@@ -1,0 +1,674 @@
+[
+  {
+    "id": "cbe",
+    "name": "Commercial Bank of Ethiopia",
+    "shortName": "CBE",
+    "type": "bank",
+    "parser": "cbe",
+    "accountLabel": "Receiving account number (older FT receipts only)",
+    "accountDigits": 8,
+    "endpoint": "https://mbreciept.cbe.com.et/api/receipt/{ref}",
+    "color": "#502878",
+    "refPattern": {
+      "source": "^(FT|fHCx|v\\d{1,2}-)",
+      "flags": "i"
+    },
+    "referenceExample": "https://mbreciept.cbe.com.et/fHCxExampleRcpt01",
+    "formats": [
+      {
+        "id": "cbe-receipt-id",
+        "status": "current",
+        "parser": "cbe-new",
+        "endpoint": "https://mbreciept.cbe.com.et/api/receipt/{ref}",
+        "link": "https://mbreciept.cbe.com.et/{ref}",
+        "inputs": [
+          {
+            "name": "receiptId"
+          }
+        ],
+        "refPattern": {
+          "source": "^(?![Ff][Tt][A-Za-z0-9]{8,12}$)(?:v\\d{1,2}-)?[A-Za-z0-9]{10,64}$",
+          "flags": ""
+        },
+        "headers": {
+          "Accept": "application/json",
+          "Referer": "https://mbreciept.cbe.com.et/"
+        },
+        "receiptPage": "redirect"
+      },
+      {
+        "id": "cbe-ft-pdf",
+        "status": "legacy",
+        "parser": "cbe",
+        "endpoint": "https://apps.cbe.com.et:100/?id={ref}{account}",
+        "link": "https://apps.cbe.com.et:100/?id={ref}{account}",
+        "inputs": [
+          {
+            "name": "reference"
+          },
+          {
+            "name": "account",
+            "digits": 8
+          }
+        ],
+        "refPattern": {
+          "source": "^FT[A-Za-z0-9]{8,12}$",
+          "flags": "i"
+        },
+        "receiptPage": "pdf",
+        "missingHint": "This looks like an older CBE FT reference. Paste the receipt link or Receipt ID from the CBE app, or add the last 8 digits of the receiving account."
+      }
+    ]
+  },
+  {
+    "id": "telebirr",
+    "name": "Telebirr",
+    "shortName": "Telebirr",
+    "type": "mobile",
+    "geoBlocked": true,
+    "parser": "telebirr",
+    "endpoint": "https://transactioninfo.ethiotelecom.et/receipt/{ref}",
+    "color": "#00A0DC",
+    "refPattern": {
+      "source": "^(DET|CHQ|DAB|DJA|DEL|ADQ|DEP|CHG|CHA|CHB|CHC|CHD|CHE|CHF|DEB|DEC|DED|DEE|DEF|DEG|DEH|DEI|DEJ|DEK|DEL|DEM|DEN|DEO|DEP|DEQ|DER|DES|DET|DEU|DEV|DEW|DEX|DEY|DEZ|DF)",
+      "flags": "i"
+    },
+    "referenceExample": "DET0SAMPLE",
+    "formats": [
+      {
+        "id": "telebirr-receipt-html",
+        "status": "current",
+        "parser": "telebirr",
+        "endpoint": "https://transactioninfo.ethiotelecom.et/receipt/{ref}",
+        "link": "https://transactioninfo.ethiotelecom.et/receipt/{ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ]
+      },
+      {
+        "id": "telebirr-receipt-qr",
+        "status": "current",
+        "via": "telebirr-receipt-html",
+        "inputs": [
+          {
+            "name": "qr"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "boa",
+    "name": "Bank of Abyssinia",
+    "shortName": "BOA",
+    "type": "bank",
+    "parser": "boa",
+    "requiresAccount": true,
+    "accountLabel": "Account on the receipt",
+    "accountDigits": 5,
+    "endpoint": "https://cs.bankofabyssinia.com/api/onlineSlip/getDetails/?id={ref}{account}",
+    "color": "#0E4D92",
+    "refPattern": {
+      "source": "^[A-Z]{2}\\d",
+      "flags": "i"
+    },
+    "referenceExample": "AB12345678",
+    "formats": [
+      {
+        "id": "boa-online-slip-json",
+        "status": "current",
+        "parser": "boa",
+        "endpoint": "https://cs.bankofabyssinia.com/api/onlineSlip/getDetails/?id={ref}{account}",
+        "inputs": [
+          {
+            "name": "reference"
+          },
+          {
+            "name": "account",
+            "digits": 5
+          }
+        ],
+        "missingHint": "This BOA receipt needs the last 5 digits of the account on the receipt. A full BOA slip link that ends with them also works."
+      }
+    ]
+  },
+  {
+    "id": "mpesa",
+    "name": "M-Pesa Ethiopia",
+    "shortName": "M-Pesa",
+    "type": "mobile",
+    "beta": true,
+    "geoBlocked": true,
+    "parser": "mpesa",
+    "endpoint": "https://m-pesabusiness.safaricom.et/api/receipt/getReceipt?trxNo={ref}",
+    "color": "#00A651",
+    "refPattern": {
+      "source": "^[A-Z]{2}\\d{6}",
+      "flags": "i"
+    },
+    "referenceExample": "SE12345678",
+    "formats": [
+      {
+        "id": "mpesa-getreceipt",
+        "status": "current",
+        "parser": "mpesa",
+        "endpoint": "https://m-pesabusiness.safaricom.et/api/receipt/getReceipt?trxNo={ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ],
+        "headers": {
+          "Accept": "application/json, text/plain, */*",
+          "Referer": "https://m-pesabusiness.safaricom.et/"
+        }
+      }
+    ]
+  },
+  {
+    "id": "dashen",
+    "name": "Dashen Bank",
+    "shortName": "Dashen",
+    "type": "bank",
+    "parser": "dashen",
+    "endpoint": "https://receipts.dashenbanksc.com/receipt/{ref}",
+    "color": "#0066B3",
+    "referenceExample": "B22WDTI00SAMPLE1",
+    "formats": [
+      {
+        "id": "dashen-receipts-html",
+        "status": "current",
+        "parser": "dashen",
+        "endpoint": "https://receipts.dashenbanksc.com/receipt/{ref}",
+        "link": "https://receipts.dashenbanksc.com/receipt/{ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ],
+        "refPattern": {
+          "source": "^[A-Za-z0-9]{16}$",
+          "flags": ""
+        },
+        "receiptPage": "redirect"
+      },
+      {
+        "id": "dashen-receipt-qr",
+        "status": "current",
+        "via": "dashen-receipts-html",
+        "inputs": [
+          {
+            "name": "qr"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "awash",
+    "name": "Awash Bank",
+    "shortName": "Awash",
+    "type": "bank",
+    "parser": "awash",
+    "endpoint": "https://awashpay.awashbank.com:8225/-{ref}",
+    "color": "#E2231A",
+    "referenceExample": "2KDL95XE81-4U0000",
+    "formats": [
+      {
+        "id": "awash-share-link",
+        "status": "current",
+        "parser": "awash",
+        "endpoint": "https://awashpay.awashbank.com:8225/-{ref}",
+        "link": "https://awashpay.awashbank.com:8225/-{ref}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "zemen",
+    "name": "Zemen Bank",
+    "shortName": "Zemen",
+    "type": "bank",
+    "beta": true,
+    "parser": "zemen",
+    "endpoint": "https://share.zemenbank.com/ft/{ref}/pdf",
+    "color": "#1B75BB",
+    "referenceExample": "108IBET250000001",
+    "formats": [
+      {
+        "id": "zemen-share-pdf",
+        "status": "current",
+        "parser": "zemen",
+        "endpoint": "https://share.zemenbank.com/ft/{ref}/pdf",
+        "link": "https://share.zemenbank.com/ft/{ref}/pdf",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ],
+        "refPattern": {
+          "source": "^[0-9]{8}[A-Za-z0-9]{16}$",
+          "flags": ""
+        },
+        "receiptPage": "pdf"
+      },
+      {
+        "id": "zemen-reference-account",
+        "status": "current",
+        "parser": "zemen",
+        "endpoint": "https://share.zemenbank.com/ft/{account}{ref}/pdf",
+        "link": "https://share.zemenbank.com/ft/{account}{ref}/pdf",
+        "inputs": [
+          {
+            "name": "reference"
+          },
+          {
+            "name": "account",
+            "digits": 8
+          }
+        ],
+        "refPattern": {
+          "source": "^[A-Za-z0-9]{16}$",
+          "flags": ""
+        },
+        "receiptPage": "pdf",
+        "missingHint": "Zemen needs the last 8 digits of the payer's account as well as the reference. Paste the share link or scan the receipt QR instead."
+      }
+    ]
+  },
+  {
+    "id": "cbebirr",
+    "name": "CBE Birr",
+    "shortName": "CBE Birr",
+    "type": "wallet",
+    "beta": true,
+    "parser": "cbebirr",
+    "requiresPhone": true,
+    "endpoint": "https://cbepay1.cbe.com.et/aureceipt?TID={ref}&PH={phone}",
+    "color": "#502878",
+    "referenceExample": "DTS41AB2C90",
+    "formats": [
+      {
+        "id": "cbebirr-aureceipt",
+        "status": "current",
+        "parser": "cbebirr",
+        "endpoint": "https://cbepay1.cbe.com.et/aureceipt?TID={ref}&PH={phone}",
+        "link": "https://cbepay1.cbe.com.et/aureceipt?TID={ref}&PH={phone}",
+        "inputs": [
+          {
+            "name": "reference"
+          },
+          {
+            "name": "phone"
+          }
+        ]
+      },
+      {
+        "id": "cbebirr-receipt-qr",
+        "status": "current",
+        "via": "cbebirr-aureceipt",
+        "inputs": [
+          {
+            "name": "qr"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "siinqee",
+    "name": "Siinqee Bank",
+    "shortName": "Siinqee",
+    "type": "bank",
+    "beta": true,
+    "parser": "siinqee",
+    "endpoint": "https://receipts.siinqeebank.com:871/generate/{ref}",
+    "color": "#006A4E",
+    "referenceExample": "SYN000a000000001",
+    "formats": [
+      {
+        "id": "siinqee-bank-receipt",
+        "status": "current",
+        "parser": "siinqee",
+        "endpoint": "https://receipts.siinqeebank.com:871/generate/{ref}",
+        "link": "https://receipts.siinqeebank.com:871/generate/{ref}",
+        "inputs": [
+          {
+            "name": "link"
+          },
+          {
+            "name": "reference"
+          }
+        ],
+        "refPattern": {
+          "source": "^[0-9A-Z]{3}[0-9A-Za-z]{4}\\d{9}$",
+          "flags": ""
+        }
+      },
+      {
+        "id": "siinqee-ebirr",
+        "status": "legacy",
+        "parser": "siinqee-ebirr",
+        "endpoint": "https://receipt.ebirr.com/siinqee/{ref}",
+        "link": "https://receipt.ebirr.com/siinqee/{ref}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ],
+        "refPattern": {
+          "source": "^siinqee/[A-Za-z0-9_-]{4,128}$",
+          "flags": "i"
+        }
+      }
+    ]
+  },
+  {
+    "id": "ebirr",
+    "name": "eBirr",
+    "shortName": "eBirr",
+    "type": "mobile",
+    "parser": "ebirr",
+    "endpoint": "https://receipt.ebirr.com/{tenant}/{token}",
+    "color": "#059669",
+    "referenceExample": "nib/abc123def",
+    "formats": [
+      {
+        "id": "ebirr-tenant-link",
+        "status": "current",
+        "parser": "ebirr",
+        "endpoint": "https://receipt.ebirr.com/{tenant}/{token}",
+        "link": "https://receipt.ebirr.com/{tenant}/{token}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ]
+      },
+      {
+        "id": "ebirr-transactioninfo-link",
+        "status": "current",
+        "link": "https://transactioninfo.ebirr.com/{tenant}-Ebirr/receipt/{number}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wegagen",
+    "name": "Wegagen Bank",
+    "shortName": "Wegagen",
+    "type": "bank",
+    "beta": true,
+    "parser": "wegagen",
+    "endpoint": "https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/{ref}",
+    "color": "#b45309",
+    "refPattern": {
+      "source": "^\\d{3}[A-Z]{4}[A-Z0-9]{17}$",
+      "flags": ""
+    },
+    "referenceExample": "000SAMP26000000000000001",
+    "formats": [
+      {
+        "id": "wegagen-share-link",
+        "status": "current",
+        "parser": "wegagen",
+        "endpoint": "https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/{ref}",
+        "link": "https://transinfo.wegagenbanksc.com.et:8183/?id={ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ],
+        "refPattern": {
+          "source": "^[A-Za-z0-9]{24}$",
+          "flags": ""
+        },
+        "receiptPage": "redirect"
+      },
+      {
+        "id": "wegagen-receipt-qr",
+        "status": "current",
+        "via": "wegagen-share-link",
+        "inputs": [
+          {
+            "name": "qr"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "kaafi",
+    "name": "KAAFI Microfinance",
+    "shortName": "KAAFI",
+    "type": "mobile",
+    "beta": true,
+    "parser": "kaafi",
+    "endpoint": "https://receipt.ebirr.com/kaafimf/{token}",
+    "color": "#0891b2",
+    "referenceExample": "kaafimf/AbCdEfGhIjKlMnOpQrStUv",
+    "formats": [
+      {
+        "id": "ebirr-kaafimf",
+        "status": "current",
+        "parser": "kaafi",
+        "endpoint": "https://receipt.ebirr.com/kaafimf/{token}",
+        "link": "https://receipt.ebirr.com/kaafimf/{token}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "abay",
+    "name": "Abay Bank",
+    "shortName": "Abay",
+    "type": "bank",
+    "beta": true,
+    "parser": "abay",
+    "endpoint": "https://abaymobile.com.et/info/{ref}",
+    "color": "#4338ca",
+    "refPattern": {
+      "source": "^[0-9]{3}[A-Z]{4}[0-9]{20}$",
+      "flags": ""
+    },
+    "referenceExample": "000FTRM25000000100000000001",
+    "formats": [
+      {
+        "id": "abay-info-link",
+        "status": "current",
+        "parser": "abay",
+        "endpoint": "https://abaymobile.com.et/info/{ref}",
+        "link": "https://abaymobile.com.et/info/{ref}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ],
+        "refPattern": {
+          "source": "^[A-Za-z0-9]{16}[0-9]{11}$",
+          "flags": ""
+        },
+        "receiptPage": "redirect"
+      }
+    ]
+  },
+  {
+    "id": "amhara",
+    "name": "Amhara Bank",
+    "shortName": "Amhara",
+    "type": "bank",
+    "beta": true,
+    "parser": "amhara",
+    "endpoint": "https://transaction.amharabank.com.et/{ref}",
+    "color": "#15803d",
+    "referenceExample": "https://receipt.amharabank.com.et/?trx=FT26001SAMPL",
+    "formats": [
+      {
+        "id": "amhara-transaction-json",
+        "status": "current",
+        "parser": "amhara",
+        "endpoint": "https://transaction.amharabank.com.et/{ref}",
+        "link": "https://receipt.amharabank.com.et/?trx={ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ],
+        "refPattern": {
+          "source": "^FT\\d{5}[A-Za-z0-9]{5}$",
+          "flags": "i"
+        },
+        "receiptPage": "redirect"
+      },
+      {
+        "id": "amhara-receipt-qr",
+        "status": "current",
+        "via": "amhara-transaction-json",
+        "inputs": [
+          {
+            "name": "qr"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bunna",
+    "name": "Bunna International Bank",
+    "shortName": "Bunna",
+    "type": "bank",
+    "beta": true,
+    "parser": "bunna",
+    "endpoint": "https://online.bunnabanksc.com/st_backend/api/v1/advice?data={ref}",
+    "color": "#9333ea",
+    "formats": [
+      {
+        "id": "bunna-advice-json",
+        "status": "current",
+        "parser": "bunna",
+        "endpoint": "https://online.bunnabanksc.com/st_backend/api/v1/advice?data={ref}",
+        "link": "https://online.bunnabanksc.com/receipt/#/{ref}",
+        "inputs": [
+          {
+            "name": "link"
+          }
+        ],
+        "receiptPage": "redirect"
+      }
+    ]
+  },
+  {
+    "id": "zamzam",
+    "name": "ZamZam Bank",
+    "shortName": "ZamZam",
+    "type": "bank",
+    "beta": true,
+    "parser": "zamzam",
+    "endpoint": "https://receipt-backend.zamzambank.com.et/api/v1/invoice/{ref}",
+    "color": "#0d9488",
+    "referenceExample": "12345678",
+    "formats": [
+      {
+        "id": "zamzam-invoice-json",
+        "status": "current",
+        "parser": "zamzam",
+        "endpoint": "https://receipt-backend.zamzambank.com.et/api/v1/invoice/{ref}",
+        "link": "https://receipt.zamzambank.com.et/receipt/{ref}",
+        "inputs": [
+          {
+            "name": "receiptId"
+          }
+        ],
+        "refPattern": {
+          "source": "^\\d{1,12}$",
+          "flags": ""
+        },
+        "receiptPage": "redirect"
+      }
+    ]
+  },
+  {
+    "id": "hijra",
+    "name": "Hijra Bank",
+    "shortName": "Hijra",
+    "type": "bank",
+    "beta": true,
+    "parser": "hijra",
+    "endpoint": "https://receipt.hijradigital.com/pdf?refNo={ref}",
+    "color": "#65a30d",
+    "referenceExample": "1234567",
+    "formats": [
+      {
+        "id": "hijra-receipt-pdf",
+        "status": "current",
+        "parser": "hijra",
+        "endpoint": "https://receipt.hijradigital.com/pdf?refNo={ref}",
+        "link": "https://receipt.hijradigital.com/pdf?refNo={ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ],
+        "refPattern": {
+          "source": "^\\d{1,12}$",
+          "flags": ""
+        },
+        "receiptPage": "pdf"
+      }
+    ]
+  },
+  {
+    "id": "rammis",
+    "name": "Rammis Bank",
+    "shortName": "Rammis",
+    "type": "bank",
+    "beta": true,
+    "parser": "rammis",
+    "endpoint": "https://invoice.rammisbank.et/pdf?refNo={ref}",
+    "color": "#be185d",
+    "referenceExample": "123456",
+    "formats": [
+      {
+        "id": "rammis-invoice-pdf",
+        "status": "current",
+        "parser": "rammis",
+        "endpoint": "https://invoice.rammisbank.et/pdf?refNo={ref}",
+        "link": "https://invoice.rammisbank.et/pdf?refNo={ref}",
+        "inputs": [
+          {
+            "name": "reference"
+          }
+        ],
+        "refPattern": {
+          "source": "^\\d{1,12}$",
+          "flags": ""
+        },
+        "receiptPage": "pdf"
+      }
+    ]
+  },
+  {
+    "id": "cbe-new",
+    "name": "Commercial Bank of Ethiopia",
+    "type": "bank",
+    "parser": "cbe-new",
+    "endpoint": "https://mbreciept.cbe.com.et/api/receipt/{ref}",
+    "color": "#502878",
+    "formats": [],
+    "shortName": "Commercial Bank of Ethiopia"
+  }
+]

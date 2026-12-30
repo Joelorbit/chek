@@ -9,7 +9,7 @@ import {
   PIN_END,
   verifyChainIgnoringLeafExpiry,
   type PinInput,
-} from "@/lib/http/cert-pin";
+} from "@/chek/net/cert-pin";
 import { LEAF_CLIENT_AUTH_ONLY, LEAF_NO_EKU, LEAF_SERVER_AUTH } from "../fixtures/eku-certs";
 
 const HIJRA = "receipt.hijradigital.com";

@@ -1,8 +1,8 @@
 /**
  * Tests for parser registry.
  */
-import { describe, it, expect, beforeEach } from "vitest";
-import { getRegisteredBankIds, isBankSupported, getParser } from "@/lib/parsers/index";
+import { describe, it, expect } from "vitest";
+import { getRegisteredBankIds, isBankSupported, getParser } from "@/chek/parsers/index";
 
 describe("parser registry", () => {
   it("has registered all live bank parsers", () => {

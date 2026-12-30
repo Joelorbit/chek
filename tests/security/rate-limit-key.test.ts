@@ -4,7 +4,7 @@
  * X-Forwarded-For entry, and IPv6 clients are keyed by /64.
  */
 import { describe, it, expect } from "vitest";
-import { clientIp, normalizeIpKey, RateLimiter } from "@/lib/rate-limit";
+import { clientIp, normalizeIpKey, RateLimiter } from "@/chek/net/rate-limit";
 
 describe("clientIp", () => {
   it("prefers x-real-ip over everything else", () => {

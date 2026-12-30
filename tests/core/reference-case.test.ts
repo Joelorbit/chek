@@ -3,24 +3,20 @@
  * are uppercase-only get the canonical form everywhere (verifier, API routes,
  * cache key, form detection); case-sensitive tokens are never touched.
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { Verifier } from "@/lib";
-import "@/lib/parsers";
-import { getParser } from "@/lib/parsers/registry";
+
+import "@/chek/parsers/index";
+import { getParser } from "@/chek/parsers/registry";
 import {
   CASE_INSENSITIVE_BANKS,
   canonicalReference,
   isCaseInsensitiveBank,
-  referenceExample,
   referenceLooksOff,
-} from "@/lib/reference-case";
-import { verificationCacheKey } from "@/lib/receipt-cache";
-import { detectInput, browserReceiptUrl, shouldShowCanonical } from "@/lib/verify/detect";
-import { presentVerdict } from "@/lib/verify/verdict";
-import { parseTelebirrQr } from "@/lib/qr/telebirr";
-import { POST as verifyPOST } from "@/app/api/verify/route";
-import { GET as receiptGET } from "@/app/api/receipt/route";
+} from "@/chek/input/case";
+
+import { parseTelebirrQr } from "@/chek/input/qr/telebirr";
+
 import { MIXED_CASE_REF, SYNTHETIC_QR, telebirrQr } from "../fixtures/telebirr-qr";
 
 afterEach(() => {
@@ -28,8 +24,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-let ip = 0;
-const freshIp = () => ({ "x-real-ip": `10.81.${Math.floor(++ip / 250)}.${ip % 250}` });
 
 /** fetch that answers 404 and records the URLs asked. */
 function notFoundFetch() {
@@ -143,7 +137,7 @@ describe("parsers: lowercase is the same reference, case-sensitive tokens are no
 });
 
 describe("Verifier: what reaches the bank", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   it.each([
     [{ bank: "cbe", reference: "ft26sample01", accountNumber: "1000000006171" }, "https://apps.cbe.com.et:100/?id=FT26SAMPLE0100006171"],
@@ -198,92 +192,6 @@ describe("Verifier: what reaches the bank", () => {
   });
 });
 
-describe("API routes", () => {
-  it("POST /api/verify sends the canonical reference (SDK and API callers get it too)", async () => {
-    const urls = notFoundFetch();
-    const res = await verifyPOST(
-      new NextRequest("https://chek.shees.pro.et/api/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ bank: "dashen", reference: "b22wdti00sample2" }),
-      })
-    );
-    expect(res.status).toBe(422);
-    expect(urls[0]).toBe("https://receipts.dashenbanksc.com/receipt/B22WDTI00SAMPLE2");
-  });
-
-  it("GET /api/receipt redirects a lowercase Dashen FT Ref to the uppercase receipt page", async () => {
-    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=dashen&reference=b22wdti00sample1", { headers: freshIp() }));
-    expect(r.status).toBe(302);
-    expect(r.headers.get("location")).toBe("https://receipts.dashenbanksc.com/receipt/B22WDTI00SAMPLE1");
-  });
-
-  it("GET /api/receipt keeps a CBE Receipt ID's case", async () => {
-    const r = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=fHCxExampleRcpt01", { headers: freshIp() }));
-    expect(r.status).toBe(302);
-    expect(r.headers.get("location")).toBe("https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
-  });
-
-  it("GET /api/receipt takes a lowercase older CBE FT reference as the FT format", async () => {
-    const urls = notFoundFetch();
-    await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=cbe&reference=ft26sample01&account=1000000006171", { headers: freshIp() }));
-    expect(urls[0]).toBe("https://apps.cbe.com.et:100/?id=FT26SAMPLE0100006171");
-  });
-});
-
-describe("cache key", () => {
-  it("one entry for a reference typed in either case", () => {
-    expect(verificationCacheKey({ bank: "telebirr", reference: "det0sample" })).toBe(verificationCacheKey({ bank: "telebirr", reference: "DET0SAMPLE" }));
-    expect(verificationCacheKey({ bank: "BOA", reference: "ft26167abcde", accountNumber: "54321" })).toBe(
-      verificationCacheKey({ bank: "boa", reference: "FT26167ABCDE", accountNumber: "54321" })
-    );
-  });
-
-  it("different entries for case-sensitive tokens", () => {
-    expect(verificationCacheKey({ bank: "cbe", reference: "fHCxExampleRcpt01" })).not.toBe(verificationCacheKey({ bank: "cbe", reference: "FHCXEXAMPLERCPT01" }));
-    expect(verificationCacheKey({ bank: "", reference: "https://awashpay.awashbank.com:8225/-2kdl95xe81-4u0000" })).not.toBe(
-      verificationCacheKey({ bank: "", reference: "https://awashpay.awashbank.com:8225/-2KDL95XE81-4U0000" })
-    );
-  });
-});
-
-describe("form detection", () => {
-  it("detects a lowercase reference and carries its canonical form", () => {
-    const d = detectInput("det0sample", { overrideBank: "telebirr" });
-    expect(d.kind).toBe("reference");
-    expect(d.value).toBe("DET0SAMPLE");
-    // The official Telebirr page is opened with the canonical number.
-    expect(browserReceiptUrl(d)).toBe("https://transactioninfo.ethiotelecom.et/receipt/DET0SAMPLE");
-  });
-
-  it("a spaced, lowercase CBE FT reference still opens the account field", () => {
-    const d = detectInput("ft26 sample01", { lockedBank: "cbe" });
-    expect(d.value).toBe("FT26SAMPLE01");
-    expect(d.format?.id).toBe("cbe-ft-pdf");
-    expect(d.needsAccount).toBe(true);
-  });
-
-  it("a CBE Receipt ID keeps its case", () => {
-    expect(detectInput("fHCxExampleRcpt01", { lockedBank: "cbe" }).value).toBe("fHCxExampleRcpt01");
-  });
-
-  it("the field is rewritten for a chosen bank or input that is not mixed case", () => {
-    // Home page, auto-detected: all lowercase or spaced capitals are rewritten.
-    expect(shouldShowCanonical(detectInput("det0sample"), "det0sample", false)).toBe(true);
-    expect(shouldShowCanonical(detectInput("DET 0SAMPLE"), "DET 0SAMPLE", false)).toBe(true);
-    // Mixed case on a guessed bank may be a case-sensitive token: left alone.
-    expect(shouldShowCanonical(detectInput("Det0Sample"), "Det0Sample", false)).toBe(false);
-    // On the bank's own page, or with the bank chosen, it is rewritten.
-    expect(shouldShowCanonical(detectInput("Det0Sample", { lockedBank: "telebirr" }), "Det0Sample", true)).toBe(true);
-    expect(shouldShowCanonical(detectInput("Det0Sample", { overrideBank: "telebirr" }), "Det0Sample", false)).toBe(true);
-    // Already canonical, a link, or a case-sensitive token: nothing to do.
-    expect(shouldShowCanonical(detectInput("DET0SAMPLE"), "DET0SAMPLE", false)).toBe(false);
-    const link = "https://transactioninfo.ethiotelecom.et/receipt/det0sample";
-    expect(shouldShowCanonical(detectInput(link), link, false)).toBe(false);
-    expect(shouldShowCanonical(detectInput("fHCxExampleRcpt01", { lockedBank: "cbe" }), "fHCxExampleRcpt01", true)).toBe(false);
-  });
-});
-
 describe("the hint after a not-found", () => {
   it("referenceLooksOff: lowercase, separators or the wrong shape", () => {
     expect(referenceLooksOff("telebirr", "det0sample")).toBe(true);
@@ -297,27 +205,5 @@ describe("the hint after a not-found", () => {
     expect(referenceLooksOff("telebirr", "https://transactioninfo.ethiotelecom.et/receipt/det0sample")).toBe(false);
     expect(referenceLooksOff("awash", "2kdl95xe81-4u0000")).toBe(false);
     expect(referenceLooksOff("zamzam", "12 34")).toBe(false);
-  });
-
-  it("shows on a not-found and a rejected reference only when asked", () => {
-    const notFound = { success: false, error: "Receipt not found.", httpStatus: 422 } as const;
-    const hinted = presentVerdict({ ...notFound }, { bankCode: "boa", referenceHint: true });
-    expect(hinted.kind).toBe("notFound");
-    expect(hinted.referenceHint).toBe(
-      "References are usually capital letters and digits (like FT25…). Scan the receipt's QR code or paste its link, or copy the reference exactly as printed."
-    );
-    expect(presentVerdict({ ...notFound }, { bankCode: "boa" }).referenceHint).toBeUndefined();
-    const rejected = presentVerdict({ success: false, error: "A CBE Birr receipt number is 10 or 11 letters and digits, as in the SMS.", httpStatus: 400 }, { bankCode: "cbebirr", referenceHint: true });
-    expect(rejected.kind).toBe("invalidInput");
-    expect(rejected.referenceHint).toContain("DTS4…");
-    // A missing account or phone is not about the reference: the API says
-    // which field it was about, and the card reads that, not the wording.
-    expect(presentVerdict({ success: false, error: "Enter at least the last 8 digits of the account number.", field: "accountNumber", httpStatus: 400 }, { bankCode: "cbe", referenceHint: true }).referenceHint).toBeUndefined();
-    expect(presentVerdict({ success: false, error: "Phone number must be text.", field: "phoneNumber", httpStatus: 400 }, { bankCode: "cbebirr", referenceHint: true }).referenceHint).toBeUndefined();
-    // Never on a confirmed receipt or a bank that did not answer.
-    expect(presentVerdict({ success: false, error: "down", httpStatus: 503 }, { bankCode: "boa", referenceHint: true }).referenceHint).toBeUndefined();
-    // A bank without a rule has no example, so no hint.
-    expect(presentVerdict({ ...notFound }, { bankCode: "awash", referenceHint: true }).referenceHint).toBeUndefined();
-    expect(referenceExample("awash")).toBeUndefined();
   });
 });

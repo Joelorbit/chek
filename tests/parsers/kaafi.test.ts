@@ -3,16 +3,17 @@
  * bilingual receipt page, wallet masking, and the verify / health paths.
  * Every value is synthetic (tests/fixtures/kaafi/receipt.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { KaafiParser, isBilingualEbirrReceipt, parseEbirrBilingual } from "@/lib/parsers/kaafi";
-import { EBirrParser } from "@/lib/parsers/ebirr";
-import { getParser } from "@/lib/parsers/registry";
-import { Verifier } from "@/lib";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { buildProbeTargets, matchExpectation } from "@/lib/health";
-import { getBank } from "@/lib/manifest/loader";
-import "@/lib/parsers";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { KaafiParser, isBilingualEbirrReceipt, parseEbirrBilingual } from "@/chek/parsers/kaafi";
+import { EBirrParser } from "@/chek/parsers/ebirr";
+import { getParser } from "@/chek/parsers/registry";
+
+import { isAllowedUrl } from "@/chek/net/hosts";
+
+import { getBank } from "@/chek/banks";
+import "@/chek/parsers/index";
 import {
   SYNTH_KAAFI_LINK,
   SYNTH_KAAFI_NOT_FOUND,
@@ -55,7 +56,7 @@ describe("KAAFI links", () => {
   });
 
   it("is live (beta) and an opaque-token parser", () => {
-    expect(getBank("kaafi")).toMatchObject({ status: "live", beta: true, parser: "kaafi" });
+    expect(getBank("kaafi")).toMatchObject({ beta: true, parser: "kaafi" });
     expect(getParser("kaafi")!.referenceIsOpaqueToken).toBe(true);
   });
 });
@@ -102,23 +103,14 @@ describe("eBirr bilingual receipt page", () => {
 describe("Verifier: KAAFI", () => {
   it("a link verifies on the fixed host under the kaafimf tenant", async () => {
     const calls = stubHtml(kaafiPage());
-    const r = await new Verifier().verify({ bank: "", reference: SYNTH_KAAFI_LINK });
+    const r = await verify({ bank: "", reference: SYNTH_KAAFI_LINK });
     expect(r.ok && r.value.verified).toBe(true);
     expect(calls).toEqual([SYNTH_KAAFI_LINK]);
   });
 
   it("the Not Found Page is not verified", async () => {
     stubHtml(SYNTH_KAAFI_NOT_FOUND);
-    const r = await new Verifier().verify({ bank: "kaafi", reference: `kaafimf/${SYNTH_KAAFI_TOKEN}` });
+    const r = await verify({ bank: "kaafi", reference: `kaafimf/${SYNTH_KAAFI_TOKEN}` });
     expect(r.ok && r.value.verified).toBe(false);
-  });
-});
-
-describe("health probe: KAAFI", () => {
-  it("probes the kaafimf tenant and expects the Not Found Page", () => {
-    const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "kaafi")!;
-    expect(t.url).toBe("https://receipt.ebirr.com/kaafimf/chek0probe000000");
-    expect(matchExpectation({ status: 200, contentType: "text/html", body: SYNTH_KAAFI_NOT_FOUND }, t.probe!.expect)).toEqual([]);
-    expect(matchExpectation({ status: 200, contentType: "text/html", body: kaafiPage() }, t.probe!.expect)).not.toEqual([]);
   });
 });

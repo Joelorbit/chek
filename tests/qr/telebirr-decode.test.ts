@@ -4,8 +4,8 @@
  * receipt, fake transaction numbers.
  */
 import { describe, it, expect } from "vitest";
-import { crc16CcittFalse, isTelebirrQrPayload, parseTelebirrQr } from "@/lib/qr/telebirr";
-import { isBoaQrPayload } from "@/lib/qr/decode";
+import { crc16CcittFalse, isTelebirrQrPayload, parseTelebirrQr } from "@/chek/input/qr/telebirr";
+import { isBoaQrPayload } from "@/chek/input/qr/boa";
 import { MIXED_CASE_REF, SYNTHETIC_QR, SYNTHETIC_REF, TAG80_VALUE, telebirrQr, telebirrQrHex } from "../fixtures/telebirr-qr";
 
 const b64 = (s: string) => Buffer.from(s, "latin1").toString("base64");

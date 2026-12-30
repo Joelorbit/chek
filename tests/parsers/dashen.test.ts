@@ -2,7 +2,7 @@
  * Tests for Dashen Bank PDF parser.
  */
 import { describe, it, expect } from "vitest";
-import { DashenParser } from "@/lib/parsers/dashen";
+import { DashenParser } from "@/chek/parsers/dashen";
 
 describe("DashenParser", () => {
   const parser = new DashenParser();

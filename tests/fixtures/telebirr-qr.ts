@@ -3,7 +3,7 @@
  * real receipt's "Payment QR Code" (docs/telebirr-qr.md) but fake transaction
  * numbers. Never put a real payload here.
  */
-import { crc16CcittFalse } from "@/lib/qr/telebirr";
+import { crc16CcittFalse } from "@/chek/input/qr/telebirr";
 
 /** Tag 80 exactly as observed (meaning unknown). */
 export const TAG80_VALUE = "000206010291020131";

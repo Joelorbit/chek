@@ -5,14 +5,14 @@
  * HTTP 400 for an unknown FT Ref is a not-found answer that is never retried.
  * GET /api/receipt redirects to Dashen's own page instead of proxying HTML.
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { Verifier } from "@/lib";
-import { DashenParser, DASHEN_NOT_FOUND } from "@/lib/parsers/dashen";
-import { allowedHosts, isAllowedUrl } from "@/lib/security/hosts";
-import { getBank } from "@/lib/manifest/loader";
-import { GET as receiptGET } from "@/app/api/receipt/route";
-import "@/lib/parsers";
+
+import { DashenParser, DASHEN_NOT_FOUND } from "@/chek/parsers/dashen";
+import { allowedHosts, isAllowedUrl } from "@/chek/net/hosts";
+import { getBank } from "@/chek/banks";
+
+import "@/chek/parsers/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -52,7 +52,7 @@ describe("Dashen host and allowlist", () => {
   it("a pasted legacy or look-alike link only donates its reference; the fetch goes to the manifest host", async () => {
     const fetchMock = vi.fn<(url: string | URL) => Promise<Response>>(async () => html(receiptHtml()));
     vi.stubGlobal("fetch", fetchMock);
-    const v = new Verifier();
+    const v = { verify };
     const r = await v.verify({ bank: "dashen", reference: `https://receipt.dashensuperapp.com/receipt/${REF}` });
     expect(r.ok && r.value.verified).toBe(true);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -68,7 +68,7 @@ describe("Dashen host and allowlist", () => {
 describe("Dashen HTML through parseResponse and the gate", () => {
   it("verifies a genuine HTML receipt", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => html(receiptHtml())));
-    const r = await new Verifier().verify({ bank: "dashen", reference: REF });
+    const r = await verify({ bank: "dashen", reference: REF });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.verified).toBe(true);
@@ -80,13 +80,13 @@ describe("Dashen HTML through parseResponse and the gate", () => {
 
   it("the gate rejects a page whose reference differs from the one requested", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => html(receiptHtml({ ref: "B22WDTI0000000XX" }))));
-    const r = await new Verifier().verify({ bank: "dashen", reference: REF });
+    const r = await verify({ bank: "dashen", reference: REF });
     expect(r.ok).toBe(false);
   });
 
   it("a 200 page with no amount is not verified", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => html(receiptHtml({ amount: "" }))));
-    const r = await new Verifier().verify({ bank: "dashen", reference: REF });
+    const r = await verify({ bank: "dashen", reference: REF });
     expect(r.ok).toBe(false);
   });
 });
@@ -101,7 +101,7 @@ describe("Dashen 400 = not found, never retried", () => {
         })
     );
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "dashen", reference: "WDTI0000000000002" });
+    const r = await verify({ bank: "dashen", reference: "WDTI0000000000002" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(r.ok).toBe(false);
     if (!r.ok) {
@@ -113,7 +113,7 @@ describe("Dashen 400 = not found, never retried", () => {
   it("still retries a 5xx once", async () => {
     const fetchMock = vi.fn(async () => new Response("bad gateway", { status: 502 }));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "dashen", reference: REF });
+    const r = await verify({ bank: "dashen", reference: REF });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("ENDPOINT_ERROR");
@@ -122,46 +122,10 @@ describe("Dashen 400 = not found, never retried", () => {
   it("other banks keep treating 400 as a refusal, not not-found", async () => {
     const fetchMock = vi.fn(async () => new Response("bad", { status: 400 }));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "boa", reference: "FT26167ABCDE", accountNumber: "1000054321" });
+    const r = await verify({ bank: "boa", reference: "FT26167ABCDE", accountNumber: "1000054321" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("ENDPOINT_ERROR");
-  });
-
-  it("/api/receipt redirects Dashen to the manifest host and never fetches (or proxies) Dashen's HTML", async () => {
-    // Dashen answers with HTML, so /api/receipt sends the user to Dashen's own
-    // page (302) instead of serving bank markup from chek's origin. A missing
-    // receipt is then Dashen's own "Transaction not found" page, not a chek 404.
-    const fetchMock = vi.fn<(url: string | URL) => Promise<Response>>(async () => new Response('{"message":"Transaction not found"}', { status: 400 }));
-    vi.stubGlobal("fetch", fetchMock);
-    const r = await receiptGET(
-      new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=dashen&reference=${REF}`, {
-        headers: { "x-real-ip": "10.77.0.1" },
-      })
-    );
-    expect(r.status).toBe(302);
-    const location = new URL(r.headers.get("location")!);
-    expect(location.protocol).toBe("https:");
-    expect(location.host).toBe("receipts.dashenbanksc.com");
-    expect(location.href).toBe(`https://receipts.dashenbanksc.com/receipt/${REF}`);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("/api/receipt never redirects to a pasted legacy or look-alike Dashen host", async () => {
-    vi.stubGlobal("fetch", vi.fn());
-    for (const ref of [
-      `https://receipt.dashensuperapp.com/receipt/${REF}`,
-      `https://receipts.dashenbanksc.com.evil.example/receipt/${REF}`,
-      `//evil.example/${REF}`,
-    ]) {
-      const r = await receiptGET(
-        new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=dashen&reference=${encodeURIComponent(ref)}`, {
-          headers: { "x-real-ip": "10.77.0.2" },
-        })
-      );
-      if (r.status === 302) expect(new URL(r.headers.get("location")!).host).toBe("receipts.dashenbanksc.com");
-      else expect(r.status).toBe(400);
-    }
   });
 });
 

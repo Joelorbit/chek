@@ -10,7 +10,7 @@
  * :8183 returned for real receipts on 2026-11-11. Never put a real share id
  * here: a real id resolves to a real person's receipt.
  */
-import { WEGAGEN_SHARE_URL } from "@/lib/parsers/wegagen";
+import { WEGAGEN_SHARE_URL } from "@/chek/parsers/wegagen";
 
 /** Made-up payer account as the record returns it (13 digits, unmasked). */
 export const SYNTH_WEGAGEN_SENDER_ACCOUNT = "1000000000001";

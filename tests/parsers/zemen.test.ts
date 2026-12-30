@@ -8,12 +8,12 @@
  * since that is what the parser depends on. No real receipt is committed.
  */
 import { describe, it, expect } from "vitest";
-import { ZemenParser } from "@/lib/parsers/zemen";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { selectFormat } from "@/lib/manifest/formats";
-import { getBank } from "@/lib/manifest/loader";
-import { verificationGate } from "@/lib/core/gate";
-import { isAllowedUrl } from "@/lib/security/hosts";
+import { ZemenParser } from "@/chek/parsers/zemen";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { selectFormat } from "@/chek/formats";
+import { getBank } from "@/chek/banks";
+import { verificationGate } from "@/chek/gate";
+import { isAllowedUrl } from "@/chek/net/hosts";
 
 const REF = "108IBET250000001";
 const SUFFIX = "12345678";
@@ -99,7 +99,6 @@ describe("Zemen share token", () => {
 
   it("picks the token format for a link, and asks for the payer account for a bare reference", () => {
     const bank = getBank("zemen")!;
-    expect(bank.status).toBe("live");
     const byToken = selectFormat(bank, { reference: TOKEN });
     expect(byToken.ok && byToken.format?.id).toBe("zemen-share-pdf");
     const byRef = selectFormat(bank, { reference: REF, accountNumber: SUFFIX });

@@ -4,10 +4,10 @@
  * fake FT Refs. Never a real token, which resolves to a real person's receipt.
  */
 import { describe, it, expect } from "vitest";
-import { DASHEN_QR_MAX_INPUT, DASHEN_QR_PREFIX, isDashenQrPayload, parseDashenQr } from "@/lib/qr/dashen";
-import { isBoaQrPayload } from "@/lib/qr/decode";
-import { isTelebirrQrPayload } from "@/lib/qr/telebirr";
-import { looksLikeUrl } from "@/lib/adapters/url-detector";
+import { DASHEN_QR_MAX_INPUT, DASHEN_QR_PREFIX, isDashenQrPayload, parseDashenQr } from "@/chek/input/qr/dashen";
+import { isBoaQrPayload } from "@/chek/input/qr/boa";
+import { isTelebirrQrPayload } from "@/chek/input/qr/telebirr";
+import { looksLikeUrl } from "@/chek/input/links";
 import {
   SYNTHETIC_NONCE,
   SYNTHETIC_QR,

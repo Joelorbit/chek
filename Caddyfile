@@ -1,6 +1,6 @@
-{$CHEK_DOMAIN:chek.shees.pro.et} {
+{$CHEK_DOMAIN:sheesh.pro.et} {
 	request_body {
-		max_size 12MB
+		max_size 64KB
 	}
 	reverse_proxy chek:3000 {
 		# Replaces whatever the client sent, so nobody can dodge the rate limits.

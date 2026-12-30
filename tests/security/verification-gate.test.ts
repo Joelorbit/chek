@@ -2,15 +2,16 @@
  * The shared post-parse verification gate (review H1/M4/M5, frontend F2) and
  * the parser fixes that feed it. Ported from poc.mts / misc.mts.
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { Verifier } from "@/lib";
-import { verificationGate } from "@/lib/core/gate";
-import { classifyStatus } from "@/lib/core/status";
-import { parseMoney } from "@/lib/core/money";
-import { MpesaParser } from "@/lib/parsers/mpesa";
-import { CBEParser, CBENewParser } from "@/lib/parsers/cbe";
-import { TelebirrParser } from "@/lib/parsers/telebirr";
-import { EBirrParser } from "@/lib/parsers/ebirr";
+
+import { verificationGate } from "@/chek/gate";
+import { classifyStatus } from "@/chek/text/status";
+import { parseMoney } from "@/chek/text/money";
+import { MpesaParser } from "@/chek/parsers/mpesa";
+import { CBEParser, CBENewParser } from "@/chek/parsers/cbe";
+import { TelebirrParser } from "@/chek/parsers/telebirr";
+import { EBirrParser } from "@/chek/parsers/ebirr";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -137,7 +138,7 @@ describe("parser fixes", () => {
 });
 
 describe("Verifier applies the gate to every bank", () => {
-  const v = new Verifier();
+  const v = { verify };
   const html = (status: string, ref = "TXN123456") =>
     `<table><tr><td>Sender Name</td><td>JOHN</td></tr><tr><td>Receiver Name</td><td>JANE</td></tr>
      <tr><td>Amount</td><td>500 ETB</td></tr><tr><td>Date</td><td>2026-06-19</td></tr>

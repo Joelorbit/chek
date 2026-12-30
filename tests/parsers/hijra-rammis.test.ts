@@ -5,20 +5,21 @@
  * Every value is synthetic; the PDFs are built in the test
  * (tests/fixtures/pdf-receipts/build-pdf.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { HijraParser, checkRefNo, maskPdfAccount, pdfFields, parseTransactionReceipt, readTransactionReceipt, extractPdfLines } from "@/lib/parsers/hijra";
-import { verificationGate } from "@/lib/core/gate";
-import { RammisParser } from "@/lib/parsers/rammis";
-import { getParser } from "@/lib/parsers/registry";
-import { Verifier } from "@/lib";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { buildProbeTargets, matchExpectation } from "@/lib/health";
-import { getBank } from "@/lib/manifest/loader";
-import { canonicalReference } from "@/lib/reference-case";
-import { CERT_EXPIRED_MESSAGE } from "@/lib/http/safe-fetch";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { HijraParser, checkRefNo, maskPdfAccount, pdfFields, parseTransactionReceipt, readTransactionReceipt, extractPdfLines } from "@/chek/parsers/hijra";
+import { verificationGate } from "@/chek/gate";
+import { RammisParser } from "@/chek/parsers/rammis";
+import { getParser } from "@/chek/parsers/registry";
+
+import { isAllowedUrl } from "@/chek/net/hosts";
+
+import { getBank } from "@/chek/banks";
+import { canonicalReference } from "@/chek/input/case";
+import { CERT_EXPIRED_MESSAGE } from "@/chek/net/safe-fetch";
 import { receiptPdf } from "../fixtures/pdf-receipts/build-pdf";
-import "@/lib/parsers";
+import "@/chek/parsers/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -160,7 +161,6 @@ describe("refNo", () => {
       expect(p.responseType).toBe("pdf");
       expect(p.referenceIsOpaqueToken).toBe(false);
       expect(p.referenceIsNumeric).toBe(true);
-      expect(getBank(id)?.status).toBe("live");
       expect(getBank(id)?.beta).toBe(true);
     }
   });
@@ -256,14 +256,14 @@ describe("Transaction Receipt PDF (positional text)", () => {
 describe("Verifier: Hijra and Rammis", () => {
   it("a QR link verifies through the PDF", async () => {
     const calls = stubPdf(hijraPdf());
-    const r = await new Verifier().verify({ bank: "", reference: "https://receipt.hijradigital.com/pdf?refNo=1234567" });
+    const r = await verify({ bank: "", reference: "https://receipt.hijradigital.com/pdf?refNo=1234567" });
     expect(r.ok && r.value.verified).toBe(true);
     expect(calls).toEqual(["https://receipt.hijradigital.com/pdf?refNo=1234567"]);
   });
 
   it("a Rammis receipt whose TNX-REF differs from the refNo is a reference mismatch, not an unreadable PDF", async () => {
     stubPdf(rammisNewPdf("999999"));
-    const r = await new Verifier().verify({ bank: "rammis", reference: "123456" });
+    const r = await verify({ bank: "rammis", reference: "123456" });
     expect(r.ok && r.value.verified).toBe(false);
     if (r.ok) return;
     expect(r.error).toMatchObject({ kind: "EXTRACTION_ERROR", code: "gate:reference" });
@@ -271,13 +271,13 @@ describe("Verifier: Hijra and Rammis", () => {
 
   it("a Rammis receipt printing the refNo zero-padded verifies", async () => {
     stubPdf(rammisNewPdf("000123"));
-    const r = await new Verifier().verify({ bank: "rammis", reference: "123" });
+    const r = await verify({ bank: "rammis", reference: "123" });
     expect(r.ok && r.value.verified).toBe(true);
   });
 
   it("a malformed receipt PDF stays unreadable", async () => {
     stubPdf(hijraPdf({ "Amount:": "0" }));
-    const r = await new Verifier().verify({ bank: "hijra", reference: "1234567" });
+    const r = await verify({ bank: "hijra", reference: "1234567" });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error).toMatchObject({ kind: "EXTRACTION_ERROR", code: "unreadable" });
@@ -285,7 +285,7 @@ describe("Verifier: Hijra and Rammis", () => {
 
   it("an unknown refNo (404, empty body) is not found", async () => {
     stubPdf("", 404, "text/plain");
-    const r = await new Verifier().verify({ bank: "hijra", reference: "1234567" });
+    const r = await verify({ bank: "hijra", reference: "1234567" });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.kind).toBe("EXTRACTION_ERROR");
@@ -296,7 +296,7 @@ describe("Verifier: Hijra and Rammis", () => {
       throw Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("certificate has expired"), { code: "CERT_HAS_EXPIRED" }) });
     });
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await new Verifier().verify({ bank: "rammis", reference: "123456" });
+    const r = await verify({ bank: "rammis", reference: "123456" });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.kind).toBe("ENDPOINT_ERROR");
@@ -307,20 +307,8 @@ describe("Verifier: Hijra and Rammis", () => {
   it("a malformed refNo is rejected before any request", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const r = await new Verifier().verify({ bank: "hijra", reference: "12a" });
+    const r = await verify({ bank: "hijra", reference: "12a" });
     expect(r.ok).toBe(false);
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe("health probe: Hijra and Rammis", () => {
-  it("probes a 12-digit refNo and expects a 404", () => {
-    for (const [id, host] of [["hijra", "receipt.hijradigital.com"], ["rammis", "invoice.rammisbank.et"]]) {
-      const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === id)!;
-      expect(t.skip).toBeUndefined();
-      expect(t.url).toBe(`https://${host}/pdf?refNo=999999999999`);
-      expect(matchExpectation({ status: 404, contentType: "", body: "" }, t.probe!.expect)).toEqual([]);
-      expect(matchExpectation({ status: 200, contentType: "application/pdf", body: "%PDF" }, t.probe!.expect)).not.toEqual([]);
-    }
   });
 });

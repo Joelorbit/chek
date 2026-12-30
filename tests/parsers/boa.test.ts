@@ -2,7 +2,7 @@
  * Tests for BOA JSON parser.
  */
 import { describe, it, expect } from "vitest";
-import { BOAParser } from "@/lib/parsers/boa";
+import { BOAParser } from "@/chek/parsers/boa";
 
 describe("BOAParser", () => {
   const parser = new BOAParser();

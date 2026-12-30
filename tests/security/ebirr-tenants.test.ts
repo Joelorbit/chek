@@ -13,11 +13,11 @@
  * under is kaafimf.
  */
 import { describe, expect, it } from "vitest";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { detectBank, EBIRR_TENANT_PREFIXES } from "@/lib/banks";
-import { TENANT_MAP } from "@/lib/parsers/ebirr";
-import { SIINQEE_TENANTS } from "@/lib/parsers/siinqee";
-import { EBIRR_TENANTS, parseEbirrReference } from "@/lib/security/reference";
+import { detectBankFromUrl } from "@/chek/input/links";
+
+import { TENANT_MAP } from "@/chek/parsers/ebirr";
+import { SIINQEE_TENANTS } from "@/chek/parsers/siinqee";
+import { EBIRR_TENANTS, parseEbirrReference } from "@/chek/input/check";
 
 /** Where url-detector routes each canonical tenant (tenant -> bank id). */
 const ROUTING: Record<string, string> = {
@@ -65,14 +65,5 @@ describe("eBirr tenants", () => {
   it("keeps Siinqee's sub-allowlist inside the canonical set", () => {
     expect(SIINQEE_TENANTS.size).toBeGreaterThan(0);
     for (const tenant of SIINQEE_TENANTS) expect(EBIRR_TENANTS.has(tenant), tenant).toBe(true);
-  });
-
-  it("keeps the OCR tenant-prefix fallback inside the canonical set", () => {
-    // The list is deliberate (only the tenants OCR'd eBirr references carry);
-    // a change to it is a decision, not an accident.
-    expect(EBIRR_TENANT_PREFIXES).toEqual(["nib", "wegagen", "ahadu", "kaafimf"]);
-    for (const tenant of EBIRR_TENANT_PREFIXES) expect(EBIRR_TENANTS.has(tenant), tenant).toBe(true);
-    expect(detectBank("nib/abc123def")).toBe("ebirr");
-    expect(detectBank("kaafimf/abc123def")).toBe("ebirr");
   });
 });

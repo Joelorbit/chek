@@ -5,16 +5,13 @@
  * the QR alone must never produce a verified result. Payloads are synthetic
  * (tests/fixtures/wegagen/records.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { Verifier } from "@/lib";
-import { detectInput } from "@/lib/verify/detect";
-import { WEGAGEN_SHARE_URL, WEGAGEN_NOT_FOUND } from "@/lib/parsers/wegagen";
-import { parseWegagenQr, isWegagenQrPayload, WEGAGEN_QR_MAX_INPUT } from "@/lib/qr/wegagen";
-import { getBank } from "@/lib/manifest/loader";
-import { inputOnlyFormats, isInputOnlyFormat, primaryFormat, selectFormat, supportedFormats } from "@/lib/manifest/formats";
-import { POST as verifyPOST } from "@/app/api/verify/route";
-import { SYNTH_WEGAGEN_ID, SYNTH_WEGAGEN_LINK, SYNTH_WEGAGEN_QR, synthId, synthRef, wegagenRecord } from "../fixtures/wegagen/records";
+
+import { WEGAGEN_SHARE_URL, WEGAGEN_NOT_FOUND } from "@/chek/parsers/wegagen";
+import { parseWegagenQr, isWegagenQrPayload, WEGAGEN_QR_MAX_INPUT } from "@/chek/input/qr/wegagen";
+
+import { SYNTH_WEGAGEN_ID, SYNTH_WEGAGEN_LINK, SYNTH_WEGAGEN_QR, synthRef, wegagenRecord } from "../fixtures/wegagen/records";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -25,13 +22,6 @@ const API = `https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/`;
 
 const json = (body: unknown) => new Response(typeof body === "string" ? body : JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 
-let ip = 0;
-const req = (url: string, body: unknown) =>
-  new NextRequest(`https://chek.shees.pro.et${url}`, {
-    method: "POST",
-    headers: { "content-type": "application/json", "x-real-ip": `10.63.${Math.floor(++ip / 250)}.${ip % 250}` },
-    body: JSON.stringify(body),
-  });
 
 /** Every URL that was fetched, as strings. */
 const fetched = (fetchMock: { mock: { calls: unknown[][] } }) => fetchMock.mock.calls.map((c) => String(c[0]));
@@ -79,64 +69,8 @@ describe("parseWegagenQr", () => {
   });
 });
 
-describe("detectInput: the Wegagen receipt QR", () => {
-  it("becomes the share id, Wegagen, ready to check", () => {
-    const d = detectInput(SYNTH_WEGAGEN_QR);
-    expect(d.kind).toBe("wegagenQr");
-    expect(d.value).toBe(SYNTH_WEGAGEN_ID);
-    expect(d.bank?.code).toBe("wegagen");
-    expect(d.candidates.map((b) => b.code)).toEqual(["wegagen"]);
-    expect(d.format?.id).toBe("wegagen-share-link");
-    expect(d.needsAccount).toBe(false);
-    expect(d.needsPhone).toBe(false);
-    expect(d.browserFirst).toBe(false);
-    expect(d.beta).toBe(true);
-    expect(d.overridden).toBe(false);
-  });
-
-  it("is the same check as pasting the share link", () => {
-    const fromQr = detectInput(SYNTH_WEGAGEN_QR, { lockedBank: "wegagen" });
-    const typed = detectInput(SYNTH_WEGAGEN_LINK, { lockedBank: "wegagen" });
-    expect(fromQr.bank?.code).toBe(typed.bank?.code);
-    expect(fromQr.value).toBe(typed.urlReference);
-    expect(fromQr.format?.id).toBe(typed.format?.id);
-    expect(fromQr.needsAccount).toBe(typed.needsAccount);
-    expect(fromQr.browserFirst).toBe(typed.browserFirst);
-  });
-
-  it("names its own bank: on another bank's page it is reported, not re-routed", () => {
-    expect(detectInput(SYNTH_WEGAGEN_QR, { lockedBank: "telebirr" }).bank?.code).toBe("wegagen");
-    expect(detectInput(SYNTH_WEGAGEN_QR, { overrideBank: "cbe" }).bank?.code).toBe("wegagen");
-  });
-
-  it("precedence: the prose before BOA QR and links; plain input unchanged", () => {
-    expect(detectInput(Buffer.alloc(96, 7).toString("base64")).kind).toBe("boaQr");
-    expect(detectInput(SYNTH_WEGAGEN_QR).kind).toBe("wegagenQr");
-    expect(detectInput(SYNTH_WEGAGEN_LINK).kind).toBe("url");
-    expect(detectInput(SYNTH_WEGAGEN_ID).kind).toBe("reference");
-    expect(detectInput("").kind).toBe("empty");
-  });
-
-  it("never hands the prose on: only the share id becomes the value", () => {
-    const d = detectInput(SYNTH_WEGAGEN_QR);
-    expect(d.value).toBe(SYNTH_WEGAGEN_ID);
-    expect(d.value).not.toContain("TEST PAYER");
-    expect(d.value).not.toContain("1,250.00");
-    // The names and the amount are what the QR happens to carry, not inputs.
-    expect(SYNTH_WEGAGEN_QR).toContain("TEST PAYER");
-    expect(SYNTH_WEGAGEN_QR).toContain("1,250.00");
-  });
-
-  it("text without a share link is not a Wegagen QR", () => {
-    const broken = SYNTH_WEGAGEN_QR.replace(SYNTH_WEGAGEN_ID, SYNTH_WEGAGEN_ID.slice(0, 23));
-    const d = detectInput(broken);
-    expect(d.kind).not.toBe("wegagenQr");
-    expect(d.bank?.code).not.toBe("wegagen");
-  });
-});
-
 describe("Verifier: qrData", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   it("looks the decoded share id up at Wegagen's own endpoint", async () => {
     const fetchMock = vi.fn(async () => json(wegagenRecord("SAMPLE1")));
@@ -177,7 +111,7 @@ describe("Verifier: qrData", () => {
       expect(r.ok).toBe(false);
       if (!r.ok) {
         expect(r.error.kind).toBe("MISSING_INPUT");
-        if (r.error.kind === "MISSING_INPUT") expect(r.error.message).toMatch(/Wegagen receipt/);
+        if (r.error.kind === "MISSING_INPUT") expect(r.error.message).toMatch(/belongs to Wegagen/);
       }
     }
     expect(fetchMock).not.toHaveBeenCalled();
@@ -190,57 +124,5 @@ describe("Verifier: qrData", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("REF_ERROR");
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-});
-
-describe("API: qrData", () => {
-  it("POST /api/verify: a Wegagen QR with no bank verifies through the share id", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => json(wegagenRecord("SAMPLE1"))));
-    const res = await verifyPOST(req("/api/verify", { qrData: SYNTH_WEGAGEN_QR }));
-    const body = await res.json();
-    expect(res.status).toBe(200);
-    expect(body).toMatchObject({ success: true, verified: true, bankCode: "wegagen", reference: synthRef("SAMPLE1") });
-    expect(body.sourceUrl).toBe(SYNTH_WEGAGEN_LINK);
-    // The prose is never echoed as a reference.
-    expect(body.reference).not.toContain("Transferred");
-  });
-
-  it("POST /api/verify: a Wegagen QR for the wrong bank is a 400", async () => {
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    const res = await verifyPOST(req("/api/verify", { bank: "cbe", qrData: SYNTH_WEGAGEN_QR }));
-    expect(res.status).toBe(400);
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("POST /api/verify: no such transaction is 422, never verified", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => json(WEGAGEN_NOT_FOUND)));
-    const res = await verifyPOST(req("/api/verify", { qrData: SYNTH_WEGAGEN_QR.replace(SYNTH_WEGAGEN_ID, synthId("MISSQR01")) }));
-    expect(res.status).toBe(422);
-    const body = await res.json();
-    expect(body.success).toBe(false);
-    expect(body.verified).toBeUndefined();
-  });
-});
-
-describe("manifest: input-only formats", () => {
-  const wegagen = getBank("wegagen")!;
-
-  it("the receipt QR is input-only, via the share link, never fetched", () => {
-    const qr = wegagen.formats!.find((f) => f.id === "wegagen-receipt-qr")!;
-    expect(isInputOnlyFormat(qr)).toBe(true);
-    expect(qr.via).toBe("wegagen-share-link");
-    expect(qr.parser).toBeUndefined();
-    expect(qr.endpoint).toBeUndefined();
-    expect(qr.linkHosts).toBeUndefined();
-    expect(qr.inputs.map((i) => i.name)).toEqual(["qr"]);
-    expect(supportedFormats(wegagen).map((f) => f.id)).toEqual(["wegagen-share-link"]);
-    expect(primaryFormat(wegagen)?.id).toBe("wegagen-share-link");
-    expect(inputOnlyFormats(wegagen).map((f) => f.id)).toEqual(["wegagen-receipt-qr"]);
-    expect(selectFormat(wegagen, { reference: SYNTH_WEGAGEN_ID })).toMatchObject({ ok: true, format: { id: "wegagen-share-link" } });
-  });
-
-  it("the endpoint change that brought the share link in is dated", () => {
-    expect(wegagen.endpointHistory?.some((e) => e.formatId === "wegagen-share-link")).toBe(true);
   });
 });

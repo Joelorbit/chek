@@ -1,12 +1,13 @@
+import { getAllBanks } from "@/chek/banks";
 import { describe, expect, it } from "vitest";
-import { EBirrParser } from "@/lib/parsers/ebirr";
-import { KaafiParser } from "@/lib/parsers/kaafi";
+import { EBirrParser } from "@/chek/parsers/ebirr";
+import { KaafiParser } from "@/chek/parsers/kaafi";
 import { SYNTH_KAAFI_LINK, SYNTH_KAAFI_RECEIPT_NO, kaafiPage } from "../fixtures/kaafi/receipt";
-import { getAllBanks } from "@/lib";
-import type { Receipt } from "@/lib/core/types";
-import { checkPaid, parseOrder, receiptIdOf, toCents, type Order } from "@/lib/pay/paid";
-import { parseBankDate } from "@/lib/pay/date";
-import { compareAccount, matchReceiver, normalizeName } from "@/lib/pay/receiver";
+
+import type { Receipt } from "@/chek/types";
+import { checkPaid, parseOrder, receiptIdOf, toCents, type Order } from "@/chek/order/paid";
+import { parseBankDate } from "@/chek/order/date";
+import { compareAccount, matchReceiver, normalizeName } from "@/chek/order/receiver";
 
 const NOW = Date.parse("2026-10-03T12:00:00+03:00");
 const receipt = (over: Partial<Receipt> = {}): Receipt => ({

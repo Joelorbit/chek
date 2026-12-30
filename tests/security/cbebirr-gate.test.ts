@@ -4,18 +4,20 @@
  * bytes, no 4xx retries) and its result goes through the shared gate. The
  * PDF here is the synthetic fixture laid out like the real receipts.
  */
+import { verify } from "@/chek/verify";
+import { errorToHttpStatus } from "@/chek/types";
+import { CBEBIRR_EMPTY_SHELL_MESSAGE } from "@/chek/read";
 import { describe, it, expect, afterEach, vi } from "vitest";
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Verifier, errorToHttpStatus } from "@/lib";
-import { CBEBIRR_EMPTY_SHELL_MESSAGE } from "@/lib/core/verifier";
-import { CBEBirrParser } from "@/lib/parsers/cbebirr";
-import { allowedHosts, isAllowedUrl } from "@/lib/security/hosts";
-import { MAX_PDF_BYTES, MAX_TEXT_BYTES } from "@/lib/http/safe-fetch";
-import { getBank } from "@/lib/manifest/loader";
+
+import { CBEBirrParser } from "@/chek/parsers/cbebirr";
+import { allowedHosts, isAllowedUrl } from "@/chek/net/hosts";
+import { MAX_PDF_BYTES, MAX_TEXT_BYTES } from "@/chek/net/safe-fetch";
+import { getBank } from "@/chek/banks";
 import { buildSyntheticCbeBirrPdf } from "../fixtures/cbebirr/synthetic-receipt";
-import "@/lib/parsers";
+import "@/chek/parsers/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -81,14 +83,13 @@ const pdfResponse = (body: Buffer) =>
 describe("CBE Birr through parseResponse and the gate", () => {
   it("is live and labelled beta in the manifest", () => {
     const b = getBank("cbebirr");
-    expect(b?.status).toBe("live");
     expect(b?.beta).toBe(true);
   });
 
   it("verifies a receipt PDF laid out like the real ones, with phones masked", async () => {
     const fetchMock = vi.fn(async () => pdfResponse(buildSyntheticCbeBirrPdf()));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" });
+    const r = await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.value).toMatchObject({
@@ -108,21 +109,21 @@ describe("CBE Birr through parseResponse and the gate", () => {
 
   it("the gate rejects a receipt PDF for a different receipt number or a failed transfer", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => pdfResponse(buildSyntheticCbeBirrPdf({ receiptNumber: "DTS41AB2C91" }))));
-    expect((await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" })).ok).toBe(false);
+    expect((await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" })).ok).toBe(false);
     vi.stubGlobal("fetch", vi.fn(async () => pdfResponse(buildSyntheticCbeBirrPdf({ status: "Failed" }))));
-    expect((await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" })).ok).toBe(false);
+    expect((await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" })).ok).toBe(false);
   });
 
   it("a PDF that is not a readable receipt is an extraction error, not a verification", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => pdfResponse(Buffer.from("%PDF-1.4 broken"))));
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" });
+    const r = await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911004321" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("EXTRACTION_ERROR");
   });
 
   it("verifies a genuine HTML receipt", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => html(receipt())));
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
+    const r = await verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.value.verified).toBe(true);
@@ -133,14 +134,14 @@ describe("CBE Birr through parseResponse and the gate", () => {
 
   it("the gate rejects a receipt number that is not the one requested", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => html(receipt({ receipt: "CHK9999999" }))));
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
+    const r = await verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
     expect(r.ok).toBe(false);
   });
 
   it("the gate rejects a failed or reversed transaction", async () => {
     for (const status of ["Failed", "Reversed", "Pending"]) {
       vi.stubGlobal("fetch", vi.fn(async () => html(receipt({ status }))));
-      const r = await new Verifier().verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
+      const r = await verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
       expect(r.ok, status).toBe(false);
     }
   });
@@ -150,7 +151,7 @@ describe("CBE Birr through parseResponse and the gate", () => {
     // looks the same as a fake: "could not confirm", with a hint to check.
     for (const body of [SHELL, readFileSync(join(__dirname, "../fixtures/cbebirr/empty-shell.html"), "utf8")]) {
       vi.stubGlobal("fetch", vi.fn(async () => html(body)));
-      const r = await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911223344" });
+      const r = await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0911223344" });
       expect(r.ok).toBe(false);
       if (r.ok) continue;
       expect(r.error.kind).toBe("ENDPOINT_ERROR");
@@ -165,7 +166,7 @@ describe("CBE Birr through parseResponse and the gate", () => {
   it("sends the phone as 251XXXXXXXXX whatever form it was typed in", async () => {
     const fetchMock = vi.fn(async () => html(receipt({ receipt: "DTS41AB2C90" })));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "+251 711 223 344" });
+    const r = await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "+251 711 223 344" });
     expect(r.ok).toBe(true);
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe("https://cbepay1.cbe.com.et/aureceipt?TID=DTS41AB2C90&PH=251711223344");
   });
@@ -173,7 +174,7 @@ describe("CBE Birr through parseResponse and the gate", () => {
   it("refuses a phone that is not an Ethiopian mobile number before any fetch", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0811223344" });
+    const r = await verify({ bank: "cbebirr", reference: "DTS41AB2C90", phoneNumber: "0811223344" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("MISSING_INPUT");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -182,7 +183,7 @@ describe("CBE Birr through parseResponse and the gate", () => {
   it("a 4xx is answered once, never retried", async () => {
     const fetchMock = vi.fn(async () => html("nope", 403));
     vi.stubGlobal("fetch", fetchMock);
-    const r = await new Verifier().verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
+    const r = await verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: PHONE });
     expect(r.ok).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -190,7 +191,7 @@ describe("CBE Birr through parseResponse and the gate", () => {
   it("bad references and phones never reach the network", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    const v = new Verifier();
+    const v = { verify };
     expect((await v.verify({ bank: "cbebirr", reference: "CHK/../x", phoneNumber: PHONE })).ok).toBe(false);
     expect((await v.verify({ bank: "cbebirr", reference: "CHK0000002", phoneNumber: "12&x=1" })).ok).toBe(false);
     expect(fetchMock).not.toHaveBeenCalled();

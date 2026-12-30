@@ -1,0 +1,159 @@
+/** Awash Bank parser. */
+import { BaseParser } from "./base";
+import type { ParsedReceipt } from "../types";
+import { removeScriptsAndStyles, TAG_RE } from "../text/html";
+
+function htmlToText(html: string): string[] {
+  return removeScriptsAndStyles(html)
+    // A line break the payer typed in the reason must not start a new row.
+    .replace(/[\r\n]+/g, " ")
+    .replace(TAG_RE, "\n")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+}
+
+function findValue(lines: string[], label: string, startIndex = 0): string | undefined {
+  const lowerLabel = label.toLowerCase();
+
+  // First pass: prefer exact label lines (label only or label + colon/equals).
+  for (let i = startIndex; i < lines.length; i++) {
+    const line = lines[i].trim().toLowerCase();
+    if (line === lowerLabel || line === `${lowerLabel}:` || line === `${lowerLabel}=`) {
+      // Same line: value is on the next line(s)
+      if (i + 1 < lines.length) {
+        let j = i + 1;
+        if (lines[j] === ":" && j + 1 < lines.length) j++;
+        return lines[j];
+      }
+    }
+  }
+
+  // Second pass: accept a line containing the label followed by a delimiter and value.
+  for (let i = startIndex; i < lines.length; i++) {
+    if (lines[i].toLowerCase().includes(lowerLabel)) {
+      const sameLineMatch = lines[i].match(new RegExp(`${label}\\s*[:=]\\s*(.+)$`, "i"));
+      if (sameLineMatch) return sameLineMatch[1].trim();
+    }
+  }
+
+  // Third pass: accept a line containing the label and a value on the next line.
+  // Skip common compound labels like "Merchant Payment" when looking for "Merchant".
+  for (let i = startIndex; i < lines.length; i++) {
+    if (lines[i].toLowerCase().includes(lowerLabel)) {
+      // Reject compound lines where the label is followed by other words without a delimiter
+      const remainder = lines[i].replace(new RegExp(`^.*?${label}`, "i"), "").trim().toLowerCase();
+      if (remainder && !remainder.startsWith(":")) continue;
+
+      if (i + 1 < lines.length) {
+        let j = i + 1;
+        if (lines[j] === ":" && j + 1 < lines.length) j++;
+        return lines[j];
+      }
+    }
+  }
+
+  return undefined;
+}
+
+
+/** The lines without the reason row's own text (its label stays). */
+function withoutReason(lines: string[]): string[] {
+  const at = lines.findIndex((l) => /^reason\s*[:=]?$/i.test(l.trim()));
+  let value = -1;
+  if (at !== -1) value = lines[at + 1]?.trim() === ":" ? at + 2 : at + 1;
+  // An empty reason: the next line is already the next row's label.
+  if (lines[value + 1]?.trim() === ":") value = -1;
+  return lines.filter((l, i) => i !== value && !/^reason\s*[:=]\s*\S/i.test(l.trim()));
+}
+
+export class AwashParser extends BaseParser {
+  readonly bankId = "awash";
+  readonly bankName = "Awash Bank";
+  readonly responseType = "html" as const;
+  // The link carries a share token; the receipt prints a numeric Transaction
+  // ID, so the returned reference can never equal the requested one.
+  readonly referenceIsOpaqueToken = true;
+
+  buildUrl(ref: string, _account?: string, _phone?: string): string {
+    return `https://awashpay.awashbank.com:8225/-${encodeURIComponent(ref)}`;
+  }
+
+  parse(data: string | Buffer, _contentType: string): ParsedReceipt {
+    const raw = data.toString();
+
+    if (raw.includes("Invalid receipt id") || raw.toLowerCase().includes("invalid receipt")) {
+      return { verified: false, raw: raw.slice(0, 500) };
+    }
+
+    const allLines = htmlToText(raw);
+    const text = allLines.join("\n");
+    const reason = findValue(allLines, "Reason");
+    // The payer types the reason. It is taken out before any other field is
+    // looked up, so "Receiver Name: ..." in it can never be read as the receiver.
+    const lines = withoutReason(allLines);
+
+    // Sender info can appear under "Customer Name" in the company section
+    // or explicitly under "Sender Name" in the transaction section.
+    const senderName = findValue(lines, "Sender Name") || findValue(lines, "Customer Name");
+    const senderAccount =
+      findValue(lines, "Sender Account") ||
+      findValue(lines, "Source Account") ||
+      findValue(lines, "Account No");
+
+    // Receiver info varies by transaction type: - Send To Bank / Send Money: Receiver Name / Receiver
+    // Account - IPS Bank Transfer.
+    const receiverName =
+      findValue(lines, "Receiver Name") ||
+      findValue(lines, "Beneficiary name") ||
+      findValue(lines, "Merchant") ||
+      findValue(lines, "Recipient");
+    const receiverAccount =
+      findValue(lines, "Receiver Account") ||
+      findValue(lines, "Beneficiary Account") ||
+      findValue(lines, "Till Number") ||
+      findValue(lines, "Recipient") ||
+      findValue(lines, "Phone Number");
+
+    const transactionType =
+      findValue(lines, "Transaction Type") || findValue(lines, "Transaction type");
+    const branch = findValue(lines, "Branch");
+    const transactionId = findValue(lines, "Transaction ID");
+
+    const date = findValue(lines, "Transaction Date") || findValue(lines, "Transaction Time");
+
+    let amount: number | undefined;
+    const amountStr = findValue(lines, "Amount");
+    if (amountStr) {
+      const m = amountStr.replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+      if (m) amount = parseFloat(m[1]);
+    }
+
+    const verified =
+      !!senderName &&
+      !!senderAccount &&
+      (!!receiverName || !!receiverAccount) &&
+      amount !== undefined &&
+      !!date;
+
+    return {
+      verified,
+      reference: transactionId,
+      senderName,
+      senderAccount,
+      receiverName,
+      receiverAccount,
+      amount,
+      currency: "ETB",
+      date,
+      branch,
+      reason,
+      transactionType,
+      raw: text.slice(0, 1500),
+    };
+  }
+}

@@ -2,7 +2,7 @@
  * Tests for error types and helpers.
  */
 import { describe, it, expect } from "vitest";
-import { ok, err, errorToHttpStatus, errorToMessage } from "@/lib/core/types";
+import { ok, err, errorToHttpStatus, errorToMessage } from "@/chek/types";
 
 describe("Result type", () => {
   it("ok creates a success result", () => {
@@ -49,14 +49,12 @@ describe("errorToHttpStatus", () => {
 });
 
 describe("errorToMessage", () => {
-  it("formats BANK_NOT_SUPPORTED with suggestion", () => {
+  it("names the unknown bank", () => {
     const msg = errorToMessage({
       kind: "BANK_NOT_SUPPORTED",
       bank: "cbe",
-      suggestion: "cbe",
     });
-    expect(msg).toContain("Unsupported bank: cbe");
-    expect(msg).toContain("Did you mean");
+    expect(msg).toContain('"cbe"');
   });
 
   it("formats MISSING_INPUT", () => {

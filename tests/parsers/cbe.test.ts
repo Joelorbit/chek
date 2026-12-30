@@ -1,10 +1,11 @@
 /**
  * Tests for CBE PDF text parser and CBE new API JSON parser.
  */
+import { verify } from "@/chek/verify";
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { Verifier } from "@/lib";
-import { CBEParser, CBENewParser, CBE_NOT_RETURNED, CBE_NOT_SETTLED, cbeCouldNotRetrieve, cbeSettled } from "@/lib/parsers/cbe";
-import { classifyStatus } from "@/lib/core/status";
+
+import { CBEParser, CBENewParser, CBE_NOT_RETURNED, CBE_NOT_SETTLED, cbeCouldNotRetrieve, cbeSettled } from "@/chek/parsers/cbe";
+import { classifyStatus } from "@/chek/text/status";
 
 describe("CBEParser", () => {
   const parser = new CBEParser();
@@ -216,7 +217,7 @@ describe("CBE receipt links against CBE's receipt JSON", () => {
     vi.stubGlobal("fetch", fn);
     return fn;
   };
-  const check = (link: string) => new Verifier().verify({ bank: "cbe", reference: link });
+  const check = (link: string) => verify({ bank: "cbe", reference: link });
 
   it("verifies a share link through the new address", async () => {
     const fn = stub([200, cbeReceipt()]);

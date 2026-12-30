@@ -1,83 +1,78 @@
+<p align="center"><a href="https://sheesh.pro.et"><img src="docs/chek.png" alt="chek: a receipt coming out of a printer, stamped Real" width="720"></a></p>
+
 # chek
 
-Checks Ethiopian bank and wallet receipts with the bank that issued them. TypeScript, no database.
+Is this payment real? Give chek an Ethiopian bank or wallet receipt. It asks the bank itself and tells you.
 
-Based on [cheki](https://github.com/1RB/cheki) by 1RB (MIT).
+Use it at **[sheesh.pro.et](https://sheesh.pro.et)**, or call it from your own shop. No key, no sign-up, no database.
 
-Free, no signup, no API key. **18 live banks**, 13 in research.
-
-## Accept a payment
+## In your code
 
 ```js
-const res = await fetch("https://chek.shees.pro.et/api/verify", {
+const res = await fetch("https://sheesh.pro.et/api/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    bank: "cbe",
-    reference: linkFromCustomer,
+    receipt: "what your customer sent", // a link, a reference or QR text
     order: {
-      amount: 1250.5,                      // from your database
-      after: "2026-12-30T09:00:00+03:00",  // when the order was created
-      to: { name: "TIGIST ALEMU", account: "1000000006171" }, // your account
+      amount: 1250,
+      after: "2026-12-30T14:00:00+03:00", // when the order was made
+      to: { name: "Your shop", account: "1000123456789" },
     },
   }),
 });
 const { paid, problems, receiptId } = await res.json();
-
-if (paid) await savePayment(receiptId); // UNIQUE column: throws if already used
-else console.log(problems);             // ["wrong_amount"]
 ```
 
-- **Release goods only on `paid: true`.** `verified: true` alone means the receipt is real, not that it pays you.
-- **Save `receiptId` in a UNIQUE column.** chek has no database, so only your side can know a receipt was already used.
-- Call it from your server. Take the amount, time and account from your own records, never from the customer.
-- A transfer between two banks can have a receipt at each bank, with different ids. For each of your accounts, accept receipts from one side only.
-- Telebirr and M-Pesa answer only Ethiopian networks: host chek in Ethiopia to check them.
+`paid` is true only when the bank confirms a finished payment of that exact amount, in birr, to your name and account, made after the order. Otherwise `problems` says why.
 
-Only want to know whether a receipt is real? Leave `order` out. Every endpoint and field is in `/docs`.
+**With real money:**
+
+1. Call it from your server, never from the customer's browser.
+2. Trust `paid`, not `verified`. A receipt can be real and still belong to another order.
+3. Save `receiptId` in a UNIQUE column when you mark the order paid. chek stores nothing, so only you can see a receipt being used twice.
+
+Everything else is in the [docs](https://sheesh.pro.et/docs).
+
+## Banks
+
+| State | Banks |
+| --- | --- |
+| Read from many receipts | CBE, Telebirr, BOA, Dashen, Awash, eBirr |
+| New, look at the answer yourself | M-Pesa, Zemen, CBE Birr, Siinqee, Wegagen, KAAFI, Abay, Amhara, Bunna, ZamZam, Hijra, Rammis |
+
+## How it works
+
+```
+receipt ─ input/ ─ which bank, which reference
+             │
+          verify.ts ─ parsers/ ─ asks the bank, on its own address only
+             │            └ relay.ts, for banks that only answer inside Ethiopia
+          read.ts ─ gate.ts ─ is it a finished payment, with this reference?
+             │
+          order/ ─ does it pay for this order?
+             │
+          { paid, problems, receiptId }
+```
+
+- A link is only read for the reference inside it. chek never opens an address a customer sent.
+- Anything unclear is a no. A bank that does not answer is `unreachable`, never `paid`.
+- The engine is `src/chek`, the page is `src/ui`, and every bank is an entry in `src/chek/banks.json` with a reader in `src/chek/parsers`.
 
 ## Run it
 
-Needs Node.js 24 or newer.
+Needs Node 24.
 
 ```sh
-npm ci --ignore-scripts
-npm run dev            # http://localhost:3000
-```
-
-### Deploy with Docker
-
-```sh
-# point chek.shees.pro.et at this server, then
-docker compose up -d --build
-```
-
-Caddy gets the HTTPS certificate. chek itself has no open port, because its rate limits trust the address Caddy reports.
-
-## Security
-
-- chek only ever connects to the bank hosts in `src/lib/manifest/banks.json`, over checked TLS, with redirects and private addresses refused.
-- Receipts whose note imitates a label ("Transferred Amount 5,000 ETB") are refused; `tests/security/label-injection.test.ts` attacks every text parser this way. cheki 1.6.0 is open to this for CBE's older PDF and Dashen.
-- The certificates of Hijra and Rammis had expired and are pinned by key until 2027-03-01. After that those two fail closed until the pins in `src/lib/http/cert-pin.ts` are reviewed.
-
-Report problems privately through GitHub security advisories.
-
-## Develop
-
-```sh
+npm install
+npm run dev     # http://localhost:3000
 npm test
-npm run typecheck
-npm run lint
-npm run health-check -- --dry-run   # asks every bank with a fake reference
-npm run cli -- verify cbe <receipt link>
 ```
 
-| Path | What |
-| --- | --- |
-| `src/lib/parsers` | one reader per bank |
-| `src/lib/manifest/banks.json` | every bank, host and format |
-| `sdks`, `python` | clients for TypeScript, Python, Go, PHP and Dart (install from this repository; not on the registries) |
+Or `docker compose up -d --build` on a server your domain points at.
+
+Putting it online, DNS, and why Telebirr and M-Pesa need a machine in Ethiopia: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+[MIT](LICENSE). Not run by, or connected to, any bank.

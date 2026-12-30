@@ -3,23 +3,18 @@
  * masking of the full account number, and the verify / receipt / health
  * paths around them. All data is synthetic (tests/fixtures/zamzam/records.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { ZamZamParser, maskAccount, checkZamzamId } from "@/lib/parsers/zamzam";
-import { getParser } from "@/lib/parsers/registry";
-import { Verifier } from "@/lib";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { safeFetch } from "@/lib/http/safe-fetch";
-import { verificationGate } from "@/lib/core/gate";
-import { buildProbeTargets, matchExpectation } from "@/lib/health";
-import { detectInput } from "@/lib/verify/detect";
-import { getBank } from "@/lib/manifest/loader";
-import { verificationCacheKey } from "@/lib/receipt-cache";
-import { GET as receiptGET } from "@/app/api/receipt/route";
-import { POST as verifyPOST } from "@/app/api/verify/route";
-import { POST as batchPOST } from "@/app/api/verify/batch/route";
-import "@/lib/parsers";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { ZamZamParser, maskAccount, checkZamzamId } from "@/chek/parsers/zamzam";
+import { getParser } from "@/chek/parsers/registry";
+
+import { isAllowedUrl } from "@/chek/net/hosts";
+import { safeFetch } from "@/chek/net/safe-fetch";
+import { verificationGate } from "@/chek/gate";
+
+
+import "@/chek/parsers/index";
 import {
   SYNTH_ZAMZAM_ACCOUNT,
   SYNTH_ZAMZAM_ACCOUNT_MASKED,
@@ -39,11 +34,6 @@ afterEach(() => {
 const API = "https://receipt-backend.zamzambank.com.et/api/v1/invoice/";
 const BASIC = `Basic ${Buffer.from("zzbmob:zzb@12#2024").toString("base64")}`;
 
-let ipCounter = 0;
-function freshIp(): Record<string, string> {
-  ipCounter++;
-  return { "x-forwarded-for": `10.77.${Math.floor(ipCounter / 250)}.${ipCounter % 250}` };
-}
 
 /** fetch stub answering every request with `body`, recording URL + headers. */
 function stubFetch(body: string, status = 200) {
@@ -204,7 +194,7 @@ describe("ZamZamParser.parseRecord", () => {
 describe("Verifier: ZamZam", () => {
   it("a link verifies against the backend with the Basic header; sourceUrl is the public page", async () => {
     const calls = stubFetch(json(SYNTH_ZAMZAM_DEBIT));
-    const r = await new Verifier().verify({ bank: "", reference: `${SYNTH_ZAMZAM_LINK}/?x=1` });
+    const r = await verify({ bank: "", reference: `${SYNTH_ZAMZAM_LINK}/?x=1` });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(calls).toHaveLength(1);
@@ -227,13 +217,13 @@ describe("Verifier: ZamZam", () => {
 
   it("a bare id works when the bank is ZamZam", async () => {
     stubFetch(json(SYNTH_ZAMZAM_DEBIT));
-    const r = await new Verifier().verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
+    const r = await verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
     expect(r.ok && r.value.verified).toBe(true);
   });
 
   it("a null body is not found (verified false, no receipt)", async () => {
     stubFetch("null");
-    const r = await new Verifier().verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
+    const r = await verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(r.error.kind).toBe("EXTRACTION_ERROR");
@@ -242,7 +232,7 @@ describe("Verifier: ZamZam", () => {
 
   it("a record for another id is rejected", async () => {
     stubFetch(json({ ...SYNTH_ZAMZAM_DEBIT, id: 87654321 }));
-    const r = await new Verifier().verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
+    const r = await verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
     expect(r.ok).toBe(false);
   });
 
@@ -255,7 +245,7 @@ describe("Verifier: ZamZam", () => {
       { bank: "zamzam", reference: "12345678-12345690" },
       { bank: "zamzam", reference: "1234567890123" },
     ]) {
-      const r = await new Verifier().verify(input);
+      const r = await verify(input);
       expect(r.ok, input.reference).toBe(false);
       if (!r.ok) expect(r.error.kind, input.reference).toBe("REF_ERROR");
     }
@@ -264,96 +254,9 @@ describe("Verifier: ZamZam", () => {
 
   it("a 401 (credential rejected) is an endpoint error, not a verdict on the receipt", async () => {
     stubFetch("", 401);
-    const r = await new Verifier().verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
+    const r = await verify({ bank: "zamzam", reference: SYNTH_ZAMZAM_ID });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error.kind).toBe("ENDPOINT_ERROR");
-  });
-
-  it("a bare id without a bank is not guessed as ZamZam", () => {
-    expect(getBank("zamzam")?.refPattern).toBeUndefined();
-    const d = detectInput(SYNTH_ZAMZAM_ID);
-    expect(d.bank?.code).not.toBe("zamzam");
-    expect(d.candidates.map((b) => b.code)).not.toContain("zamzam");
-  });
-});
-
-describe("UI detection: ZamZam", () => {
-  it("a link is detected as ZamZam with its id; beta is flagged", () => {
-    const d = detectInput(SYNTH_ZAMZAM_LINK);
-    expect(d).toMatchObject({ kind: "url", urlReference: SYNTH_ZAMZAM_ID, needsAccount: false, needsPhone: false, beta: true });
-    expect(d.bank?.code).toBe("zamzam");
-    expect(d.betaNote).toMatch(/inferred/);
-  });
-
-  it("a bare id goes to ZamZam when the user picks it", () => {
-    const d = detectInput(SYNTH_ZAMZAM_ID, { overrideBank: "zamzam" });
-    expect(d).toMatchObject({ kind: "reference", needsAccount: false, needsPhone: false, overridden: true });
-    expect(d.bank?.code).toBe("zamzam");
-  });
-});
-
-describe("routes: ZamZam", () => {
-  it("POST /api/verify: masked account in the response and the cache, no credential", async () => {
-    stubFetch(json(SYNTH_ZAMZAM_CREDIT));
-    const ref = "https://receipt.zamzambank.com.et/receipt/12345679";
-    const req = () =>
-      new NextRequest("https://chek.shees.pro.et/api/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ reference: ref }),
-      });
-    const first = await verifyPOST(req());
-    expect(first.status).toBe(200);
-    const a = await first.json();
-    expect(a).toMatchObject({ success: true, verified: true, receiverAccount: SYNTH_ZAMZAM_ACCOUNT_MASKED, sourceUrl: ref });
-    const second = await verifyPOST(req());
-    expect(second.headers.get("x-chek-cache")).toBe("hit");
-    const b = await second.json();
-    for (const body of [a, b]) {
-      const text = JSON.stringify(body);
-      expect(text).not.toContain(SYNTH_ZAMZAM_ACCOUNT);
-      expect(text).not.toMatch(/zzbmob|zzb@|Basic /);
-    }
-    // A link and its bare id share one cache entry.
-    expect(verificationCacheKey({ reference: ref })).toBe(verificationCacheKey({ bank: "zamzam", reference: "12345679" }));
-  });
-
-  it("POST /api/verify/batch checks ZamZam links like single checks", async () => {
-    stubFetch("null");
-    const r = await batchPOST(
-      new NextRequest("https://chek.shees.pro.et/api/verify/batch", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ receipts: [{ reference: "https://receipt.zamzambank.com.et/receipt/99999990" }] }),
-      })
-    );
-    const body = await r.json();
-    expect(JSON.stringify(body)).toMatch(/no receipt with this id/);
-    expect(JSON.stringify(body)).not.toMatch(/"verified":true/);
-  });
-
-  it("GET /api/receipt redirects to the public receipt page and validates the id", async () => {
-    const fetchSpy = vi.fn();
-    vi.stubGlobal("fetch", fetchSpy);
-    const ok = await receiptGET(new NextRequest(`https://chek.shees.pro.et/api/receipt?bank=zamzam&reference=${SYNTH_ZAMZAM_ID}`, { headers: freshIp() }));
-    expect(ok.status).toBe(302);
-    expect(ok.headers.get("location")).toBe(SYNTH_ZAMZAM_LINK);
-    const bad = await receiptGET(new NextRequest("https://chek.shees.pro.et/api/receipt?bank=zamzam&reference=abc", { headers: freshIp() }));
-    expect(bad.status).toBe(400);
-    expect(fetchSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe("health probe: ZamZam", () => {
-  it("probes an id far past the issued range, with the parser's header", () => {
-    const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "zamzam")!;
-    expect(t.url).toBe(`${API}999999999999`);
-    expect(t.headers?.Authorization).toBe(BASIC);
-    expect(t.probe?.expect).toMatchObject({ status: 200, contentType: "json", bodyIs: "null" });
-    const ok = { status: 200, contentType: "application/json", body: "null" };
-    expect(matchExpectation(ok, t.probe!.expect)).toEqual([]);
-    // A real record (it also contains null values) is not the expected shape.
-    expect(matchExpectation({ ...ok, body: json(SYNTH_ZAMZAM_DEBIT) }, t.probe!.expect)).not.toEqual([]);
   });
 });
 

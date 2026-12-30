@@ -4,7 +4,7 @@
  * Never put a real payload here: a real token resolves to a real person's
  * receipt.
  */
-import { DASHEN_QR_KEY_HEX, DASHEN_QR_PREFIX } from "@/lib/qr/dashen";
+import { DASHEN_QR_KEY_HEX, DASHEN_QR_PREFIX } from "@/chek/input/qr/dashen";
 
 /** The fake FT Ref used across the tests and docs. */
 export const SYNTHETIC_REF = "B22WDTI00SAMPLE1";

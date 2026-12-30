@@ -4,14 +4,15 @@
  * misc.mts): each input below used to make chek fetch an attacker URL and
  * report the page as verified.
  */
+import { verify } from "@/chek/verify";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from "vitest";
-import { Verifier } from "@/lib";
-import { detectBankFromUrl, isUrl, looksLikeUrl } from "@/lib/adapters/url-detector";
-import { isAllowedUrl, allowedHosts } from "@/lib/security/hosts";
-import { safeFetch } from "@/lib/http/safe-fetch";
-import { getParser } from "@/lib/parsers/registry";
+
+import { detectBankFromUrl, isUrl, looksLikeUrl } from "@/chek/input/links";
+import { isAllowedUrl, allowedHosts } from "@/chek/net/hosts";
+import { safeFetch } from "@/chek/net/safe-fetch";
+import { getParser } from "@/chek/parsers/registry";
 
 const FAKE = `<html><body><table><tr><td>Sender Name</td><td>Abebe Forged</td></tr>
 <tr><td>Receiver</td><td>My Shop PLC</td></tr><tr><td>Amount</td><td>50,000.00 ETB</td></tr>
@@ -41,7 +42,7 @@ afterEach(() => {
 });
 
 describe("eBirr / Siinqee SSRF (review C1)", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   const cases = (p: number): Array<[string, Record<string, string>]> => [
     ["ebirr ref http:/ single slash", { bank: "ebirr", reference: `http:/127.0.0.1:${p}/internal` }],

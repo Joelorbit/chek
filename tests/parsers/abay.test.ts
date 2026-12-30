@@ -3,15 +3,16 @@
  * Transaction Details page and its reference check, and the verify / health
  * paths. Every value is synthetic (tests/fixtures/abay/receipt.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { AbayParser, checkAbayToken, abayFields } from "@/lib/parsers/abay";
-import { getParser } from "@/lib/parsers/registry";
-import { Verifier } from "@/lib";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { buildProbeTargets, matchExpectation } from "@/lib/health";
-import { getBank } from "@/lib/manifest/loader";
-import "@/lib/parsers";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { AbayParser, checkAbayToken, abayFields } from "@/chek/parsers/abay";
+import { getParser } from "@/chek/parsers/registry";
+
+import { isAllowedUrl } from "@/chek/net/hosts";
+
+import { getBank } from "@/chek/banks";
+import "@/chek/parsers/index";
 import { SYNTH_ABAY_LINK, SYNTH_ABAY_NOT_FOUND, SYNTH_ABAY_REFERENCE, SYNTH_ABAY_TOKEN, abayPage } from "../fixtures/abay/receipt";
 
 afterEach(() => {
@@ -56,7 +57,7 @@ describe("Abay share links", () => {
   });
 
   it("is live (beta) and an opaque-token parser", () => {
-    expect(getBank("abay")).toMatchObject({ status: "live", beta: true, parser: "abay" });
+    expect(getBank("abay")).toMatchObject({ beta: true, parser: "abay" });
     expect(getParser("abay")!.referenceIsOpaqueToken).toBe(true);
   });
 });
@@ -100,14 +101,14 @@ describe("AbayParser.parseInfo", () => {
 describe("Verifier: Abay", () => {
   it("a share link verifies", async () => {
     const calls = stubHtml(abayPage());
-    const r = await new Verifier().verify({ bank: "", reference: SYNTH_ABAY_LINK });
+    const r = await verify({ bank: "", reference: SYNTH_ABAY_LINK });
     expect(r.ok && r.value.verified).toBe(true);
     expect(calls).toEqual([SYNTH_ABAY_LINK]);
   });
 
   it("a page for another reference is refused", async () => {
     stubHtml(abayPage({ reference: "000FTRM259999999" }));
-    const r = await new Verifier().verify({ bank: "abay", reference: SYNTH_ABAY_TOKEN });
+    const r = await verify({ bank: "abay", reference: SYNTH_ABAY_TOKEN });
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect("code" in r.error && r.error.code).toBe("gate:reference");
@@ -115,22 +116,12 @@ describe("Verifier: Abay", () => {
 
   it("an unknown token (404) is not found, and the bare reference never reaches the bank", async () => {
     stubHtml(SYNTH_ABAY_NOT_FOUND, 404);
-    const r = await new Verifier().verify({ bank: "abay", reference: SYNTH_ABAY_TOKEN });
+    const r = await verify({ bank: "abay", reference: SYNTH_ABAY_TOKEN });
     expect(r.ok).toBe(false);
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
-    const r2 = await new Verifier().verify({ bank: "abay", reference: SYNTH_ABAY_REFERENCE });
+    const r2 = await verify({ bank: "abay", reference: SYNTH_ABAY_REFERENCE });
     expect(r2.ok).toBe(false);
     expect(fetchSpy).not.toHaveBeenCalled();
-  });
-});
-
-describe("health probe: Abay", () => {
-  it("probes a 27-character token and expects Abay's 404 page", () => {
-    const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "abay")!;
-    expect(t.skip).toBeUndefined();
-    expect(t.url).toBe("https://abaymobile.com.et/info/000CHEK00000000000000000000");
-    expect(matchExpectation({ status: 404, contentType: "text/html", body: SYNTH_ABAY_NOT_FOUND }, t.probe!.expect)).toEqual([]);
-    expect(matchExpectation({ status: 200, contentType: "text/html", body: abayPage() }, t.probe!.expect)).not.toEqual([]);
   });
 });

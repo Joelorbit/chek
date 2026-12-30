@@ -2,9 +2,9 @@
  * BOA QR payloads (review C2, frontend F1). The AES key is public, so a QR
  * proves nothing. It is decoded only to look the receipt up at BOA.
  */
+import { verify } from "@/chek/verify";
 import { createCipheriv, pbkdf2Sync } from "node:crypto";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { Verifier } from "@/lib";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -37,7 +37,7 @@ const bankBody = (ref: string, amount: string) =>
   });
 
 describe("BOA QR", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   it("a forged QR is never verified when BOA has no such receipt", async () => {
     const fetchMock = vi.fn(async () =>

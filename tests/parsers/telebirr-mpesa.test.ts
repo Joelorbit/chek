@@ -2,9 +2,8 @@
  * Tests for Telebirr and M-Pesa parsers.
  */
 import { describe, it, expect } from "vitest";
-import { TelebirrParser } from "@/lib/parsers/telebirr";
-import { MpesaParser } from "@/lib/parsers/mpesa";
-import { detectBank } from "@/lib/banks";
+import { TelebirrParser } from "@/chek/parsers/telebirr";
+import { MpesaParser } from "@/chek/parsers/mpesa";
 
 describe("TelebirrParser", () => {
   const parser = new TelebirrParser();
@@ -140,11 +139,6 @@ Ethio telecom Share Company TIN No.0000030603VAT Reg. No.012700VAT Reg. Date01/0
       expect(fields(pasted(note, ""))).toEqual(fields(pasted("rent", "")));
       expect(read(page(note)).bankAccountNumber).toBeUndefined();
     });
-  });
-
-  it("detects DF prefix as Telebirr", () => {
-    expect(detectBank("DF00SAMPLE")).toBe("telebirr");
-    expect(detectBank("DEV5HLXDPV")).toBe("telebirr");
   });
 });
 

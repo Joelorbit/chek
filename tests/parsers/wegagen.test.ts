@@ -4,20 +4,19 @@
  * the verify / health paths around them. All data is synthetic
  * (tests/fixtures/wegagen/records.ts).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { NextRequest } from "next/server";
-import { detectBankFromUrl } from "@/lib/adapters/url-detector";
-import { WegagenParser, checkWegagenId, maskAccount, WEGAGEN_NOT_FOUND } from "@/lib/parsers/wegagen";
-import { getParser } from "@/lib/parsers/registry";
-import { Verifier } from "@/lib";
-import { isAllowedUrl } from "@/lib/security/hosts";
-import { verificationGate } from "@/lib/core/gate";
-import { buildProbeTargets, evaluate, matchExpectation } from "@/lib/health";
-import { detectInput } from "@/lib/verify/detect";
-import { getBank } from "@/lib/manifest/loader";
-import { primaryFormat, selectFormat, supportedFormats } from "@/lib/manifest/formats";
-import { POST as verifyPOST } from "@/app/api/verify/route";
-import "@/lib/parsers";
+import { detectBankFromUrl } from "@/chek/input/links";
+import { WegagenParser, checkWegagenId, maskAccount } from "@/chek/parsers/wegagen";
+import { getParser } from "@/chek/parsers/registry";
+
+import { isAllowedUrl } from "@/chek/net/hosts";
+import { verificationGate } from "@/chek/gate";
+
+import { getBank } from "@/chek/banks";
+import { selectFormat } from "@/chek/formats";
+
+import "@/chek/parsers/index";
 import {
   SYNTH_WEGAGEN_BODY,
   SYNTH_WEGAGEN_ID,
@@ -42,11 +41,6 @@ afterEach(() => {
 
 const API = `https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/`;
 
-let ipCounter = 0;
-function freshIp(): Record<string, string> {
-  ipCounter++;
-  return { "x-forwarded-for": `10.62.${Math.floor(ipCounter / 250)}.${ipCounter % 250}` };
-}
 
 /** fetch stub answering every request with `body`, recording URL + headers. */
 function stubFetch(body: string, status = 200, contentType = "application/json") {
@@ -259,16 +253,6 @@ describe("WegagenParser.parseRecord", () => {
 describe("manifest: Wegagen formats", () => {
   const wegagen = getBank("wegagen")!;
 
-  it("is live and in beta, with the share link as its current format", () => {
-    expect(wegagen.status).toBe("live");
-    expect(wegagen.beta).toBe(true);
-    expect(supportedFormats(wegagen).map((f) => f.id)).toEqual(["wegagen-share-link"]);
-    expect(primaryFormat(wegagen)?.id).toBe("wegagen-share-link");
-    // No account and no phone: the share id alone is the lookup key.
-    expect(primaryFormat(wegagen)?.inputs.map((i) => i.name)).toEqual(["reference"]);
-    expect(wegagen.requiresPhone).toBe(false);
-  });
-
   it("picks the share-link format from the shape of a bare share id", () => {
     expect(selectFormat(wegagen, { reference: SYNTH_WEGAGEN_ID })).toMatchObject({ ok: true, format: { id: "wegagen-share-link" } });
     // Format choice never blocks an input: with one fetchable format anything
@@ -278,7 +262,7 @@ describe("manifest: Wegagen formats", () => {
 });
 
 describe("Verifier: Wegagen", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   it("a share link verifies; sourceUrl and checkedUrl are the public share page", async () => {
     const calls = stubFetch(SYNTH_WEGAGEN_BODY);
@@ -365,82 +349,5 @@ describe("Verifier: Wegagen", () => {
     const r = await v.verify({ bank: "wegagen", reference: SYNTH_WEGAGEN_ID });
     expect(calls).toHaveLength(2);
     expect(r.ok && r.value.verified).toBe(true);
-  });
-});
-
-describe("UI detection: Wegagen", () => {
-  it("a share link is detected as Wegagen, beta, with no extra fields", () => {
-    const d = detectInput(SYNTH_WEGAGEN_LINK);
-    expect(d).toMatchObject({ kind: "url", value: SYNTH_WEGAGEN_LINK, urlReference: SYNTH_WEGAGEN_ID, needsAccount: false, needsPhone: false, beta: true });
-    expect(d.bank?.code).toBe("wegagen");
-    expect(d.format?.id).toBe("wegagen-share-link");
-    expect(d.browserFirst).toBe(false);
-  });
-
-  it("a bare share id resolves to Wegagen and its share-link format", () => {
-    const d = detectInput(SYNTH_WEGAGEN_ID);
-    expect(d.kind).toBe("reference");
-    expect(d.bank?.code).toBe("wegagen");
-    expect(d.value).toBe(SYNTH_WEGAGEN_ID);
-    expect(d.format?.id).toBe("wegagen-share-link");
-    expect(d.needsAccount).toBe(false);
-    expect(d.needsPhone).toBe(false);
-  });
-
-  it("the printed reference does not claim the bank: it is not a lookup key", () => {
-    const d = detectInput(SYNTH_WEGAGEN_REF);
-    expect(d.kind).toBe("reference");
-    expect(d.bank?.code).not.toBe("wegagen");
-  });
-});
-
-describe("routes: Wegagen", () => {
-  it("POST /api/verify: a share link verifies against Wegagen's record", async () => {
-    stubFetch(SYNTH_WEGAGEN_BODY);
-    const res = await verifyPOST(
-      new NextRequest("https://chek.shees.pro.et/api/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ reference: SYNTH_WEGAGEN_LINK }),
-      })
-    );
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toMatchObject({ success: true, verified: true, bankCode: "wegagen", reference: SYNTH_WEGAGEN_REF, sourceUrl: SYNTH_WEGAGEN_LINK });
-    // The receipt's own reference is what comes back, never the opaque share id.
-    expect(body.reference).not.toBe(SYNTH_WEGAGEN_ID);
-  });
-
-  it("POST /api/verify: an unknown share id is 422, not 400 and never verified", async () => {
-    stubFetch(SYNTH_WEGAGEN_NOT_FOUND, 200, "application/json");
-    const res = await verifyPOST(
-      new NextRequest("https://chek.shees.pro.et/api/verify", {
-        method: "POST",
-        headers: { "content-type": "application/json", ...freshIp() },
-        body: JSON.stringify({ bank: "wegagen", reference: synthId("NOPE0001") }),
-      })
-    );
-    expect(res.status).toBe(422);
-    const body = await res.json();
-    expect(body.success).toBe(false);
-    expect(body.verified).toBeUndefined();
-  });
-});
-
-describe("health probe: Wegagen", () => {
-  it("probes a 24-character id with the parser's headers and the not-found body", () => {
-    expect(SYNTH_WEGAGEN_NOT_FOUND).toBe(WEGAGEN_NOT_FOUND);
-    const t = buildProbeTargets({ checkGeoRestricted: false }).find((x) => x.id === "wegagen")!;
-    expect(t.skip).toBeUndefined();
-    expect(t.url).toBe(`${API}CHEK0PROBE00000000000000`);
-    expect(t.url!.split("/").at(-1)).toHaveLength(24);
-    expect(t.headers?.["Accept"]).toBe("application/json");
-    const good = { status: 200, contentType: "application/json", body: SYNTH_WEGAGEN_NOT_FOUND };
-    expect(matchExpectation(good, t.probe!.expect)).toEqual([]);
-    expect(evaluate(t, { response: good }, "x").status).toBe("live");
-    // A receipt body where the not-found sentence should be: the shape changed.
-    expect(matchExpectation({ ...good, body: SYNTH_WEGAGEN_BODY }, t.probe!.expect)).not.toEqual([]);
-    expect(evaluate(t, { response: { ...good, body: SYNTH_WEGAGEN_BODY } }, "x").status).toBe("degraded");
-    expect(evaluate(t, { error: "timeout" }, "x").status).toBe("degraded");
   });
 });

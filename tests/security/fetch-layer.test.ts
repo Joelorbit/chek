@@ -2,11 +2,11 @@
  * Fetch layer: retry policy, status handling, reference validation and URL
  * encoding (review M1, M3, H1 M-Pesa status, abuse item 7).
  */
+import { verify } from "@/chek/verify";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { Verifier } from "@/lib";
-import { getParser } from "@/lib/parsers/registry";
-import { getBank } from "@/lib/manifest/loader";
-import "@/lib/parsers";
+
+import { getParser } from "@/chek/parsers/registry";
+import "@/chek/parsers/index";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -26,7 +26,7 @@ const BOA_OK = JSON.stringify({
 });
 
 describe("retry policy", () => {
-  const v = new Verifier();
+  const v = { verify };
 
   it("does not retry a 404", async () => {
     const fetchMock = vi.fn(async () => new Response("not found", { status: 404 }));
@@ -78,7 +78,7 @@ describe("retry policy", () => {
 });
 
 describe("reference validation and encoding (review M1)", () => {
-  const v = new Verifier();
+  const v = { verify };
   const banks: Array<{ bank: string; accountNumber?: string; phoneNumber?: string }> = [
     { bank: "cbe", accountNumber: "1000000006171" },
     { bank: "cbe-new" },
@@ -99,8 +99,7 @@ describe("reference validation and encoding (review M1)", () => {
       for (const reference of evil) {
         const r = await v.verify({ ...b, reference });
         expect(r.ok, `${b.bank} ${reference}`).toBe(false);
-        // In-development banks are refused before input checks.
-        const kinds = getBank(b.bank)?.status === "live" ? ["REF_ERROR", "MISSING_INPUT"] : ["BANK_NOT_SUPPORTED"];
+        const kinds = ["REF_ERROR", "MISSING_INPUT"];
         if (!r.ok) expect(kinds, `${b.bank} ${reference}`).toContain(r.error.kind);
       }
     }
@@ -151,25 +150,25 @@ describe("reference validation and encoding (review M1)", () => {
 describe("TLS verification", () => {
   it("the key pin is the only place TLS reports instead of rejecting, and only for its two hosts", async () => {
     const { readFileSync } = await import("node:fs");
-    const src = readFileSync("src/lib/http/cert-pin.ts", "utf8");
+    const src = readFileSync("src/chek/net/cert-pin.ts", "utf8");
     expect(src.match(/rejectUnauthorized\s*:\s*false/g)).toHaveLength(1);
-    const { EXPIRED_CERT_PINS } = await import("@/lib/http/cert-pin");
+    const { EXPIRED_CERT_PINS } = await import("@/chek/net/cert-pin");
     expect(Object.keys(EXPIRED_CERT_PINS).sort()).toEqual(["invoice.rammisbank.et", "receipt.hijradigital.com"]);
-    const fetchSrc = readFileSync("src/lib/http/safe-fetch.ts", "utf8");
+    const fetchSrc = readFileSync("src/chek/net/safe-fetch.ts", "utf8");
     expect(fetchSrc).toMatch(/isPinnedHost\(u\.hostname\.toLowerCase\(\)\)/);
   });
 
   it("has no rejectUnauthorized: false left in the bank fetch code", async () => {
     const { readFileSync, readdirSync } = await import("node:fs");
     const path = await import("node:path");
-    const dirs = ["src/lib/parsers", "src/lib/http", "src/app/api/health"];
+    const dirs = ["src/chek/parsers", "src/chek/net"];
     for (const dir of dirs) {
       for (const f of readdirSync(dir)) {
         if (!f.endsWith(".ts")) continue;
         const src = readFileSync(path.join(dir, f), "utf8");
         // The one exception: the temporary key pin, whose connector decides
         // every connection itself (tests/security/cert-pin.test.ts).
-        if (dir === "src/lib/http" && f === "cert-pin.ts") continue;
+        if (dir === "src/chek/net" && f === "cert-pin.ts") continue;
         expect(src, `${dir}/${f}`).not.toMatch(/rejectUnauthorized\s*:\s*false/);
       }
     }
@@ -180,7 +179,7 @@ describe("describeFetchError: TLS certificate failures", () => {
   const tls = (code: string) => Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error(code), { code }) });
 
   it("names an expired or unverifiable bank certificate with a fixed message, never the raw error", async () => {
-    const { describeFetchError, isCertificateError, CERT_EXPIRED_MESSAGE, CERT_INVALID_MESSAGE } = await import("@/lib/http/safe-fetch");
+    const { describeFetchError, isCertificateError, CERT_EXPIRED_MESSAGE, CERT_INVALID_MESSAGE } = await import("@/chek/net/safe-fetch");
     expect(describeFetchError(tls("CERT_HAS_EXPIRED"))).toBe(CERT_EXPIRED_MESSAGE);
     expect(describeFetchError(tls("UNABLE_TO_VERIFY_LEAF_SIGNATURE"))).toBe(CERT_INVALID_MESSAGE);
     expect(describeFetchError(tls("ERR_TLS_CERT_ALTNAME_INVALID"))).toBe(CERT_INVALID_MESSAGE);
@@ -192,7 +191,7 @@ describe("describeFetchError: TLS certificate failures", () => {
   });
 
   it("classifies every other certificate-verification code as a certificate failure (no retry), but not connection errors", async () => {
-    const { describeFetchError, isCertificateError, CERT_INVALID_MESSAGE } = await import("@/lib/http/safe-fetch");
+    const { describeFetchError, isCertificateError, CERT_INVALID_MESSAGE } = await import("@/chek/net/safe-fetch");
     for (const code of [
       "CERT_SIGNATURE_FAILURE",
       "INVALID_PURPOSE",
@@ -216,8 +215,8 @@ describe("describeFetchError: TLS certificate failures", () => {
 
 describe("pinned dispatcher stops at PIN_END", () => {
   it("routes a pinned host through the pin agent only before PIN_END, per request", async () => {
-    const { pinnedDispatcherFor } = await import("@/lib/http/safe-fetch");
-    const { PIN_END } = await import("@/lib/http/cert-pin");
+    const { pinnedDispatcherFor } = await import("@/chek/net/safe-fetch");
+    const { PIN_END } = await import("@/chek/net/cert-pin");
     const before = PIN_END.getTime() - 1;
     expect(pinnedDispatcherFor("https://receipt.hijradigital.com/pdf?refNo=123", before).dispatcher).toBeDefined();
     // At and after the cutoff no request goes through the pinned agent, not
@@ -230,8 +229,8 @@ describe("pinned dispatcher stops at PIN_END", () => {
   });
 
   it("closes the pinned agent at the cutoff, so a later request gets a fresh one", async () => {
-    const { pinnedDispatcherFor } = await import("@/lib/http/safe-fetch");
-    const { PIN_END } = await import("@/lib/http/cert-pin");
+    const { pinnedDispatcherFor } = await import("@/chek/net/safe-fetch");
+    const { PIN_END } = await import("@/chek/net/cert-pin");
     const before = PIN_END.getTime() - 1;
     const first = pinnedDispatcherFor("https://receipt.hijradigital.com/", before).dispatcher as { closed?: boolean; destroyed?: boolean };
     expect(pinnedDispatcherFor("https://receipt.hijradigital.com/", before).dispatcher).toBe(first);
@@ -246,23 +245,12 @@ describe("isTimeoutError reads the cause chain (CodeRabbit #87)", () => {
   const wrapped = (code: string) => Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("Connect Timeout Error"), { code }) });
 
   it("a connect timeout wrapped in `fetch failed` is a timeout, for the message and the traffic counters", async () => {
-    const { describeFetchError, isTimeoutError } = await import("@/lib/http/safe-fetch");
+    const { describeFetchError, isTimeoutError } = await import("@/chek/net/safe-fetch");
     expect(isTimeoutError(wrapped("UND_ERR_CONNECT_TIMEOUT"))).toBe(true);
     expect(isTimeoutError(wrapped("UND_ERR_HEADERS_TIMEOUT"))).toBe(true);
     expect(describeFetchError(wrapped("UND_ERR_CONNECT_TIMEOUT"))).toBe("The bank did not answer in time.");
     expect(isTimeoutError(Object.assign(new DOMException("aborted", "TimeoutError")))).toBe(true);
     // A refused connection is not a timeout.
     expect(isTimeoutError(Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }) }))).toBe(false);
-  });
-
-  it("a parser classifies it as a timeout on the ENDPOINT_ERROR", async () => {
-    vi.spyOn(globalThis, "fetch").mockRejectedValue(wrapped("UND_ERR_CONNECT_TIMEOUT"));
-    const { trafficOutcome } = await import("@/lib/status/traffic");
-    const r = await getParser("awash")!.fetchReceipt("FT26001ABCDE");
-    expect(r.ok).toBe(false);
-    if (!r.ok) {
-      expect(r.error).toMatchObject({ kind: "ENDPOINT_ERROR", cause: "timeout" });
-      expect(trafficOutcome(r as never)).toBe("timeout");
-    }
   });
 });
