@@ -63,7 +63,7 @@
       },
       {
         "q": "Does CBE charge for receipt verification?",
-        "a": "No. CBE's receipt pages are public. chek reads them for free; check.et and verify.et charge for the same lookup."
+        "a": "No. CBE's receipt pages are public."
       }
     ],
     "seo": {
@@ -214,7 +214,7 @@
       "DEP",
       "DF"
     ],
-    "description": "Telebirr is Ethio Telecom's mobile money service and the most widely used digital wallet in Ethiopia. Telebirr receipts are published as public HTML pages at a URL containing only the transaction number. The page only answers Ethiopian networks and blocks cloud servers, so chek.shees.pro.et opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.",
+    "description": "Telebirr is Ethio Telecom's mobile money service and the most widely used digital wallet in Ethiopia. Telebirr receipts are published as public HTML pages at a URL containing only the transaction number. The page only answers Ethiopian networks and blocks cloud servers, so chek.shees.pro.et opens the official receipt page for you to check the amount and receiver yourself.",
     "referenceFormat": "2-3 letter prefix followed by 6-8 alphanumeric characters (e.g. DET0SAMPLE, CHQ0SAMPLE)",
     "referenceExample": "DET0SAMPLE",
     "howToVerify": [
@@ -240,7 +240,7 @@
       },
       {
         "q": "Why doesn't chek.shees.pro.et check Telebirr receipts itself?",
-        "a": "Telebirr's receipt page (transactioninfo.ethiotelecom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live."
+        "a": "Telebirr's receipt page (transactioninfo.ethiotelecom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et opens the official receipt page for you to check the amount and receiver yourself."
       },
       {
         "q": "Can I self-host chek for Telebirr verification?",
@@ -248,7 +248,7 @@
       },
       {
         "q": "Is Telebirr receipt verification free?",
-        "a": "Yes. The Telebirr receipt URL is public and returns an HTML page with transaction details. check.et and verify.et charge you for fetching this same URL; chek is free."
+        "a": "Yes. The Telebirr receipt URL is public and returns an HTML page with transaction details."
       }
     ],
     "seo": {
@@ -384,7 +384,7 @@
       },
       {
         "q": "Is the BOA receipt endpoint public?",
-        "a": "Yes. The BOA online slip API at cs.bankofabyssinia.com is publicly accessible without authentication. check.et and verify.et charge you for calling this same endpoint."
+        "a": "Yes. The BOA online slip API at cs.bankofabyssinia.com is publicly accessible without authentication."
       },
       {
         "q": "Is BOA QR code verification secure?",
@@ -464,7 +464,7 @@
     "refPrefixes": [
       "Various"
     ],
-    "description": "M-Pesa Ethiopia is Safaricom's mobile money service operating in Ethiopia. Its public receipt API answers with a small JSON envelope that carries the receipt as a PDF. The API only answers Ethiopian networks and blocks cloud servers, so chek.shees.pro.et gives you the official receipt link to check the amount and receiver yourself. Direct checks return once a local relay is live. M-Pesa support is in beta until a real receipt confirms the parser.",
+    "description": "M-Pesa Ethiopia is Safaricom's mobile money service operating in Ethiopia. Its public receipt API answers with a small JSON envelope that carries the receipt as a PDF. The API only answers Ethiopian networks and blocks cloud servers, so chek.shees.pro.et gives you the official receipt link to check the amount and receiver yourself. M-Pesa support is in beta until a real receipt confirms the parser.",
     "referenceFormat": "Alphanumeric reference (typically 2 letters followed by 6+ digits)",
     "referenceExample": "SE12345678",
     "howToVerify": [
@@ -481,11 +481,11 @@
     "faq": [
       {
         "q": "Why doesn't chek.shees.pro.et check M-Pesa receipts itself?",
-        "a": "M-Pesa's receipt API (m-pesabusiness.safaricom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et gives you the official receipt link to check the amount and receiver yourself. Direct checks return once a local relay is live."
+        "a": "M-Pesa's receipt API (m-pesabusiness.safaricom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et gives you the official receipt link to check the amount and receiver yourself."
       },
       {
         "q": "Is M-Pesa receipt verification free?",
-        "a": "Yes. The M-Pesa receipt API is public: it returns the receipt as a PDF inside a JSON response. check.et and verify.et charge for accessing this same endpoint; chek is free. M-Pesa support is in beta until a real receipt confirms chek's parser."
+        "a": "Yes. The M-Pesa receipt API is public: it returns the receipt as a PDF inside a JSON response. M-Pesa support is in beta until a real receipt confirms chek's parser."
       },
       {
         "q": "What information do I need to verify an M-Pesa transaction?",
@@ -1259,7 +1259,7 @@
       },
       {
         "q": "Is the eBirr receipt endpoint public?",
-        "a": "Yes. The receipt URL at receipt.ebirr.com/{tenant}/{token} is publicly accessible without authentication. The token is a random string that maps to a specific transaction. chek, qbirr, and any other verification service use this same endpoint."
+        "a": "Yes. The receipt URL at receipt.ebirr.com/{tenant}/{token} is publicly accessible without authentication. The token is a random string that maps to a specific transaction."
       },
       {
         "q": "Why can't chek check a transactioninfo.ebirr.com link?",

@@ -331,3 +331,23 @@ describe("TS SDK: getReceiptUrl matches /api/receipt validation", () => {
     expect(() => client().getReceiptUrl("cbe", "FT26SAMPLE01")).toThrow(/older cbe FT reference/);
   });
 });
+
+describe("confirm", () => {
+  const payment = { reference: "https://mbreciept.cbe.com.et/x", orderId: "1", amount: 5, paidAfter: new Date(0), receivers: [{ name: "A B", account: "1000000006171" }] };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("sends the key and the order, and trusts only accepted: true", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) => Response.json({ success: true, accepted: "yes", reasons: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const r = await new Chek({ apiKey: "chek_k" }).confirm(payment);
+    expect(r.accepted).toBe(false);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/api\/v1\/confirm$/);
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer chek_k");
+    expect(JSON.parse(String(init.body))).toMatchObject({ orderId: "1", amount: 5, paidAfter: "1970-01-01T00:00:00.000Z" });
+  });
+
+  it("refuses to run without a key", async () => {
+    await expect(new Chek().confirm(payment)).rejects.toThrow(ChekValidationError);
+  });
+});

@@ -103,10 +103,10 @@ export function howToSubmit(b: Bank): string {
 /**
  * Telebirr and M-Pesa (geoBlocked) block cloud servers, chek.shees.pro.et's included,
  * so the hosted checker opens their official receipt page instead of checking
- * it. Their copy must not say chek confirms them until a local relay exists.
+ * it. Their copy must not say chek confirms them from outside Ethiopia.
  */
 export function linkOutLine(short: string): string {
-  return `${short} blocks cloud servers, so chek opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.`;
+  return `${short} blocks cloud servers, so chek opens the official receipt page for you to check the amount and receiver yourself.`;
 }
 const LINK_OUT_CHECK = "On that page, check that the amount, the receiver's name and the date are the ones you expected.";
 
@@ -940,7 +940,7 @@ function fakeReceipt(b: Bank): { section: BankSection; faq: BankFaq[] } {
     section: {
       id: BANK_HEADING.fake.id,
       heading: BANK_HEADING.fake.text(s),
-      body: `A fake ${s} receipt is one of three things: a forged ${b.responseType === "pdf" || b.responseType === "pdf-in-json" ? "PDF" : "receipt page"} with a made-up reference, a real receipt with the amount, name or date edited, or a genuine receipt from an earlier payment. Looking at it is not enough: if ${s} has no record of the reference, the payment is not confirmed. ${b.geoBlocked ? `Open ${s}'s official receipt page from chek and compare what it shows with what you were told; chek.shees.pro.et cannot confirm ${s} receipts itself until a local relay is live, and a receipt is verified only when ${s} itself confirms it.` : `chek asks ${b.name}'s own receipt record and calls a receipt verified only when ${s} confirms it; then compare what ${s} shows with what you were told.`} Before you even check, these are warning signs:`,
+      body: `A fake ${s} receipt is one of three things: a forged ${b.responseType === "pdf" || b.responseType === "pdf-in-json" ? "PDF" : "receipt page"} with a made-up reference, a real receipt with the amount, name or date edited, or a genuine receipt from an earlier payment. Looking at it is not enough: if ${s} has no record of the reference, the payment is not confirmed. ${b.geoBlocked ? `Open ${s}'s official receipt page from chek and compare what it shows with what you were told; chek.shees.pro.et cannot confirm ${s} receipts itself from outside Ethiopia, and a receipt is verified only when ${s} itself confirms it.` : `chek asks ${b.name}'s own receipt record and calls a receipt verified only when ${s} confirms it; then compare what ${s} shows with what you were told.`} Before you even check, these are warning signs:`,
       bullets: [
         `The reference does not fit ${s}'s format (see Reference number format above)`,
         `The amount, sender or receiver on the screenshot differs from what ${s}'s record shows: the screenshot was edited`,

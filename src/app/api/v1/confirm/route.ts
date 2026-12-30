@@ -70,7 +70,11 @@ export async function POST(request: NextRequest) {
     });
     if (!result.ok) {
       const status = errorToHttpStatus(result.error);
-      return reply({ ...errorPayload(result.error), accepted: false, retryable: status >= 500 }, status);
+      const payload = errorPayload(result.error);
+      // "unconfirmed": the bank could not say either way, which also happens in
+      // the first moments after a payment.
+      const retryable = status >= 500 || payload.code === "unconfirmed";
+      return reply({ ...payload, accepted: false, retryable }, status);
     }
 
     // The project name is part of the owner, so one project can never take over

@@ -69,5 +69,5 @@ export function coverageSentence(): string {
 /** Why the link-out providers are not checked from chek.shees.pro.et, and what the user does instead. */
 export function linkOutNote(): string {
   if (!LINK_OUT_BANK_COUNT) return "";
-  return `${linkOutBankList()} block cloud servers, so chek opens the official receipt page for you to check the amount and receiver yourself. Direct checks return once a local relay is live.`;
+  return `${linkOutBankList()} block cloud servers, so chek opens the official receipt page for you to check the amount and receiver yourself.`;
 }

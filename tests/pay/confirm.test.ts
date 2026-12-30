@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { EBirrParser } from "@/lib/parsers/ebirr";
+import { KaafiParser } from "@/lib/parsers/kaafi";
+import { SYNTH_KAAFI_LINK, SYNTH_KAAFI_RECEIPT_NO, kaafiPage } from "../fixtures/kaafi/receipt";
 import { getAllBanks } from "@/lib";
 import type { Receipt } from "@/lib/core/types";
 import { callerClaimStore, type ClaimStore } from "@/lib/pay/claims";
@@ -225,4 +228,15 @@ it("beta banks are off until named", () => {
   expect(betaAllowed("cbe", {})).toBe(true);
   expect(betaAllowed("zemen", {})).toBe(false);
   expect(betaAllowed("zemen", { CHEK_CONFIRM_BETA_BANKS: "cbebirr, zemen" })).toBe(true);
+});
+
+it("a KAAFI receipt read through either bank id gives the same receipt id", () => {
+  const html = kaafiPage();
+  const ids = [new KaafiParser(), new EBirrParser()].flatMap((p) => {
+    const r = p.parse(html, "text/html");
+    // A parser that refuses the page cannot be used to pay twice.
+    return r.verified ? [receiptIdOf(receipt({ bankCode: p.bankId, bankReference: r.reference, sourceUrl: SYNTH_KAAFI_LINK }))] : [];
+  });
+  expect(ids).toContain(`ebirr-kaafimf:${SYNTH_KAAFI_RECEIPT_NO}`);
+  expect(new Set(ids).size).toBe(1);
 });

@@ -113,6 +113,8 @@ describe("POST /api/v1/confirm", () => {
     expect(await call(order)).toMatchObject({ status: 502, body: { accepted: false, retryable: true } });
     bankSays(err({ kind: "EXTRACTION_ERROR", bank: "CBE", message: "none", code: "notFound" }));
     expect(await call(order)).toMatchObject({ status: 422, body: { accepted: false, retryable: false } });
+    bankSays(err({ kind: "EXTRACTION_ERROR", bank: "CBE", message: "cannot say", code: "unconfirmed" }));
+    expect(await call(order)).toMatchObject({ status: 422, body: { accepted: false, retryable: true } });
   });
 
   it.each([["{", 400], ["[]", 400], ["null", 400], ["{}", 400], [`{"a":"${"x".repeat(17_000)}"}`, 413]])("bad body %#", async (raw, status) => {
