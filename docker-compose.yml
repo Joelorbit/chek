@@ -1,0 +1,25 @@
+# chek behind Caddy, which gets and renews the HTTPS certificate.
+# Point chek.shees.pro.et at this server, then: docker compose up -d --build
+services:
+  chek:
+    build: .
+    # No "ports": only Caddy can reach it. The rate limits trust the X-Real-IP
+    # header Caddy sets, so chek must never be reachable directly.
+    expose: ["3000"]
+    read_only: true
+    tmpfs: [/tmp, "/app/.next/cache:uid=1000,gid=1000"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [chek]
+    restart: unless-stopped
+
+volumes:
+  caddy_data:

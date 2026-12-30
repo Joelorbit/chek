@@ -1,0 +1,9 @@
+.git
+.github
+.claude
+.env*
+.next
+node_modules
+coverage
+tests
+graphify-out

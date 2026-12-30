@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Link audit
+        run: |
+          npm start &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sf -o /dev/null http://localhost:3000
+          npm run link-audit -- http://localhost:3000
+      - run: npm audit --omit=dev --audit-level=high
+      - name: The image starts with no configuration
+        run: |
+          docker build -q -t chek .
+          docker run -d --read-only --tmpfs /tmp --tmpfs /app/.next/cache:mode=1777 --cap-drop ALL -p 3001:3000 chek
+          curl --retry 20 --retry-delay 1 --retry-all-errors -sf -o /dev/null http://localhost:3001

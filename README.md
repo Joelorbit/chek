@@ -1,90 +1,83 @@
-<p align="center">
-  <img src="public/logo.svg" width="96" height="96" alt="Chek Receipt Logo" />
-</p>
+# chek
 
-<h1 align="center">🧾 Chek — Ethiopian Payment Verification Engine & Webhook Relay</h1>
+Checks Ethiopian bank and wallet receipts with the bank that issued them. TypeScript, no database.
 
-<p align="center">
-  <strong>High-performance payment verification engine, smart router, and webhook bridge built for developers, Telegram bot creators, and merchants in Ethiopia.</strong><br>
-  <em>Supports CBE, Telebirr, Bank of Abyssinia, Dashen, CBE Birr, Safaricom M-Pesa, Awash, Coop, Hibret, Zemen, Nib, Wegagen, and Amhara.</em>
-</p>
+Based on [cheki](https://github.com/1RB/cheki) by 1RB (MIT).
 
----
+Free, no signup, no API key. **18 live banks**, 13 in research.
 
-## ⚡ Highlights
+## Accept a payment
 
-- **🧾 Chek Universal Smart Router (`POST /verify`)**: Pass any reference code, token, URL, or receipt text and Chek automatically detects the bank and verifies transaction details.
-- **⚡ Sub-Second Verification**: Direct mobile API gateways, cached headless scrapers, and deterministic text tokenizers.
-- **🔄 Multi-Relay Circuit Breaker**: Distributed hedging pool to bypass Telebirr and M-Pesa foreign datacenter geo-blocks.
-- **🔔 Webhooks & HMAC SHA-256 Signatures**: Asynchronous delivery via BullMQ with exponential backoff and dead-letter queues (`X-Chek-Signature`).
-- **📷 Multimodal Vision OCR**: Screenshot verification powered by Mistral AI (`ministral-14b-2512`) with atomic credit guards and automated refund on upstream error.
-- **🛍️ E-Commerce & Checkout Suite**: Hosted payment links, product catalogues, order states (`PENDING`, `PAID`, `EXPIRED`), and merchant payout account matching.
+```js
+const res = await fetch("https://chek.shees.pro.et/api/verify", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    bank: "cbe",
+    reference: linkFromCustomer,
+    order: {
+      amount: 1250.5,                      // from your database
+      after: "2026-12-30T09:00:00+03:00",  // when the order was created
+      to: { name: "TIGIST ALEMU", account: "1000000006171" }, // your account
+    },
+  }),
+});
+const { paid, problems, receiptId } = await res.json();
 
----
-
-## 📑 Documentation
-
-- 📘 **[Developer Guide & API Reference](file:///home/latexjo/Projects/underdev/verify/DEV_DOCS.md)**
-- 🔬 **[Under The Hood & Architecture Deep Dive](file:///home/latexjo/Projects/underdev/verify/UNDER_THE_HOOD.md)**
-
----
-
-## 🏦 Supported Banks & Payment Methods
-
-| Financial Institution | Protocol / Verification Method | Auto-Detection | Live Lookup / Text |
-| :--- | :--- | :---: | :---: |
-| **Commercial Bank of Ethiopia (CBE)** | Mobile JSON API (`mb.cbe.com.et`), Port 100 PDF, Text | Yes | ✅ Both Supported |
-| **Ethio Telecom Telebirr** | Scraper + Multi-Relay Circuit Breaker Pool | Yes | ✅ Both Supported |
-| **Bank of Abyssinia (BoA)** | Public Slip API (`FT...` + 5-digit suffix) | Yes | ✅ Both Supported |
-| **Dashen Bank** | SuperApp Public PDF Parser (`receipt.dashensuperapp.com`) | Yes | ✅ Both Supported |
-| **CBE Birr** | AU Receipt PDF Generator (`cbepay1.cbe.com.et`) + 251 Phone | Yes | ✅ Both Supported |
-| **Safaricom M-Pesa** | Safaricom Business API + Base64 PDF Decoder | Yes | ✅ Both Supported |
-| **Awash Bank (AwashBirr)** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Cooperative Bank of Oromia (Coop)** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Hibret Bank / United Bank** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Zemen Bank** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Nib International Bank** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Wegagen Bank** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Amhara Bank** | Deterministic Regex & Keyword Tokenizer | Yes | ✅ Text Verification |
-| **Generic Ethiopian Bank Fallback** | Universal Heuristic Tokenizer (Sinqee, Lion, Bunna, etc.) | Yes | ✅ Text Verification |
-
----
-
-## 🚀 Quick Start
-
-### 1. Installation
-```bash
-git clone https://github.com/Joelorbit/Chek.git
-cd Chek
-pnpm install
-pnpm approve-builds --all
+if (paid) await savePayment(receiptId); // UNIQUE column: throws if already used
+else console.log(problems);             // ["wrong_amount"]
 ```
 
-### 2. Environment Setup
-```bash
-cp .env.example .env
-# Edit .env with your DATABASE_URL (MySQL) and REDIS_URL
+- **Release goods only on `paid: true`.** `verified: true` alone means the receipt is real, not that it pays you.
+- **Save `receiptId` in a UNIQUE column.** chek has no database, so only your side can know a receipt was already used.
+- Call it from your server. Take the amount, time and account from your own records, never from the customer.
+- A transfer between two banks can have a receipt at each bank, with different ids. For each of your accounts, accept receipts from one side only.
+- Telebirr and M-Pesa answer only Ethiopian networks: host chek in Ethiopia to check them.
+
+Only want to know whether a receipt is real? Leave `order` out. Every endpoint and field is in `/docs`.
+
+## Run it
+
+Needs Node.js 24 or newer.
+
+```sh
+npm ci --ignore-scripts
+npm run dev            # http://localhost:3000
 ```
 
-### 3. Database & Tests
-```bash
-pnpm db:push
-pnpm test
+### Deploy with Docker
+
+```sh
+# point chek.shees.pro.et at this server, then
+docker compose up -d --build
 ```
 
-### 4. Run CLI Verifier
-```bash
-# Auto-detects Telebirr
-pnpm verify-cli AB12CD34EF
+Caddy gets the HTTPS certificate. chek itself has no open port, because its rate limits trust the address Caddy reports.
 
-# Auto-detects Bank of Abyssinia
-pnpm verify-cli FT23062669JJ90172
+## Security
 
-# Auto-detects CBE New Mobile App Receipt
-pnpm verify-cli "https://mbreciept.cbe.com.et/your-token"
+- chek only ever connects to the bank hosts in `src/lib/manifest/banks.json`, over checked TLS, with redirects and private addresses refused.
+- Receipts whose note imitates a label ("Transferred Amount 5,000 ETB") are refused; `tests/security/label-injection.test.ts` attacks every text parser this way. cheki 1.6.0 is open to this for CBE's older PDF and Dashen.
+- The certificates of Hijra and Rammis had expired and are pinned by key until 2027-03-01. After that those two fail closed until the pins in `src/lib/http/cert-pin.ts` are reviewed.
+
+Report problems privately through GitHub security advisories.
+
+## Develop
+
+```sh
+npm test
+npm run typecheck
+npm run lint
+npm run health-check -- --dry-run   # asks every bank with a fake reference
+npm run cli -- verify cbe <receipt link>
 ```
 
----
+| Path | What |
+| --- | --- |
+| `src/lib/parsers` | one reader per bank |
+| `src/lib/manifest/banks.json` | every bank, host and format |
+| `sdks`, `python` | clients for TypeScript, Python, Go, PHP and Dart (install from this repository; not on the registries) |
 
-## 📜 License
-MIT License. Built for developers and creators in Ethiopia.
+## License
+
+MIT, see [LICENSE](LICENSE).
