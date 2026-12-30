@@ -20,6 +20,15 @@ const CSP = [
 
 export default {
   poweredByHeader: false,
+  serverExternalPackages: ["tesseract.js"],
+  // The picture reader starts its own thread, which the bundler cannot follow.
+  outputFileTracingIncludes: {
+    "/api/verify": [
+      "./public/eng.traineddata.gz",
+      "./node_modules/{tesseract.js,wasm-feature-detect,regenerator-runtime,is-url,bmp-js,zlibjs,node-fetch,whatwg-url,tr46,webidl-conversions}/**/*.{js,cjs,mjs,json}",
+      "./node_modules/tesseract.js-core/*.{js,json,wasm}",
+    ],
+  },
   headers: async () => [
     {
       source: "/:path*",

@@ -1,7 +1,7 @@
 /**
  * chek for your own project. Copy this file: it needs nothing else.
  *
- *   const chek = createChek({ url: "https://sheesh.pro.et", key: process.env.CHEK_BOT_KEY });
+ *   const chek = createChek({ url: "https://sheesh.pro.et", key: process.env.CHEK_KEY });
  *   const answer = await chek({ receipt, order });
  *   if (answer.paid) ...            // then store answer.receiptId as UNIQUE
  *
@@ -17,7 +17,10 @@ export interface Order {
 }
 
 export interface Question {
-  receipt: string;
+  /** What the customer sent: a link, a reference, QR text or the whole bank SMS. */
+  receipt?: string;
+  /** Or their screenshot, JPEG or PNG, 3 MB at most. */
+  image?: Uint8Array;
   order: Order;
   bank?: string;
   account?: string;
@@ -40,6 +43,8 @@ export interface Answer {
   /** What chek still needs from the customer. */
   field?: "receipt" | "bank" | "account" | "phone" | "order";
   choices?: string[];
+  /** What was found in the screenshot. Show it, so the customer can correct it. */
+  read?: { receipt: string; from: "qr" | "text" };
   bankPage?: string;
   bankCode?: string;
   amount?: number;
@@ -58,12 +63,12 @@ export function createChek({ url, key, timeoutMs = 70_000 }: { url: string; key?
   const endpoint = new URL("/api/verify", base);
   const trouble = (error: string): Answer => ({ paid: false, verified: false, problems: ["not_verified"], code: "unreachable", error });
 
-  return async function chek({ order, ...rest }: Question): Promise<Answer> {
+  return async function chek({ order, image, ...rest }: Question): Promise<Answer> {
     try {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
-        body: JSON.stringify({ ...rest, order: { ...order, after: order.after.toISOString() } }),
+        body: JSON.stringify({ ...rest, ...(image ? { image: Buffer.from(image).toString("base64") } : {}), order: { ...order, after: order.after.toISOString() } }),
         redirect: "error",
         signal: AbortSignal.timeout(timeoutMs),
       });

@@ -24,14 +24,14 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "eslint",
-    "test": "vitest run",
-    "bot": "node --env-file=.env bot/index.ts"
+    "test": "vitest run"
   },
   "dependencies": {
     "jpeg-js": "^0.4.4",
     "jsqr": "^1.4.0",
     "motion": "^12.41.0",
     "next": "16.4.6",
+    "pngjs": "^7.0.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "tesseract.js": "^7.0.0",
@@ -40,6 +40,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

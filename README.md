@@ -13,7 +13,7 @@ const res = await fetch("https://sheesh.pro.et/api/verify", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    receipt: "what your customer sent", // a link, a reference or QR text
+    receipt: "what your customer sent", // a link, a reference or the bank SMS
     order: {
       amount: 1250,
       after: "2026-12-30T14:00:00+03:00", // when the order was made
@@ -34,13 +34,13 @@ const { paid, problems, receiptId } = await res.json();
 
 Everything else is in the [docs](https://sheesh.pro.et/docs).
 
-## In a Telegram bot
+A pasted bank SMS works too, and so does a screenshot: send `image` (base64) instead of `receipt`.
 
-A complete shop bot is in [`bot/`](bot), and the parts to copy into your own are in [`src/kit`](src/kit): the client, orders where a receipt pays only once, and reading receipts from photos. Set it up with [docs/TELEGRAM.md](docs/TELEGRAM.md).
+## In your project
 
-The code is open, your access can be private: a `CHEK_KEY` gives your projects 600 checks a minute, and `CHEK_PRIVATE=1` closes your copy to everyone else.
+Somebody pays you in a Telegram bot, a web shop or an app? [docs/INTEGRATE.md](docs/INTEGRATE.md) shows the whole flow in three steps. TypeScript projects can copy one file, [`client/chek.ts`](client/chek.ts). Coding agents can read [sheesh.pro.et/agents.md](https://sheesh.pro.et/agents.md).
 
-Using a coding agent? Give it [sheesh.pro.et/agents.md](https://sheesh.pro.et/agents.md).
+The code is open and your access can be private: `CHEK_KEY` gives your projects 600 checks a minute, and `CHEK_PRIVATE=1` closes your copy to everyone else.
 
 ## Banks
 

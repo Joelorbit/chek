@@ -11,7 +11,3 @@ next-env.d.ts
 
 # Put here by scripts/prepare-ocr.cjs
 /public/ocr/
-
-# The bot's orders
-*.db
-*.db-*

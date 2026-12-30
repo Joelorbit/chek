@@ -1,6 +1,6 @@
 /** Reads a receipt out of a picture, on the device. Nothing is uploaded. */
 
-import { referenceInText } from "@/kit/text";
+import { referenceInText } from "@/chek/input/text";
 
 type Source = ImageBitmap | HTMLVideoElement;
 type Region = { x: number; y: number; w: number; h: number; scale: number };

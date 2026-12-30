@@ -41,7 +41,8 @@ const REFUSED = `{
 }`;
 
 const FIELDS: [string, string][] = [
-  ["receipt", "Required. A receipt link, a reference number, or the text inside a receipt QR."],
+  ["receipt", "A receipt link, a reference number, the text inside a receipt QR, or the whole bank SMS."],
+  ["image", "Instead of receipt: a JPEG or PNG screenshot as base64, 3 MB at most. The answer has read, what chek found in it."],
   ["bank", "Only when a typed reference fits several banks. chek answers with field: \"bank\" when it needs it."],
   ["account", "Only for some older receipts. chek answers with field: \"account\"."],
   ["phone", "The payer's phone, only for CBE Birr. chek answers with field: \"phone\"."],
@@ -69,7 +70,8 @@ const CODES: [string, string][] = [
   ["notFound", "The bank has no such receipt."],
   ["gate:status", "The bank has it, but the payment did not go through."],
   ["unreachable", "The bank did not answer. This is not a no: try again later."],
-  ["tooMany", "More than 30 checks in a minute from one address, or 600 with a key."],
+  ["tooMany", "More than 30 checks in a minute from one address, 6 with a screenshot, or 600 with a key."],
+  ["busy", "Too many screenshots at once. Try again in a minute, or send the link."],
   ["denied", "The key is wrong, or this copy of chek is private."],
 ];
 
@@ -120,8 +122,8 @@ export default function Docs() {
           <Table head={["bank", "Accepts"]} rows={banks.map((b) => [b.id, `${b.name}${b.beta ? " (new)" : ""}: ${accepts(b)}`])} />
           <p>For a transfer between two banks, use the receipt of the bank that sent the money. Each bank prints its own reference, so accept one bank&rsquo;s receipt per payment.</p>
 
-          <h2>Telegram bots</h2>
-          <p>A complete shop bot and the parts to copy are in the <a href={`${REPO}/blob/main/docs/TELEGRAM.md`}>Telegram guide</a>. For a coding agent, use <a href="/agents.md">agents.md</a>.</p>
+          <h2>In a bot, a shop or an app</h2>
+          <p>The whole flow in three steps, with a file to copy, is in the <a href={`${REPO}/blob/main/docs/INTEGRATE.md`}>integration guide</a>. For a coding agent, use <a href="/agents.md">agents.md</a>.</p>
 
           <h2>Private keys</h2>
           <p>On your own copy, set <code>CHEK_KEY</code> and send it as <code>Authorization: Bearer</code>. Your projects get 600 checks a minute, and <code>CHEK_PRIVATE=1</code> refuses everyone without a key.</p>

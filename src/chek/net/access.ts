@@ -13,15 +13,24 @@ export const MIN_KEY_LENGTH = 32;
 const visitors = new RateLimiter(30, 60_000);
 const projects = new RateLimiter(600, 60_000);
 
+/** Reading a picture is heavy, so visitors get fewer. */
+const pictures = new RateLimiter(6, 60_000);
+
 const hash = (s: string) => createHash("sha256").update(s).digest();
 const keys = () => (process.env.CHEK_KEY ?? "").split(",").map((k) => k.trim()).filter((k) => k.length >= MIN_KEY_LENGTH).map(hash);
+
+const knownKey = (headers: Headers): Buffer | undefined => {
+  const sent = /^Bearer (\S+)$/i.exec(headers.get("authorization") ?? "")?.[1];
+  const given = sent ? hash(sent) : null;
+  return given ? keys().find((k) => timingSafeEqual(k, given)) : undefined;
+};
+
+export const mayReadPhotos = (headers: Headers): boolean => !!knownKey(headers) || !pictures.check(clientIp(headers));
 
 export type Access = { ok: true } | { ok: false; status: 401 | 429; wait?: number; message: string };
 
 export function access(headers: Headers): Access {
-  const sent = /^Bearer (\S+)$/i.exec(headers.get("authorization") ?? "")?.[1];
-  const given = sent ? hash(sent) : null;
-  const known = given ? keys().find((k) => timingSafeEqual(k, given)) : undefined;
+  const known = knownKey(headers);
 
   // Wrong keys count as a visitor's checks, so guessing is slow.
   const wait = known ? projects.check(known.toString("hex")) : visitors.check(clientIp(headers));

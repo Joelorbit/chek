@@ -14,7 +14,6 @@ import {
   MAX_PDF_BYTES,
   MAX_TEXT_BYTES,
   ResponseTooLargeError,
-  type SafeResponse,
 } from "../net/safe-fetch";
 
 /** Total attempts per receipt fetch (first try plus one retry). */
@@ -29,7 +28,9 @@ export const RETRY_BACKOFF_MS = 500;
 export const MAX_UNSENT_RETRIES = 3;
 export const DEFAULT_TIMEOUT_MS = 15000;
 export const SLOW_BANK_TIMEOUT_MS = 30000; // CBE legacy PDF endpoint is slow
-export const GEO_TIMEOUT_MS = 7000;
+export const GEO_TIMEOUT_MS = 8000;
+export const GEO_RETRY_AFTER_MS = 2000;
+export const GEO_TRIES = 6;
 
 export const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
 
@@ -227,19 +228,32 @@ export abstract class BaseParser {
     }
   }
 
-  /** Telebirr usually answers in a second but now and then never does, so a silent request gets one fresh try. */
-  private async fetchGeoBlocked(url: string, again = true): Promise<Attempt> {
-    try {
-      const resp: SafeResponse = await safeFetch(url, {
-        headers: { "User-Agent": BROWSER_UA, ...this.requestHeaders() },
-        timeoutMs: GEO_TIMEOUT_MS,
-        maxBytes: this.maxBytes,
-      });
-      return this.toAttempt(resp);
-    } catch (e) {
-      if (again && isTimeoutError(e)) return this.fetchGeoBlocked(url, false);
-      return this.networkFailure(e, url);
-    }
+  /**
+   * Telebirr usually answers in a second, but many requests never get an answer. So a silent
+   * request gets company: another one every 2 seconds, six at most, and the first answer counts.
+   */
+  private fetchGeoBlocked(url: string): Promise<Attempt> {
+    const options = { headers: { "User-Agent": BROWSER_UA, ...this.requestHeaders() }, timeoutMs: GEO_TIMEOUT_MS, maxBytes: this.maxBytes };
+    return new Promise((resolve) => {
+      let started = 0;
+      let failed = 0;
+      let timer: NodeJS.Timeout | undefined;
+      const finish = (attempt: Attempt) => {
+        clearTimeout(timer);
+        resolve(attempt);
+      };
+      const ask = () => {
+        started++;
+        if (started < GEO_TRIES) timer = setTimeout(ask, GEO_RETRY_AFTER_MS);
+        safeFetch(url, options).then(
+          (resp) => finish(this.toAttempt(resp)),
+          (e) => {
+            if (!isTimeoutError(e) || ++failed === GEO_TRIES) finish(this.networkFailure(e, url));
+          },
+        );
+      };
+      ask();
+    });
   }
 }
 

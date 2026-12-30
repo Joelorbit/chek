@@ -56,6 +56,12 @@ describe("check: one call", () => {
     expect(r).toMatchObject({ status: 502, body: { verified: false, paid: false, problems: ["not_verified"], code: "unreachable", bankPage: LINK } });
   });
 
+  it("refuses a text too long to be a receipt, before searching it", async () => {
+    const f = answer(genuine);
+    expect(await check({ receipt: `${LINK} ${"A1 ".repeat(5000)}`, order }, RELAY)).toMatchObject({ status: 400, body: { verified: false, paid: false, field: "receipt" } });
+    expect(f).not.toHaveBeenCalled();
+  });
+
   it("does not accept wrong types", async () => {
     for (const receipt of [undefined, null, 5, {}, [], ""]) expect((await check({ receipt })).body.verified).toBe(false);
   });
@@ -103,7 +109,7 @@ describe("relay", () => {
 
 describe("POST /api/verify", () => {
   it("refuses bodies that are not a small JSON object", async () => {
-    for (const body of ["", "[]", "null", "{", JSON.stringify({ receipt: "x".repeat(20_000) })]) {
+    for (const body of ["", "[]", "null", "{", JSON.stringify({ image: "x".repeat(5_000_000) })]) {
       const res = await post(body, { "x-real-ip": "8.8.8.8" });
       expect(res.status).toBe(400);
       expect(await res.json()).toMatchObject({ verified: false, paid: false });

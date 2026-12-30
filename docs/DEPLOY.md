@@ -105,7 +105,7 @@ Caddy, which is part of the compose file, gets the HTTPS certificate by itself.
 
 This is the better way once a business depends on it: one machine, always on. Way 1 costs nothing and is fine to start with.
 
-Your own projects can have a private key with higher limits: see [the private side](TELEGRAM.md#the-private-side).
+Your own projects can have a private key with higher limits: see [your private access](INTEGRATE.md#your-private-access).
 
 ## Before real money
 
