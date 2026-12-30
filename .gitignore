@@ -48,3 +48,6 @@ next-env.d.ts
 
 # SDK toolchain
 sdks/typescript/node_modules/
+__pycache__/
+*.egg-info/
+python/build/
