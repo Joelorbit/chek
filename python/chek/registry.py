@@ -28,7 +28,7 @@ from chek.result import VerificationResult, VerificationStatus
 
 _DIRECT_EXTRA_MISSING = (
     "Direct verification needs extra dependencies (beautifulsoup4, pdfplumber) that the API client "
-    "does not: pip install "chek[direct] @ git+https://github.com/Joelorbit/chek.git#subdirectory=python". Prefer chek.ChekClient, which needs neither."
+    "does not: pip install 'chek[direct] @ git+https://github.com/Joelorbit/chek.git#subdirectory=python'. Prefer chek.ChekClient, which needs neither."
 )
 
 
