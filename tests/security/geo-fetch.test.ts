@@ -23,7 +23,7 @@ describe("geo-blocked fetch", () => {
   });
 
   it("tries a silent bank once more, and only once", async () => {
-    const page = { status: 200, data: "<html></html>", contentType: "text/html" };
+    const page = { status: 200, body: Buffer.from("<html></html>"), contentType: "text/html" };
     const silent = () => Object.assign(new Error("timed out"), { name: "TimeoutError" });
     safeFetchMock.mockRejectedValueOnce(silent()).mockResolvedValueOnce(page);
     expect((await new TelebirrParser().fetchReceipt("CHQ0SAMPLE")).ok).toBe(true);
