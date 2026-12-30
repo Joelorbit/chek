@@ -57,9 +57,13 @@ You need a computer in Ethiopia that stays on. An old laptop is enough.
 
 ```sh
 git clone https://github.com/Joelorbit/chek.git && cd chek
+KEY=$(openssl rand -hex 32)
 docker build -t chek .
-docker run -d --name chek --restart unless-stopped -p 127.0.0.1:3000:3000 -e CHEK_LIMIT=600 chek
+docker run -d --name chek --restart unless-stopped -p 127.0.0.1:3000:3000 -e CHEK_PRIVATE=1 -e CHEK_KEY="$KEY" chek
+echo "$KEY"
 ```
+
+The key makes the relay private: only your site can use it. Keep it for step 3.
 
 A home computer has no fixed public address, so Vercel cannot find it. [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) gives it an https address, without opening your router:
 
@@ -75,12 +79,13 @@ Check the relay. It should say `notFound`, which means Telebirr answered:
 
 ```sh
 curl https://my-pc.tail1234.ts.net/api/verify -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $KEY" \
   -d '{"bank":"telebirr","receipt":"ABCD1234EF"}'
 ```
 
 ### 3. Connect them
 
-In Vercel open **Settings, Environment Variables**, add `CHEK_RELAY` with that address, and redeploy. Send the same `curl` to `https://sheesh.pro.et`. `notFound` means the whole path works. `unreachable` means it does not.
+In Vercel open **Settings, Environment Variables**, add `CHEK_RELAY` with that address and `CHEK_RELAY_KEY` with the key, and redeploy. Send the same `curl` to `https://sheesh.pro.et`, without the `Authorization` line. `notFound` means the whole path works. `unreachable` means it does not.
 
 The site believes what the relay says, so only use a machine you control, and never someone else's address.
 
@@ -99,6 +104,8 @@ Rent a small server (VPS) from an Ethiopian host with an Ethiopian IP address. T
 Caddy, which is part of the compose file, gets the HTTPS certificate by itself.
 
 This is the better way once a business depends on it: one machine, always on. Way 1 costs nothing and is fine to start with.
+
+Your own projects can have a private key with higher limits: see [the private side](TELEGRAM.md#the-private-side).
 
 ## Before real money
 

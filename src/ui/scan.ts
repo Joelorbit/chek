@@ -1,5 +1,7 @@
 /** Reads a receipt out of a picture, on the device. Nothing is uploaded. */
 
+import { referenceInText } from "@/kit/text";
+
 type Source = ImageBitmap | HTMLVideoElement;
 type Region = { x: number; y: number; w: number; h: number; scale: number };
 
@@ -59,16 +61,4 @@ export async function referenceInImage(file: Blob, patterns: RegExp[]): Promise<
   } finally {
     await worker.terminate();
   }
-}
-
-const LABEL = /(?:reference|ref(?:erence)?\s*(?:no|number)|transaction\s*(?:id|no|number|ref)|invoice\s*(?:no|number)|receipt\s*(?:no|number|id))[^A-Za-z0-9\n]*\n?\s*([A-Z0-9-]{8,30})\b/gi;
-
-export function referenceInText(text: string, patterns: RegExp[]): string | null {
-  const link = text.match(/https:\/\/[^\s"'<>]+\.et\S*|https:\/\/(?:receipts?\.\S+|cs\.bankofabyssinia\.com\S*)/i)?.[0];
-  if (link) return link;
-  const real = (t: string) => /\d/.test(t) && /[A-Z]/i.test(t);
-  const labelled = [...text.matchAll(LABEL)].map((m) => m[1]).find(real);
-  if (labelled) return labelled;
-  const words = text.match(/\b[A-Z0-9]{10,24}\b/g) ?? [];
-  return words.find((w) => real(w) && patterns.some((p) => p.test(w))) ?? null;
 }

@@ -6,7 +6,7 @@ services:
     # No "ports": only Caddy can reach it. The rate limits trust the X-Real-IP
     # header Caddy sets, so chek must never be reachable directly.
     expose: ["3000"]
-    environment: [CHEK_RELAY, CHEK_LIMIT]
+    environment: [CHEK_RELAY, CHEK_RELAY_KEY, CHEK_KEY, CHEK_PRIVATE]
     read_only: true
     tmpfs: [/tmp, "/app/.next/cache:uid=1000,gid=1000"]
     cap_drop: [ALL]

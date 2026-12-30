@@ -100,9 +100,3 @@ export function normalizeIpKey(raw: string): string {
   }
   return ip.toLowerCase();
 }
-
-/** A relay sees every visitor of the main site as one address, so it needs a higher CHEK_LIMIT. */
-const perMinute = new RateLimiter(Number(process.env.CHEK_LIMIT) || 30, 60_000);
-
-/** Seconds this visitor has to wait, or 0. */
-export const waitSeconds = (headers: Headers): number => perMinute.check(clientIp(headers));

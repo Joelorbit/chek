@@ -69,7 +69,8 @@ const CODES: [string, string][] = [
   ["notFound", "The bank has no such receipt."],
   ["gate:status", "The bank has it, but the payment did not go through."],
   ["unreachable", "The bank did not answer. This is not a no: try again later."],
-  ["tooMany", "More than 30 checks in a minute from one address."],
+  ["tooMany", "More than 30 checks in a minute from one address, or 600 with a key."],
+  ["denied", "The key is wrong, or this copy of chek is private."],
 ];
 
 const NAMES: Record<string, string> = { link: "receipt link", receiptId: "receipt link", reference: "reference", qr: "QR", account: "account", phone: "payer's phone" };
@@ -118,6 +119,12 @@ export default function Docs() {
           <p>The same list as data: <a href="/api/banks">/api/banks</a>. New banks have been read from few real receipts, and their answers carry <code>beta: true</code>.</p>
           <Table head={["bank", "Accepts"]} rows={banks.map((b) => [b.id, `${b.name}${b.beta ? " (new)" : ""}: ${accepts(b)}`])} />
           <p>For a transfer between two banks, use the receipt of the bank that sent the money. Each bank prints its own reference, so accept one bank&rsquo;s receipt per payment.</p>
+
+          <h2>Telegram bots</h2>
+          <p>A complete shop bot and the parts to copy are in the <a href={`${REPO}/blob/main/docs/TELEGRAM.md`}>Telegram guide</a>. For a coding agent, use <a href="/agents.md">agents.md</a>.</p>
+
+          <h2>Private keys</h2>
+          <p>On your own copy, set <code>CHEK_KEY</code> and send it as <code>Authorization: Bearer</code>. Your projects get 600 checks a minute, and <code>CHEK_PRIVATE=1</code> refuses everyone without a key.</p>
 
           <h2>Run your own</h2>
           <p>Telebirr and M-Pesa only answer from inside Ethiopia. How chek deals with that, and how to put it on your own domain, is in the <a href={`${REPO}/blob/main/docs/DEPLOY.md`}>deploy guide</a>.</p>

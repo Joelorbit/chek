@@ -7,5 +7,5 @@ export default defineConfig([
   ...ts,
   globalIgnores([".next/**", "public/ocr/**", "next-env.d.ts"]),
   { rules: { "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }] } },
-  { files: ["scripts/*.js"], rules: { "@typescript-eslint/no-require-imports": "off" } },
+  { files: ["scripts/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
 ]);

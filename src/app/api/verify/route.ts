@@ -1,5 +1,5 @@
 import { check, type CheckInput } from "@/chek";
-import { waitSeconds } from "@/chek/net/rate-limit";
+import { access } from "@/chek/net/access";
 import { readJson } from "@/chek/net/read-body";
 import { RELAY_HEADER } from "@/chek/relay";
 
@@ -11,8 +11,8 @@ const refuse = (status: number, code: string, error: string, headers = {}) =>
   Response.json({ verified: false, paid: false, code, error }, { status, headers: { ...noStore, ...headers } });
 
 export async function POST(req: Request) {
-  const wait = waitSeconds(req.headers);
-  if (wait) return refuse(429, "tooMany", `Too many checks. Try again in ${wait} seconds.`, { "Retry-After": String(wait) });
+  const who = access(req.headers);
+  if (!who.ok) return refuse(who.status, who.status === 429 ? "tooMany" : "denied", who.message, who.wait ? { "Retry-After": String(who.wait) } : {});
 
   const body = await readJson(req, MAX_BODY);
   if (!body) return refuse(400, "input", 'Send JSON like {"receipt": "https://..."}, 16 KB at most.');

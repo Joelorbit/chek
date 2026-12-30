@@ -1,0 +1,81 @@
+/**
+ * chek for your own project. Copy this file: it needs nothing else.
+ *
+ *   const chek = createChek({ url: "https://sheesh.pro.et", key: process.env.CHEK_BOT_KEY });
+ *   const answer = await chek({ receipt, order });
+ *   if (answer.paid) ...            // then store answer.receiptId as UNIQUE
+ *
+ * Only for servers. It never throws: every kind of trouble is `paid: false`.
+ */
+export interface Order {
+  /** Birr. */
+  amount: number;
+  /** When the order was made. Older payments are refused. */
+  after: Date;
+  /** Your accounts: the name as the bank prints it, and the full number. */
+  to: { name: string; account: string } | { name: string; account: string }[];
+}
+
+export interface Question {
+  receipt: string;
+  order: Order;
+  bank?: string;
+  account?: string;
+  phone?: string;
+}
+
+export interface Answer {
+  /** The bank confirmed it and it pays for this order. */
+  paid: boolean;
+  /** The receipt is real. It may still be for something else. */
+  verified: boolean;
+  problems: string[];
+  /** One per bank transaction. */
+  receiptId?: string;
+  /** chek has read few real receipts of this bank: look yourself. */
+  beta?: boolean;
+  /** `unreachable` is not a no: ask again later. */
+  code?: string;
+  error?: string;
+  /** What chek still needs from the customer. */
+  field?: "receipt" | "bank" | "account" | "phone" | "order";
+  choices?: string[];
+  bankPage?: string;
+  bankCode?: string;
+  amount?: number;
+  currency?: string;
+  date?: string;
+  reference?: string;
+  senderName?: string;
+  receiverName?: string;
+}
+
+const isLocal = (host: string) => host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+
+export function createChek({ url, key, timeoutMs = 70_000 }: { url: string; key?: string; timeoutMs?: number }) {
+  const base = new URL(url);
+  if (base.protocol !== "https:" && !isLocal(base.hostname)) throw new Error("chek must be reached over https.");
+  const endpoint = new URL("/api/verify", base);
+  const trouble = (error: string): Answer => ({ paid: false, verified: false, problems: ["not_verified"], code: "unreachable", error });
+
+  return async function chek({ order, ...rest }: Question): Promise<Answer> {
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(key ? { Authorization: `Bearer ${key}` } : {}) },
+        body: JSON.stringify({ ...rest, order: { ...order, after: order.after.toISOString() } }),
+        redirect: "error",
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      const body = (await res.json()) as Answer;
+      if (!body || typeof body !== "object" || typeof body.verified !== "boolean") return trouble("chek sent an answer that could not be read.");
+      const receiptId = typeof body.receiptId === "string" && body.receiptId ? body.receiptId : undefined;
+      const paid = res.ok && body.paid === true && body.verified && !!receiptId;
+      return { ...body, paid, receiptId, problems: Array.isArray(body.problems) ? body.problems : [] };
+    } catch {
+      return trouble("chek did not answer.");
+    }
+  };
+}
+
+export type Chek = ReturnType<typeof createChek>;

@@ -9,5 +9,9 @@ next-env.d.ts
 !.env.example
 .vercel
 
-# Put here by scripts/prepare-ocr.js
+# Put here by scripts/prepare-ocr.cjs
 /public/ocr/
+
+# The bot's orders
+*.db
+*.db-*

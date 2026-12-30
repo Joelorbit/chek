@@ -34,6 +34,14 @@ const { paid, problems, receiptId } = await res.json();
 
 Everything else is in the [docs](https://sheesh.pro.et/docs).
 
+## In a Telegram bot
+
+A complete shop bot is in [`bot/`](bot), and the parts to copy into your own are in [`src/kit`](src/kit): the client, orders where a receipt pays only once, and reading receipts from photos. Set it up with [docs/TELEGRAM.md](docs/TELEGRAM.md).
+
+The code is open, your access can be private: a `CHEK_KEY` gives your projects 600 checks a minute, and `CHEK_PRIVATE=1` closes your copy to everyone else.
+
+Using a coding agent? Give it [sheesh.pro.et/agents.md](https://sheesh.pro.et/agents.md).
+
 ## Banks
 
 | State | Banks |
@@ -72,6 +80,8 @@ npm test
 Or `docker compose up -d --build` on a server your domain points at.
 
 Putting it online, DNS, and why Telebirr and M-Pesa need a machine in Ethiopia: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+[Contributing](CONTRIBUTING.md) and [reporting a security problem](SECURITY.md).
 
 ## License
 

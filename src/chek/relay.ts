@@ -27,7 +27,7 @@ export async function askRelay(url: string, bank: Bank, ref: string, fallbackUrl
   try {
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", [RELAY_HEADER]: "1" },
+      headers: { "Content-Type": "application/json", [RELAY_HEADER]: "1", ...(process.env.CHEK_RELAY_KEY ? { Authorization: `Bearer ${process.env.CHEK_RELAY_KEY}` } : {}) },
       body: JSON.stringify({ bank: bank.id, receipt: ref }),
       redirect: "error",
       cache: "no-store",
