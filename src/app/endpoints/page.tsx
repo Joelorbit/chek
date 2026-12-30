@@ -14,7 +14,7 @@ import { loadStatus } from "@/lib/status/source";
 import type { StatusFile } from "@/lib/health";
 import { formatStatusTag, STATE_LABEL, type BankState } from "@/lib/status-view";
 import { formatAbsolute, parseTimestamp } from "@/lib/time/relative";
-import { MAINTAINER_PERSON, PUBLISHER } from "@/lib/site-schema";
+import { PUBLISHER } from "@/lib/site-schema";
 import "@/components/reference/reference.css";
 
 const TITLE = "Ethiopian Bank Receipt Endpoints: Reference for Developers";
@@ -181,8 +181,7 @@ function EndpointPanel({ row, status }: { row: EndpointRow; status: StatusFile }
 
       {!live && hasBankPage && (
         <p className="ep-dev">
-          <strong>In development, help us.</strong> A real receipt link is what we need to finish this one.{" "}
-          <Link href={`/banks/${bank.id}#contribute`} prefetch={false} className="ref-link">Send one privately</Link>.
+          <strong>In development.</strong> chek cannot check these receipts yet.
         </p>
       )}
 
@@ -289,14 +288,13 @@ function Stub({ row }: { row: EndpointRow }) {
         <p key={f.id}>Reported host: <code>{f.link ?? f.endpoint ?? (f.linkHosts ?? []).join(", ")}</code>. {f.evidence}</p>
       ))}
       <p className="ep-links">
-        <Link href={`/banks/${bank.id}#contribute`} prefetch={false}>Send a receipt link privately</Link>
         <a href={REPORT_CHANGE_URL} target="_blank" rel="noopener noreferrer">Open a bank request</a>
       </p>
     </li>
   );
 }
 
-// Health dots read the hourly status model (src/lib/status/source.ts), the same file /status reads.
+// Health dots read the status model (src/lib/status/source.ts), the same file /status reads.
 export const revalidate = 300;
 
 export default async function EndpointsPage() {
@@ -317,7 +315,7 @@ export default async function EndpointsPage() {
     dateModified: status.generatedAt,
     proficiencyLevel: "Expert",
     inLanguage: "en",
-    author: MAINTAINER_PERSON,
+    author: PUBLISHER,
     publisher: PUBLISHER,
     about: rows.map((r) => ({ "@type": "Thing", name: r.bank.name })),
   };
@@ -342,7 +340,7 @@ export default async function EndpointsPage() {
         <div className="ep-intro">
           <h1 className="ref-h1">Ethiopian bank receipt endpoints</h1>
           <p className="ref-small">
-            Only live banks are verified; in-development banks are documented here but chek does not check their receipts yet. Hourly endpoint health, with 7-day uptime, is on the <Link href="/status">status page</Link> (<code>GET /api/health</code> gives a fresh reading by the same rule, cached for 5 minutes).
+            Only live banks are verified; in-development banks are documented here but chek does not check their receipts yet. Endpoint health is on the <Link href="/status">status page</Link> (<code>GET /api/health</code> gives a fresh reading by the same rule, cached for 5 minutes).
           </p>
           <p className="ref-small">
             Calling chek instead of the banks? See the <Link href="/docs">API docs</Link>. Requests are rate limited per IP (verify 30 per minute, batch 5 per minute with up to 20 receipts each); over the limit you get a 429 with a Retry-After header.

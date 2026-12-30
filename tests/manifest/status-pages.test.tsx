@@ -279,9 +279,9 @@ describe("second review round (CodeRabbit #87)", () => {
 
   it("down and unreachable text does not assume both failed runs were the same kind", () => {
     const down = stateMeaning("down", "Dashen", "GitHub's cloud (outside Ethiopia)", "unexpected-response", "hourly");
-    expect(down).toMatch(/two or more hourly probes in a row failed, and on the latest one the endpoint answered differently/);
+    expect(down).toMatch(/two or more probes in a row failed, and on the latest one the endpoint answered differently/);
     const unreachable = stateMeaning("unreachable", "Siinqee", "GitHub's cloud (outside Ethiopia)", "unreachable", "hourly");
-    expect(unreachable).toMatch(/Two or more hourly probes of Siinqee in a row failed, and on the latest one our checker/);
+    expect(unreachable).toMatch(/Two or more probes of Siinqee in a row failed, and on the latest one our checker/);
     expect(unreachable).not.toMatch(/got no answer from Siinqee on two or more/);
   });
 

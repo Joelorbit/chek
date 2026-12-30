@@ -1,16 +1,19 @@
 import { ImageResponse } from "next/og";
-import { OG_SIZE, ogFonts } from "@/lib/og/card";
-import { ogHome } from "@/lib/og/render";
 
 export const runtime = "nodejs";
-export const alt = "chek: verify an Ethiopian receipt against the bank's own record";
-export const size = OG_SIZE;
+export const alt = "chek: check an Ethiopian receipt against the bank's own record";
+export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// The home card. Which design it uses is OG_VARIANT (src/lib/og/variant.ts);
-// the default is the shipped one: the hero line and a verified CBE result
-// (synthetic amount and reference). No counts: a shared card is cached by
-// the platforms long after a number on it changes.
-export default async function OpenGraphImage() {
-  return new ImageResponse(ogHome(), { ...size, fonts: await ogFonts() });
+export default function OpenGraphImage() {
+  return new ImageResponse(
+    (
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 80, background: "#faf9f7", color: "#1c1814" }}>
+        <div style={{ display: "flex", fontSize: 44 }}>chek</div>
+        <div style={{ display: "flex", fontSize: 84, lineHeight: 1.1, letterSpacing: "-0.03em", maxWidth: 960 }}>Is the receipt real? Ask the bank.</div>
+        <div style={{ display: "flex", fontSize: 32, color: "#5c5248" }}>chek.shees.pro.et</div>
+      </div>
+    ),
+    size,
+  );
 }

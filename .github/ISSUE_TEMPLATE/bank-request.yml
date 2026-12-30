@@ -8,9 +8,7 @@ body:
       value: |
         **Do not paste full receipt links, QR codes, names, phone numbers or account numbers here.** GitHub issues are public, and a receipt link shows the payment to anyone who opens it.
 
-        To share a real receipt privately, use the "Help us add" box on the bank's page at https://chek.shees.pro.et/banks. Links sent there go only to the maintainers, are used only to build the parser, and are deleted afterwards.
-
-        To test your own receipt without sharing it, run `npm run probe -- <your link>` locally (see CONTRIBUTING.md, "Adding or fixing a bank").
+        To test your own receipt without sharing it, run `npm run probe -- <your link>` locally.
   - type: input
     id: bank
     attributes:

@@ -1,16 +1,15 @@
 /**
- * /about, /privacy and /contact: one prose layout in the guides' type scale
- * (src/components/guides/guides.css), content from src/lib/trust-pages.ts.
+ * /about, /privacy and /contact: one prose layout 
+ * (src/components/prose.css), content from src/lib/trust-pages.ts.
  */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Nav, Footer } from "@/components/Chrome";
 import { T } from "@/components/home/T";
-import { formatGuideDate } from "@/lib/guides-index";
-import { jsonLdScript, SITE } from "@/lib/guides-seo";
-import { ORGANIZATION_ID } from "@/lib/site-schema";
+import { formatPageDate, jsonLdScript } from "@/lib/page-format";
+import { ORGANIZATION_ID, SITE } from "@/lib/site-schema";
 import type { Inline, TrustPage } from "@/lib/trust-pages";
-import "@/components/guides/guides.css";
+import "@/components/prose.css";
 
 const PAGE_TYPE: Record<TrustPage["path"], string> = {
   "/about": "AboutPage",
@@ -92,7 +91,7 @@ export function TrustPageView({ page }: { page: TrustPage }) {
           <p className="ga-desc"><Rich parts={page.intro} /></p>
           <p className="ga-meta">
             <span>
-              <time dateTime={page.updated}><T k="guides.updated" vars={{ date: formatGuideDate(page.updated) }} /></time>
+              <time dateTime={page.updated}><T k="page.updated" vars={{ date: formatPageDate(page.updated) }} /></time>
             </span>
           </p>
           <div className="prose ga-prose">

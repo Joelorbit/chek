@@ -1,51 +1,32 @@
 /**
- * The homepage. A server component: the guides corpus, the FAQ and the bank
- * list render here and never ship to the browser. The only client islands are
- * the checker (VerifyPanel), the agent-prompt button and translated strings.
+ * The homepage. A server component: the only client islands are the checker
+ * (VerifyPanel) and translated strings.
  */
 import "./home/home.css";
 import { Fragment } from "react";
 import Link from "next/link";
 import { banks } from "@/lib/banks";
-import { articles } from "@/lib/guides";
-import { homeFaqs } from "@/lib/home-faq";
 import { linkOutBankList, linkOutNote } from "@/lib/bank-counts";
 import { DEFINITION } from "@/lib/site-schema";
 import { Nav, Footer } from "@/components/Chrome";
 import { BankLogoByName } from "@/components/BankLogo";
 import { VerifyPanel } from "@/components/verify/VerifyPanel";
 import { T } from "@/components/home/T";
-import { AgentPrompt } from "@/components/home/AgentPrompt";
 
-const FEATURED_GUIDES = [
-  "payment-fraud-ethiopia",
-  "confirm-bank-transfer-before-releasing-goods",
-  "which-bank-is-this-receipt-from",
-  "islamic-bank-receipts-zamzam-hijra-rammis",
-  "ethiopian-mobile-money-ussd-codes",
-  "boa-qr-code-receipts",
-  "free-receipt-verification-no-api-key",
-  "cbe-receipt-qr-code",
-  "ethiopian-bank-receipt-formats",
-];
-
-/** Who checks receipts, and how chek fits each (the "for business" section). */
+/** How a project uses chek (the "for business" section). */
 const BUSINESS_USES = [
-  { title: "Shops and counters", body: "Staff check a transfer on chek.shees.pro.et before the goods leave the counter. No integration, no accounts to set up." },
-  { title: "Online orders", body: "Your backend calls POST /api/verify before an order ships, or the SDK for TypeScript, Python, Go, PHP or Dart." },
-  { title: "Delivery", body: "Riders check cash-on-delivery transfers at the door, and the day's receipts are checked again in one batch." },
-  { title: "Accounting", body: "POST /api/verify/batch checks up to 20 receipts per call for end-of-day reconciliation. Self-host if you need more." },
+  { title: "Counter", body: "Paste the link or scan the QR before the goods leave. Compare the amount, the receiver and the date with what you expect." },
+  { title: "Online orders", body: "Your server calls POST /api/v1/confirm with the order. chek checks the amount, the receiver, the time and that no other order used the receipt." },
+  { title: "Reconciliation", body: "POST /api/verify/batch checks up to 20 receipts per call." },
 ];
 
 const FEATURES = [
-  { title: "Answers in seconds", body: "Each check asks the bank's own public receipt page, live. Fast enough for a checkout counter." },
-  { title: "No API key, no signup", body: "Start checking immediately. No account, no business plan, no credit limit." },
-  { title: "Honest results", body: "Green only when the bank's record confirms the receipt. A decoded QR or pasted text is marked as not confirmed." },
-  { title: "Batch reconciliation", body: "Check up to 20 receipts in one API call, or drop a folder of screenshots on the page." },
+  { title: "Asks the bank", body: "Each check reads the bank's own receipt record. A screenshot, a QR code or an SMS is never accepted as proof." },
+  { title: "Real is not the same as paid", body: "A real receipt can be for another shop, another amount or last month. The confirm API checks all of that; the checker shows you what to compare." },
+  { title: "One receipt, one order", body: "The confirm API refuses a receipt that another order already used." },
   { title: "QR, photo and OCR", body: "Scan the QR with your camera, paste a screenshot, or let OCR read the transaction number." },
-  { title: "Self-host with Docker", body: "Run chek on an Ethiopian network to reach the wallets that block foreign servers." },
-  { title: "Same JSON for every bank", body: "Every bank returns the same response shape. Write the integration once. SDKs for TS, Python, Dart, PHP and Go." },
-  { title: "Open source", body: "MIT licensed. Read the code, contribute, fork it. No black box." },
+  { title: "Same JSON for every bank", body: "Every bank returns the same response shape. Write the integration once." },
+  { title: "No database", body: "No accounts and no customer records. Receipt details are held in memory only, and used receipts are remembered as hashes." },
 ];
 
 /**
@@ -66,7 +47,6 @@ export function HomePage() {
   const direct = live.filter((b) => !b.geoBlocked);
   const linkOut = live.length - direct.length;
   const research = banks.filter((b) => b.status === "soon").length;
-  const featured = FEATURED_GUIDES.map((slug) => articles.find((a) => a.slug === slug)).filter((a): a is (typeof articles)[number] => Boolean(a));
 
   return (
     <>
@@ -81,19 +61,11 @@ export function HomePage() {
               {/* The shared definition sentence (site-schema.ts), the same words
                   as the Organization and WebApplication JSON-LD. Server-rendered. */}
               <p className="hp-definition">{DEFINITION}</p>
-              <div className="hp-hero-desktop-extra">
-                <AgentPrompt />
-              </div>
             </div>
 
             <div id="verify" className="hp-panel">
               <VerifyPanel />
             </div>
-          </div>
-          {/* Phones: the same spot as on desktop, the end of the hero, right
-              before the endpoint list (the developer content it introduces). */}
-          <div className="hp-agent-mobile">
-            <AgentPrompt />
           </div>
         </section>
 
@@ -104,7 +76,6 @@ export function HomePage() {
             reads it, and returns the same JSON for every bank, with the source link so you can open it yourself.
           </p>
           {linkOut > 0 && <p className="hp-p">{linkOutNote()}</p>}
-          {/* Descriptive links to the two most-searched bank pages (Search Console, December 2026). */}
           <p className="hp-p">
             The two most checked: <Link href="/banks/cbe" prefetch={false}>check a CBE receipt</Link> from its
             mbreciept.cbe.com.et link, or <Link href="/banks/telebirr" prefetch={false}>check a Telebirr receipt</Link> on
@@ -135,7 +106,7 @@ export function HomePage() {
 
         <section className="container hp-section hp-features">
           <div>
-            <h2 className="hp-h2">Everything you need, nothing you don&apos;t</h2>
+            <h2 className="hp-h2">What a check does</h2>
           </div>
           <ol className="hp-feature-list">
             {FEATURES.map((f) => (
@@ -150,7 +121,8 @@ export function HomePage() {
         <section className="container hp-section hp-features">
           <div>
             <h2 id="business" className="hp-h2" style={{ scrollMarginTop: "80px" }}>Receipt verification for your business</h2>
-            <p className="hp-p">Free for a business of any size: no per-check fee, no subscription, no signup. Fake screenshots, reused receipts and made-up references are caught the same way, by asking the bank.</p>
+            <p className="hp-p">Fake screenshots and made-up references fail because the bank has no record of them. Reused and wrong-amount receipts are real, so your server must check them against the order.</p>
+            <p className="hp-p"><Link href="/docs#confirm" prefetch={false}>Set up the confirm API</Link></p>
           </div>
           <ol className="hp-feature-list">
             {BUSINESS_USES.map((f) => (
@@ -160,21 +132,6 @@ export function HomePage() {
               </li>
             ))}
           </ol>
-        </section>
-
-        <section className="container hp-section">
-          <div className="hp-section-head">
-            <h2 className="hp-h2">Guides and articles</h2>
-            <Link href="/guides" prefetch={false} className="hp-more">All {articles.length} articles</Link>
-          </div>
-          <div className="hp-guides">
-            {featured.map((a, i) => (
-              <Link key={a.slug} href={`/guides/${a.slug}`} prefetch={false} className="hp-guide" data-featured={i === 0 || undefined}>
-                <h3>{a.title}</h3>
-                <p>{a.excerpt}</p>
-              </Link>
-            ))}
-          </div>
         </section>
 
         <section className="container hp-section">
@@ -196,46 +153,6 @@ export function HomePage() {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className="container hp-section">
-          <div className="hp-community">
-            <div>
-              <h2 className="hp-h2">Built by the community, for the community</h2>
-              <p>
-                chek is MIT licensed and lives on GitHub. No company owns it. If a bank changes its receipt page,
-                anyone can submit a fix.
-              </p>
-              <div className="hp-community-links">
-                <a href="https://github.com/Joelorbit/chek" target="_blank" rel="noopener noreferrer" className="hp-cta">Star on GitHub</a>
-                <a href="https://github.com/Joelorbit/chek/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" className="hp-cta hp-cta--ghost">Contribute</a>
-              </div>
-            </div>
-            <dl className="hp-facts">
-              {[
-                ["License", "MIT"],
-                ["Banks", linkOut > 0 ? `${banks.length} (${direct.length} checked directly, ${linkOut} via official page)` : `${banks.length} (${live.length} live)`],
-                ["SDKs", "TS, Python, Dart, PHP, Go"],
-                ["CLI", "chek verify, info, health"],
-                ["Self-hosting", "Docker included"],
-              ].map(([k, v]) => (
-                <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-              ))}
-            </dl>
-          </div>
-        </section>
-
-        {/* The FAQPage JSON-LD on this route is generated from these exact strings. */}
-        <section className="container hp-section hp-faq" id="faq">
-          <h2 className="hp-h2">Questions people actually ask</h2>
-          <div className="hp-faq-list">
-            {homeFaqs.map((f) => (
-              <details key={f.q}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
         </section>
       </main>
       <Footer />

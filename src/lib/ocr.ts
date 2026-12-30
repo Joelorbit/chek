@@ -38,9 +38,12 @@ async function runClientOcr(
       }
     },
     errorHandler: () => {},
-    // Load the traineddata from our own domain so it is cached with the PWA
-    // and doesn't hit a third-party CDN.
-    langPath: typeof window !== "undefined" ? window.location.origin : undefined,
+    // Everything comes from this origin: tesseract.js otherwise runs its worker
+    // and core from a public CDN (scripts/prepare-ocr.js puts them in public/).
+    workerPath: "/ocr/worker.min.js",
+    corePath: "/ocr",
+    workerBlobURL: false,
+    langPath: window.location.origin,
     gzip: true,
   });
 

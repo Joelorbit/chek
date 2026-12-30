@@ -5,14 +5,13 @@ import { DIRECT_BANK_COUNT, linkOutBankList } from "@/lib/bank-counts";
 import { I18nProvider } from "@/lib/i18n/context";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { LOCALE_INIT_SCRIPT } from "@/lib/i18n/locale-store";
-import { SiteAnalytics } from "@/components/SiteAnalytics";
-import { analyticsPaths } from "@/lib/analytics/paths";
-import { organizationJsonLd, sourceCodeJsonLd, webApplicationJsonLd, websiteJsonLd } from "@/lib/site-schema";
+import { jsonLdScript } from "@/lib/page-format";
+import { organizationJsonLd, webApplicationJsonLd, websiteJsonLd } from "@/lib/site-schema";
 
 const SITE_URL = "https://chek.shees.pro.et";
 
-// Latin subset of Inter (46 KB, wght 400-800), built by scripts/subset-font.sh
-// from the full 352 KB variable font. `display: optional` means a slow
+// Latin subset of Inter (46 KB, wght 400-800)
+// subset from the full 352 KB variable font. `display: optional` means a slow
 // connection keeps the metric-matched fallback for this page view instead of
 // repainting the hero when the font lands: the swap was the LCP.
 const inter = localFont({
@@ -28,10 +27,6 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    // The brand first ("chek": 1,412 impressions at position 3.4, Search
-    // Console 28 days to 2026-12-04), then the head term "verify an
-    // Ethiopian bank receipt free", then the two banks buyers name most.
-    // 60 characters, so search results show it whole.
     default: "chek: Verify an Ethiopian Bank Receipt Free (CBE, Telebirr)",
     template: "%s | chek",
   },
@@ -44,7 +39,6 @@ export const metadata: Metadata = {
   category: "finance",
   creator: "chek open source",
   publisher: "chek open source",
-  authors: [{ name: "Ray (@1RB)", url: "https://github.com/1RB" }],
   keywords: [
     "ethiopian receipt verification",
     "verify CBE transaction",
@@ -95,16 +89,9 @@ export const metadata: Metadata = {
   },
   // Icons come from the file conventions in src/app: favicon.ico (16/32/48),
   // icon.png (512) and apple-icon.png (180), all derived from public/logo.png.
-  verification: {
-    google: "5PHbiqRW6j2_qQfFDxJObwOBQjKDeHOA8JG2FbzOvWI",
-  },
 };
 
-// Structured data. Rendered as real <script type="application/ld+json"> tags
-// in <head>: the previous `metadata.other` entries were emitted as <meta>
-// tags, which Google does not read as structured data. The Organization,
-// WebSite and source-code nodes live in src/lib/site-schema.ts.
-// The WebApplication node (webApplicationJsonLd) is in site-schema.ts too.
+// Structured data (JSON-LD). The nodes live in src/lib/site-schema.ts.
 
 export const viewport: Viewport = {
   themeColor: "#16a34a",
@@ -121,10 +108,9 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webApplicationJsonLd) }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(sourceCodeJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(organizationJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(websiteJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(webApplicationJsonLd) }} />
         <link rel="manifest" href="/manifest.webmanifest" />
         <style>{`
           html { background: var(--bg); }
@@ -142,8 +128,6 @@ export default function RootLayout({
       </head>
       <body>
         <I18nProvider>{children}</I18nProvider>
-        {/* Cookieless page-view counts; see src/lib/analytics/url.ts for what an event may carry. */}
-        <SiteAnalytics paths={analyticsPaths()} />
       </body>
     </html>
   );

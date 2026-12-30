@@ -1,27 +1,22 @@
 /**
  * Where the website reads the status model at runtime.
  *
- * The hourly check (.github/workflows/endpoint-health.yml) does not commit to
- * main: every commit to main redeploys production, and the history changes
- * every hour. It force-pushes status.json and status-history.json as a single
- * commit to the `status-data` branch instead (with its own vercel.json that
- * turns Vercel's Git deployments off for it), and /status, /status.json and
- * /api/health read them from there, revalidating every 5 minutes.
+ * This server asks each bank's endpoint itself, with a known-fake reference,
+ * at most every 15 minutes and only when somebody reads the status. The
+ * result and its history live in memory. public/status.json, bundled with the
+ * build, is shown until the first probe finishes.
  *
- * public/status.json, bundled with the build, is the fallback when the
- * branch can't be read (offline build, GitHub down, a self-host that opted
- * out). The page flags a snapshot older than a few hours as possibly stale.
- *
- *   CHEK_STATUS_DATA_URL   base URL holding status.json and
- *                           status-history.json. Default: the status-data
- *                           branch of Joelorbit/chek on raw.githubusercontent.com.
- *                           "off" uses the bundled file only.
+ *   CHEK_STATUS_PROBE=off   never probe; show the bundled file
+ *   CHEK_CHECK_GEO=1        also probe Telebirr and M-Pesa (only useful on a
+ *                           server with an Ethiopian IP)
+ *   CHEK_STATUS_DATA_URL    read status.json and status-history.json from this
+ *                           https address instead (written by npm run health-check)
  */
 import bundled from "../../../public/status.json";
-import { HEALTH_STATUSES, type BankHealth, type StatusFile } from "../health";
-import type { StatusHistory } from "./model";
+import { HEALTH_STATUSES, buildProbeTargets, isoNow, type BankHealth, type StatusFile } from "../health";
+import { emptyHistory, nextStatus, type StatusHistory } from "./model";
+import { ROUTE_PROBE, probeAll } from "./probe";
 
-export const DEFAULT_STATUS_DATA_URL = "https://raw.githubusercontent.com/Joelorbit/chek/status-data";
 export const STATUS_REVALIDATE_SECONDS = 300;
 const FETCH_TIMEOUT_MS = 3000;
 
@@ -29,9 +24,37 @@ export const bundledStatus = bundled as StatusFile;
 
 export function statusDataBase(): string | undefined {
   const v = process.env.CHEK_STATUS_DATA_URL?.trim();
-  if (v === "off") return undefined;
-  if (v && /^https:\/\/[^\s]+$/.test(v)) return v.replace(/\/+$/, "");
-  return DEFAULT_STATUS_DATA_URL;
+  return v && /^https:\/\/[^\s]+$/.test(v) ? v.replace(/\/+$/, "") : undefined;
+}
+
+const PROBE_EVERY_MS = 15 * 60 * 1000;
+let live: { at: number; status: StatusFile; history: StatusHistory } | undefined;
+let probing: Promise<void> | undefined;
+
+/** Never while building (no bank is asked from a build machine) or in tests. */
+function probeEnabled(): boolean {
+  return process.env.CHEK_STATUS_PROBE !== "off" && process.env.NODE_ENV !== "test" && process.env.NEXT_PHASE !== "phase-production-build";
+}
+
+/** One shared probe of every bank, at most every PROBE_EVERY_MS. */
+async function refresh(): Promise<void> {
+  if (!probeEnabled() || (live && Date.now() - live.at < PROBE_EVERY_MS)) return;
+  probing ??= (async () => {
+    const checkGeo = process.env.CHEK_CHECK_GEO === "1";
+    const results = await probeAll(buildProbeTargets({ checkGeoRestricted: checkGeo }), ROUTE_PROBE);
+    const next = nextStatus({
+      previous: live?.status,
+      history: live?.history ?? emptyHistory(),
+      results,
+      at: isoNow(),
+      runner: "chek server",
+      checkedGeoRestricted: checkGeo,
+    });
+    live = { at: Date.now(), status: next.status, history: next.history };
+  })().finally(() => {
+    probing = undefined;
+  });
+  await probing;
 }
 
 const ID_RE = /^[a-z0-9-]{1,40}(:[a-z0-9-]{1,40})?$/;
@@ -124,7 +147,7 @@ export function isStatusHistory(j: unknown): j is StatusHistory {
 async function fetchJson(url: string): Promise<unknown> {
   const resp = await fetch(url, {
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    // Next's data cache: at most one GitHub read per 5 minutes per file.
+    // Next's data cache: at most one read per 5 minutes per file.
     next: { revalidate: STATUS_REVALIDATE_SECONDS },
   } as RequestInit);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
@@ -133,12 +156,12 @@ async function fetchJson(url: string): Promise<unknown> {
 
 export interface LoadedStatus {
   status: StatusFile;
-  /** "remote" when read from the status-data branch, "bundled" when it fell back. */
-  source: "remote" | "bundled";
+  /** "probe": asked by this server. "remote": CHEK_STATUS_DATA_URL. "bundled": the file in the build. */
+  source: "probe" | "remote" | "bundled";
 }
 
-/** The current status model. Never throws. */
-export async function loadStatus(): Promise<LoadedStatus> {
+/** The current status model. Never throws. `probe: false` reads what is known without asking any bank. */
+export async function loadStatus({ probe = true }: { probe?: boolean } = {}): Promise<LoadedStatus> {
   const base = statusDataBase();
   if (base) {
     try {
@@ -151,6 +174,9 @@ export async function loadStatus(): Promise<LoadedStatus> {
     } catch {
       // Fall through to the bundled file.
     }
+  } else {
+    if (probe) await refresh().catch(() => {});
+    if (live) return { status: live.status, source: "probe" };
   }
   return { status: bundledStatus, source: "bundled" };
 }
@@ -158,7 +184,10 @@ export async function loadStatus(): Promise<LoadedStatus> {
 /** The 7-day history, or undefined when it can't be read. Never throws. */
 export async function loadHistory(): Promise<StatusHistory | undefined> {
   const base = statusDataBase();
-  if (!base) return undefined;
+  if (!base) {
+    await refresh().catch(() => {});
+    return live?.history;
+  }
   try {
     const j = await fetchJson(`${base}/status-history.json`);
     return isStatusHistory(j) ? j : undefined;

@@ -30,7 +30,7 @@ exports.parseRetryAfter = parseRetryAfter;
 // Constants
 // ============================================================================
 /** SDK version, reflected in the default User-Agent header. */
-const VERSION = "1.6.0";
+const VERSION = "2.0.0";
 /** Default API base URL. */
 const DEFAULT_BASE_URL = "https://chek.shees.pro.et";
 /**
@@ -310,6 +310,26 @@ class Chek {
             failed: raw.failed ?? results.length - verified,
             cached: raw.cached ?? 0,
         };
+    }
+    /**
+     * Does this receipt pay for this order? Use this, not {@link verify}, before
+     * releasing goods. Needs `apiKey`, so call it from your server only.
+     *
+     * Release only when `accepted === true`. A thrown error means nothing was
+     * confirmed; calling again with the same `orderId` is always safe.
+     */
+    async confirm(payment, requestOptions) {
+        if (!this.config.apiKey)
+            throw new ChekValidationError("confirm needs an apiKey.");
+        const { paidAfter, orderId, amount, receivers, ...receipt } = payment;
+        const result = await this.request("POST", "/api/v1/confirm", {
+            ...cleanReceipt({ ...receipt, bank: receipt.bank ?? "" }),
+            orderId,
+            amount,
+            receivers,
+            paidAfter: paidAfter instanceof Date ? paidAfter.toISOString() : paidAfter,
+        }, requestOptions);
+        return { ...result, accepted: result.accepted === true };
     }
     /** List supported banks and wallets. `id` is the value to pass as `bank`. */
     async getBanks(requestOptions) {

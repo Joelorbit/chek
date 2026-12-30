@@ -1,0 +1,10 @@
+{$CHEK_DOMAIN:chek.shees.pro.et} {
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy chek:3000 {
+		# Replaces whatever the client sent, so nobody can dodge the rate limits.
+		header_up X-Real-IP {remote_host}
+		header_up -X-Vercel-Forwarded-For
+	}
+}

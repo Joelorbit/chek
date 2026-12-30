@@ -88,7 +88,7 @@ export function StatusView({ status, traffic }: { status: StatusFile; traffic?: 
   return (
     <>
       {live.length === 0 ? (
-        <p className="st-empty">No status has been recorded yet. The hourly check writes it to <a href="/status.json" className="ref-link">status.json</a>.</p>
+        <p className="st-empty">No status has been recorded yet. It is also served as <a href="/status.json" className="ref-link">status.json</a>.</p>
       ) : (
         <>
           <p className="st-answer" data-tone={sum.tone}>

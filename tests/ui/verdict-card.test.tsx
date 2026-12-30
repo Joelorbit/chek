@@ -39,10 +39,9 @@ describe("VerdictCard", () => {
     expect(html).not.toMatch(/50,?000|Forged Name|Merchant/);
   });
 
-  it("red not-found: one next step and the fraud guide", () => {
+  it("red not-found: says there is no matching receipt", () => {
     card({ success: false, httpStatus: 422, error: "[CBE] Receipt not found or invalid." }, { bankCode: "cbe" });
     expect(screen.getByRole("heading", { name: "No matching receipt" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "How receipt fraud works" }).getAttribute("href")).toBe("/guides/payment-fraud-ethiopia");
   });
 
   it("429: neutral with a countdown that re-enables Try again", () => {

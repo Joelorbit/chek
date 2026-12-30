@@ -7,7 +7,7 @@
  * other, from the status model and the manifest only (no bank data is
  * written here).
  *
- *   working      a live bank whose endpoint answered the last hourly probe as expected
+ *   working      a live bank whose endpoint answered the last probe as expected
  *   degraded     the last run failed (all 3 attempts), the one before did not:
  *                often a blip; a second failed run in a row makes it down
  *   down         2+ failed runs in a row, and the bank answered, just not in
@@ -44,7 +44,7 @@ export const STATE_LABEL: Record<BankState, string> = {
  * on hovering (phones can't).
  */
 export const STATE_HINT: Partial<Record<BankState, string>> = {
-  degraded: "The last hourly check failed. One failure is often a blip; two in a row mark it down.",
+  degraded: "The last check failed. One failure is often a blip; two in a row mark it down.",
   unreachable: "Our checker got no answer. That may be the network between our checker and the bank, not the bank itself.",
   geo: "Only answers Ethiopian networks, so our checker outside Ethiopia can't see it.",
 };
@@ -81,25 +81,25 @@ export function stateMeaning(
   }
   switch (state) {
     case "working":
-      return `chek can check ${bank} receipts. The endpoint answered the last hourly probe in the expected shape.`;
+      return `chek can check ${bank} receipts. The endpoint answered the last probe in the expected shape.`;
     case "degraded":
       if (kind === "unexpected-response") {
-        return `${bank} answered the last hourly probe, but not in the expected shape (after 3 attempts). One failed run is often a blip; if the next run fails too, it shows as down. ${never}`;
+        return `${bank} answered the last probe, but not in the expected shape (after 3 attempts). One failed run is often a blip; if the next run fails too, it shows as down. ${never}`;
       }
       if (kind === "unreachable") {
-        return `Our checker in ${measuredFrom} could not reach ${bank} on the last hourly probe (3 attempts). One failed run is often a blip on the network path, not the bank; if the next run fails too, it shows as unreachable. ${never}`;
+        return `Our checker in ${measuredFrom} could not reach ${bank} on the last probe (3 attempts). One failed run is often a blip on the network path, not the bank; if the next run fails too, it shows as unreachable. ${never}`;
       }
-      return `The last hourly probe of ${bank} from ${measuredFrom} did not get the expected answer. One failed run is often a blip; if the next run fails too, it shows as down. ${never}`;
+      return `The last probe of ${bank} from ${measuredFrom} did not get the expected answer. One failed run is often a blip; if the next run fails too, it shows as down. ${never}`;
     case "down":
       // Only the latest run's failure kind is kept, so say what is known: the
       // runs failed, and how the latest one did (the earlier one may differ).
-      return `${bank} checks may fail right now: two or more hourly probes in a row failed, and on the latest one the endpoint answered differently than expected. ${never}`;
+      return `${bank} checks may fail right now: two or more probes in a row failed, and on the latest one the endpoint answered differently than expected. ${never}`;
     case "unreachable":
-      return `Two or more hourly probes of ${bank} in a row failed, and on the latest one our checker in ${measuredFrom} got no answer. That may be the network between our checker and the bank rather than the bank itself, so checks from chek may or may not work. ${never}`;
+      return `Two or more probes of ${bank} in a row failed, and on the latest one our checker in ${measuredFrom} got no answer. That may be the network between our checker and the bank rather than the bank itself, so checks from chek may or may not work. ${never}`;
     case "geo":
       return `${bank} only answers Ethiopian networks, so the probe from ${measuredFrom} cannot reach it. From an Ethiopian network, checks usually work.`;
     case "unknown":
-      return `The hourly probe from ${measuredFrom} got no answer from ${bank}, so its state is unknown. ${never}`;
+      return `The probe from ${measuredFrom} got no answer from ${bank}, so its state is unknown. ${never}`;
     case "unsupported":
       return `chek does not check ${bank} receipts yet, whatever its endpoint does.`;
   }

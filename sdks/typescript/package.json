@@ -1,7 +1,7 @@
 {
   "name": "@shees/chek",
-  "version": "1.6.0",
-  "description": "Free Ethiopian receipt verification SDK for the chek API. Verify bank transfers from CBE, Telebirr, BOA, Dashen, M-Pesa, Awash, Siinqee, eBirr, ZamZam, CBE Birr, Bunna, Wegagen, KAAFI, Abay, Hijra, Rammis, Amhara and Zemen.",
+  "version": "2.0.0",
+  "description": "Typed client for the chek API.",
   "type": "commonjs",
   "main": "index.js",
   "module": "index.mjs",
@@ -22,8 +22,7 @@
   "scripts": {
     "build": "tsc",
     "check": "tsc --noEmit",
-    "clean": "rm -f index.js index.d.ts",
-    "prepublishOnly": "npm run build"
+    "clean": "rm -f index.js index.d.ts"
   },
   "keywords": [
     "chek",
@@ -56,12 +55,12 @@
   "bugs": {
     "url": "https://github.com/Joelorbit/chek/issues"
   },
-  "author": "1RB",
   "engines": {
     "node": ">=20"
   },
   "sideEffects": false,
   "devDependencies": {
     "typescript": "^5.6.0"
-  }
+  },
+  "private": true
 }

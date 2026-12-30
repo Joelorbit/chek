@@ -1,7 +1,7 @@
 {
   "name": "chek",
-  "version": "1.6.0",
-  "description": "Verify Ethiopian bank payment receipts. Free, open source, no API key. 16 banks and wallets checked directly (CBE, BOA, Dashen, Awash, CBE Birr, Siinqee, eBirr, Wegagen, KAAFI, Abay, Bunna, ZamZam, Hijra, Rammis, Amhara, Zemen), plus Telebirr and M-Pesa through their official receipt pages.",
+  "version": "2.0.0",
+  "description": "Checks Ethiopian bank and wallet receipts with the bank, and confirms that a receipt pays for an order.",
   "license": "MIT",
   "private": true,
   "repository": {
@@ -13,10 +13,10 @@
   },
   "homepage": "https://chek.shees.pro.et",
   "engines": {
-    "node": "26.x"
+    "node": ">=24"
   },
   "scripts": {
-    "prebuild": "node scripts/download-tesseract-data.js",
+    "prebuild": "node scripts/prepare-ocr.js",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -28,25 +28,21 @@
     "probe": "tsx scripts/probe.ts",
     "health-check": "tsx scripts/health-check.ts",
     "smoke": "tsx scripts/smoke.ts",
-    "link-audit": "tsx scripts/link-audit.ts",
-    "indexnow": "tsx scripts/indexnow.ts"
+    "predev": "node scripts/prepare-ocr.js",
+    "keygen": "tsx scripts/keygen.ts",
+    "typecheck": "tsc --noEmit"
   },
   "bin": {
     "chek": "src/cli/index.ts"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.0.8",
     "@hugeicons/core-free-icons": "^4.2.1",
     "@hugeicons/react": "^1.1.7",
-    "@vercel/analytics": "^2.0.1",
-    "cheerio": "^1.0.0",
     "clsx": "^2.1.1",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.21.0",
     "motion": "^12.41.0",
     "next": "16.4.6",
-    "next-themes": "^0.4.6",
-    "pdf-parse": "^1.1.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sharp": "^0.35.5",

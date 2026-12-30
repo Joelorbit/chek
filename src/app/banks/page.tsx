@@ -6,7 +6,6 @@ import { Nav, Footer } from "@/components/Chrome";
 import { useTranslation } from "@/lib/i18n/use-translation";
 import { Icon, ChevronDownIcon, ChevronUpIcon } from "@/components/Icon";
 import { brandTileBg } from "@/lib/utils";
-import { NEW_BANK_ISSUE_URL } from "@/lib/trust-pages";
 
 const groupHeading = { fontSize: "17px", fontWeight: 700, letterSpacing: "-0.01em", marginBottom: "16px" } as const;
 const groupCount = { color: "var(--ink-3)", fontWeight: 500, fontVariantNumeric: "tabular-nums" } as const;
@@ -109,54 +108,6 @@ export default function BanksPage() {
           </div>
         )}
 
-        {/* Community contribution CTA */}
-        <div style={{
-          marginTop: "48px", padding: "32px", borderRadius: "16px",
-          background: "var(--surface)", border: "1px solid var(--border)",
-        }}>
-          <h2 style={{ fontSize: "22px", fontWeight: 800, letterSpacing: "-0.02em", marginBottom: "16px" }}>
-            {t("banks.contribute")}
-          </h2>
-          <p style={{ fontSize: "15px", color: "var(--ink-2)", lineHeight: 1.7, marginBottom: "20px", maxWidth: "60ch" }}>
-            {inDev.length} Ethiopian banks still need receipt endpoints. If you use one of these banks and can share a receipt with a QR code or receipt URL, we can reverse-engineer the endpoint and add it to chek for free. No technical knowledge needed, just send us a screenshot or link.
-          </p>
-          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-            <a href={NEW_BANK_ISSUE_URL} target="_blank" rel="noopener" style={{
-              padding: "12px 24px", borderRadius: "8px", background: "var(--green-cta)", color: "var(--green-cta-fg)",
-              fontSize: "14px", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "8px",
-            }}>
-              Submit a bank on GitHub
-            </a>
-            <a href="https://github.com/Joelorbit/chek/issues" target="_blank" rel="noopener" style={{
-              padding: "12px 24px", borderRadius: "8px", border: "1px solid var(--border)",
-              color: "var(--ink)", fontSize: "14px", fontWeight: 600,
-            }}>
-              Send via Telegram
-            </a>
-          </div>
-        </div>
-
-        {/* How to contribute */}
-        <div style={{
-          marginTop: "24px", padding: "28px", borderRadius: "14px",
-          background: "var(--surface-alt)", border: "1px solid var(--border)",
-        }}>
-          <h3 style={{ fontSize: "16px", fontWeight: 700, marginBottom: "12px" }}>Three ways to contribute</h3>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "20px" }}>
-            <div>
-              <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--ink)", marginBottom: "6px" }}>1. Share a receipt</p>
-              <p style={{ fontSize: "13px", color: "var(--ink-2)", lineHeight: 1.5 }}>Send us a receipt screenshot or URL from a bank we don&apos;t support yet. We&apos;ll figure out the endpoint.</p>
-            </div>
-            <div>
-              <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--ink)", marginBottom: "6px" }}>2. Write a parser</p>
-              <p style={{ fontSize: "13px", color: "var(--ink-2)", lineHeight: 1.5 }}>If you code, fork the repo and add a parser. The architecture is hexagonal, each bank is a self-contained module.</p>
-            </div>
-            <div>
-              <p style={{ fontSize: "14px", fontWeight: 600, color: "var(--ink)", marginBottom: "6px" }}>3. Report broken endpoints</p>
-              <p style={{ fontSize: "13px", color: "var(--ink-2)", lineHeight: 1.5 }}>If a bank changes their receipt URL format, open an issue on GitHub. We fix it fast because the community can submit patches.</p>
-            </div>
-          </div>
-        </div>
       </main>
       <Footer />
     </>

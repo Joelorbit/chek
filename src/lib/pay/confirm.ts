@@ -9,6 +9,7 @@
 import type { Receipt } from "../core/types";
 import { classifyStatus } from "../core/status";
 import { looksLikeReceiptLabel } from "../core/ambiguity";
+import { canonicalBankCode } from "../bank-ids";
 import { getBank } from "../manifest/loader";
 import { parseBankDate, type PaidAt } from "./date";
 import { matchReceiver, normalizeAccount, normalizeName, type ExpectedReceiver, type ReceiverMatch } from "./receiver";
@@ -103,8 +104,7 @@ export function parseExpectation(body: Record<string, unknown>): Parsed<PaymentE
 export function receiptIdOf(r: Receipt): string | null {
   const ref = r.bankReference?.replace(/\s+/g, "").toUpperCase().replace(/^0+(?=\d+$)/, "");
   if (!ref || !/^[A-Z0-9][A-Z0-9._/-]{3,63}$/.test(ref)) return null;
-  let issuer = r.bankCode;
-  if (issuer === "cbe-new") issuer = "cbe";
+  let issuer = canonicalBankCode(r.bankCode);
   if (issuer === "kaafi") issuer = "ebirr-kaafimf";
   const tenant = /^https:\/\/receipt\.ebirr\.com\/([a-z0-9]+)\//i.exec(r.sourceUrl);
   if (tenant) issuer = `ebirr-${tenant[1].toLowerCase()}`;
@@ -141,7 +141,7 @@ export async function confirmPayment(
   if (receiverMatch === "none") add("receiver_mismatch");
   if (receiverMatch === "not-shown") add("receiver_not_shown");
 
-  const paid = parseBankDate(receipt.date, receipt.bankCode === "cbe-new" ? "cbe" : receipt.bankCode);
+  const paid = parseBankDate(receipt.date, canonicalBankCode(receipt.bankCode));
   if (!paid) add("date_unreadable");
   else {
     if (paid.end < want.paidAfter) add("paid_too_early");

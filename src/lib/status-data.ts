@@ -1,8 +1,6 @@
 /**
- * Reads a status file: the live one from the status-data branch
- * (src/lib/status/source.ts, written hourly by
- * .github/workflows/endpoint-health.yml) or, by default, the copy bundled
- * with the build (public/status.json), which is also the fallback.
+ * Reads a status file: the live one (src/lib/status/source.ts) or, by
+ * default, the copy bundled with the build (public/status.json).
  */
 import statusData from "../../public/status.json";
 import type { BankHealth, HealthStatus, StatusFile } from "./health";

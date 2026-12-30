@@ -8,7 +8,6 @@
  * decides a colour itself.
  */
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import Link from "next/link";
 import type { VerifyResult } from "@/lib/banks";
 import { publicJson, type Verdict } from "@/lib/verify/verdict";
 import { formatAmount, resultText } from "@/lib/verify/summary";
@@ -188,12 +187,6 @@ export function VerdictCard({ verdict, result, checkedAt, t, onAnother, onRetry,
       {v.nextStep && (
         <p className="vc-next">
           {v.nextStep}
-          {v.guideHref && (
-            <>
-              {" "}
-              <Link href={v.guideHref} prefetch={false} className="vc-link">{t("verify.card.guide")}</Link>
-            </>
-          )}
         </p>
       )}
 

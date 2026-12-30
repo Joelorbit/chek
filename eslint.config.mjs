@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "public/ocr/**",
     // Generated TypeScript SDK build output (built from sdks/typescript/src).
     "sdks/typescript/index.js",
     "sdks/typescript/index.mjs",

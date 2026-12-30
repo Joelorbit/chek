@@ -192,7 +192,7 @@ describe("theme palette", () => {
 describe("cross-page anchors", () => {
   it("gives every linked id a real target", () => {
     expect(read("src/components/HomePage.tsx")).toContain('id="verify"');
-    expect(read("src/app/compare/page.tsx")).toContain('id="faq"');
+    expect(read("src/app/docs/page.tsx")).toContain('id="confirm"');
     // The bank page's link to the full checker lives in its locked VerifyPanel.
     expect(read("src/app/banks/[code]/page.tsx")).toContain("<VerifyPanel");
     expect(read("src/components/verify/VerifyInput.tsx")).toContain("/#verify");
@@ -210,14 +210,6 @@ describe("wide tables", () => {
 describe("homepage on a phone", () => {
   const home = read("src/components/HomePage.tsx");
   const homeCss = read("src/components/home/home.css");
-
-  it("puts the agent prompt where desktop has it: in the hero, before the endpoint list", () => {
-    const hero = home.slice(home.indexOf('className="container hp-hero"'), home.indexOf("</section>"));
-    expect(hero).toContain('className="hp-hero-desktop-extra"');
-    expect(hero).toContain('className="hp-agent-mobile"');
-    expect(home.match(/<AgentPrompt \/>/g)).toHaveLength(2);
-    expect(home.indexOf('className="hp-agent-mobile"')).toBeLessThan(home.indexOf('className="hp-endpoints"'));
-  });
 
   it("wraps endpoint URLs on a phone instead of cutting them off", () => {
     // Mobile-first base rule: no ellipsis. The one-line, ellipsised URL is a

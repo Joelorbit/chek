@@ -1,21 +1,9 @@
-/**
- * Site-wide structured data: the chek.shees.pro.et Organization, the WebSite, the open
- * source code, and the maintainer as a Person. One definition, used by the
- * root layout, the guides' Article JSON-LD and the trust pages.
- *
- * The brand is "chek.shees.pro.et", not bare "chek": the bare word is a Kenyan car
- * marketplace, a village and several musicians in Google's eyes. sameAs only
- * lists profiles the project actually owns.
- *
- * The maintainer is a Person: Ray, alternateName 1RB, identified by the GitHub
- * profile. First name and handle only: no surname, no photo (Ray's rule).
- */
+/** Site-wide structured data: the Organization, the WebSite and the checker itself. */
 import { DIRECT_BANK_COUNT, LINK_OUT_BANK_COUNT, directBankList, linkOutBankList } from "./bank-counts";
 
 export const SITE = "https://chek.shees.pro.et";
 export const ORGANIZATION_ID = `${SITE}/#organization`;
 export const WEBSITE_ID = `${SITE}/#website`;
-export const MAINTAINER_ID = `${SITE}/#maintainer`;
 export const WEBAPP_ID = `${SITE}/#webapp`;
 
 /**
@@ -31,23 +19,7 @@ export const LOGO = { url: `${SITE}/logo.png`, width: 512, height: 512 } as cons
 
 export const REPO_URL = "https://github.com/Joelorbit/chek";
 
-/** Profiles the project owns: the repository and the published SDK packages. */
-export const SAME_AS = [
-  REPO_URL,
-  "https://www.npmjs.com/package/@shees/chek",
-  "https://pypi.org/project/chek/",
-  "https://packagist.org/packages/chek/chek",
-  "https://pkg.go.dev/github.com/Joelorbit/chek/sdks/go",
-] as const;
-
-export const MAINTAINER_PERSON = {
-  "@type": "Person",
-  "@id": MAINTAINER_ID,
-  name: "Ray",
-  alternateName: "1RB",
-  url: "https://github.com/1RB",
-  sameAs: ["https://github.com/1RB"],
-} as const;
+export const SAME_AS = [REPO_URL] as const;
 
 /** The Organization as a reference plus the fields Google reads from a publisher. */
 export const PUBLISHER = {
@@ -58,11 +30,7 @@ export const PUBLISHER = {
   logo: { "@type": "ImageObject", url: LOGO.url, width: LOGO.width, height: LOGO.height },
 } as const;
 
-/**
- * Alternate names people actually type for the brand. "chek" stays first;
- * "checki" is the common misspelling.
- */
-export const ALTERNATE_NAMES = ["chek", "chek.shees.pro.et", "checki", "Chek Ethiopia"] as const;
+export const ALTERNATE_NAMES = ["chek"] as const;
 
 export const organizationJsonLd = {
   "@context": "https://schema.org",
@@ -70,8 +38,6 @@ export const organizationJsonLd = {
   alternateName: [...ALTERNATE_NAMES],
   description: DEFINITION,
   sameAs: [...SAME_AS],
-  foundingDate: "2026",
-  founder: MAINTAINER_PERSON,
 };
 
 export const websiteJsonLd = {
@@ -119,22 +85,9 @@ export const webApplicationJsonLd = {
     "Detects the bank from a receipt link or QR code",
     "Batch verification of up to 20 receipts per call",
     "REST API with no API key",
-    "TypeScript, Python, Dart, PHP and Go SDKs",
     "Self-hosting with Docker",
-    "Daily bank endpoint health checks",
+    "Live bank endpoint health checks",
   ],
-  softwareHelp: { "@type": "CreativeWork", url: `${SITE}/guides` },
+  softwareHelp: { "@type": "CreativeWork", url: `${SITE}/docs` },
   sameAs: [REPO_URL],
-};
-
-export const sourceCodeJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareSourceCode",
-  name: "chek",
-  description: "Source code of chek.shees.pro.et: web app, REST API, bank receipt parsers and SDKs.",
-  codeRepository: REPO_URL,
-  license: "https://opensource.org/licenses/MIT",
-  programmingLanguage: ["TypeScript", "Python", "Go", "PHP", "Dart"],
-  author: MAINTAINER_PERSON,
-  publisher: { "@id": ORGANIZATION_ID },
 };

@@ -114,7 +114,7 @@
         "receiptPage": "redirect",
         "since": "2026-06",
         "confidence": "verified",
-        "evidence": "On 2026-12-24 mb.cbe.com.et/api/v1/transactions/public/transaction-detail began answering HTTP 403 'APP_IS_SUSPENDED' (chek probe). CBE's receipt page script now reads mbreciept.cbe.com.et/api/receipt/{id}; that address answered made-up ids with HTTP 502 JSON 'Could not retrieve the transaction. Please try again later.' (chek, 2026-12-24). A real CBE-to-CBE receipt was read through it on 2026-12-25 (status COMPLETED). Another verifier reports it serves only recent receipts (about the last day).",
+        "evidence": "On 2026-12-24 mb.cbe.com.et/api/v1/transactions/public/transaction-detail began answering HTTP 403 'APP_IS_SUSPENDED' (cheki probe). CBE's receipt page script now reads mbreciept.cbe.com.et/api/receipt/{id}; that address answered made-up ids with HTTP 502 JSON 'Could not retrieve the transaction. Please try again later.' (chek, 2026-12-24). A real CBE-to-CBE receipt was read through it on 2026-12-25 (status COMPLETED). Another verifier reports it serves only recent receipts (about the last day).",
         "notes": "Shared from the CBE app as a link or QR code. Tokens look like fHCx... (v1) or v2-... (v2). No account number is needed. A link on the old mb.cbe.com.et API host carries the same token and is read the same way."
       },
       {
@@ -169,19 +169,19 @@
         "date": "2026-10-10",
         "formatId": "cbe-ft-pdf",
         "change": "Repo probe: apps.cbe.com.et:100 answered an unknown id with HTTP 404 'You Are Not Allowed to See This Data'.",
-        "source": "chek probe, Oregon US"
+        "source": "cheki probe, Oregon US"
       },
       {
         "date": "2026-10-11",
         "formatId": "cbe-ft-pdf",
         "change": "chek leads with the Receipt ID; FT reference + account is kept as a legacy format. chek's egress could not connect to apps.cbe.com.et:100.",
-        "source": "chek probe"
+        "source": "cheki probe"
       },
       {
         "date": "2026-12-24",
         "formatId": "cbe-receipt-id",
         "change": "CBE's JSON API at mb.cbe.com.et answers HTTP 403 'Application Suspended'. chek reads Receipt IDs from mbreciept.cbe.com.et/api/receipt/{id}, the address CBE's receipt page now calls. An id it returns nothing for answers HTTP 502 'Could not retrieve the transaction'.",
-        "source": "chek probe and CBE's receipt page script"
+        "source": "cheki probe and CBE's receipt page script"
       }
     ]
   },
@@ -687,7 +687,7 @@
         "date": "2026-10-10",
         "formatId": "dashen-receipts-html",
         "change": "Moved from receipt.dashensuperapp.com (PDF, now 502) to receipts.dashenbanksc.com (HTML). The FT Ref is the only accepted reference.",
-        "source": "chek probe"
+        "source": "cheki probe"
       },
       {
         "date": "2026-10-11",
@@ -931,7 +931,7 @@
         "date": "2026-12-01",
         "formatId": "zemen-share-pdf",
         "change": "Path is /ft/, not /rt/; token is the payer account's last 8 digits + the 16-character reference. Parser rebuilt on a real receipt; status live.",
-        "source": "chek probe"
+        "source": "cheki probe"
       }
     ]
   },
@@ -1041,19 +1041,19 @@
         "date": "2026-10-10",
         "formatId": "cbebirr-aureceipt",
         "change": "Unknown TID/PH returns HTTP 200 with an empty Telerik ReportViewer shell.",
-        "source": "chek probe"
+        "source": "cheki probe"
       },
       {
         "date": "2026-10-11",
         "formatId": "cbebirr-aureceipt",
         "change": "Request timed out from chek's egress.",
-        "source": "chek probe"
+        "source": "cheki probe"
       },
       {
         "date": "2026-10-16",
         "formatId": "cbebirr-aureceipt",
         "change": "A real contributed receipt returned the same empty Telerik shell as an unknown TID from chek's egress outside Ethiopia; still unconfirmed whether receipts are only served to Ethiopian networks.",
-        "source": "chek probe"
+        "source": "cheki probe"
       },
       {
         "date": "2026-10-16",
@@ -1199,7 +1199,7 @@
         "date": "2026-10-10",
         "formatId": "siinqee-ebirr",
         "change": "receipt.ebirr.com/siinqee/... answered HTTP 404 'Cannot GET'.",
-        "source": "chek probe"
+        "source": "cheki probe"
       },
       {
         "date": "2026-10-11",
@@ -1334,7 +1334,7 @@
         "date": "2026-12-01",
         "formatId": "ebirr-tenant-link",
         "change": "Cooperative Bank of Oromia (COOPay-Ebirr) is tenant coopay. The coop route answers HTTP 404 \"Cannot GET\", while coopay answers the Not Found Page like the other tenants.",
-        "source": "chek probe"
+        "source": "cheki probe"
       }
     ]
   },

@@ -9,12 +9,11 @@ import "@/components/reference/reference.css";
 
 export const metadata: Metadata = {
   title: "Endpoint Status: Ethiopian Bank Receipt Checks",
-  description: "Can you check a receipt for your bank right now? An hourly health check of every bank receipt endpoint chek uses, with retries, error codes and 7-day uptime: working, degraded, down, or only reachable from Ethiopian networks. Endpoint health only; it never verifies a receipt.",
+  description: "Can you check a receipt for your bank right now? A live health check of every bank receipt endpoint chek uses, with retries, error codes and 7-day uptime: working, degraded, down, or only reachable from Ethiopian networks. Endpoint health only; it never verifies a receipt.",
   alternates: { canonical: "/status" },
 };
 
-// The hourly status model lives on the status-data branch (src/lib/status/source.ts),
-// not in the build: re-read it at most every 5 minutes.
+// Re-read at most every 5 minutes (src/lib/status/source.ts).
 export const revalidate = 300;
 
 export default async function StatusPage() {

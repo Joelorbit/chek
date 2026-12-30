@@ -136,10 +136,9 @@ export function Nav() {
   const links = [
     { href: "/", label: t("nav.verify") },
     { href: "/banks", label: t("nav.banks") },
-    { href: "/guides", label: t("nav.guides") },
-    { href: "/developers", label: t("nav.developers") },
+    { href: "/docs", label: t("nav.developers") },
     { href: "/endpoints", label: t("nav.endpoints") },
-    { href: "/compare", label: t("nav.compare") },
+    { href: "/status", label: "Status" },
   ];
 
   return (
@@ -207,36 +206,22 @@ export function Footer() {
     { href: "/banks/mpesa", label: "M-Pesa" },
     { href: "/banks/dashen", label: "Dashen" },
   ];
-  const guideLinks = [
-    { href: "/compare", label: t("nav.compare") },
-    // Not t("footer.guides"): that is the column heading, and "All guides" closes the list.
-    { href: "/guides/free-receipt-verification-no-api-key", label: "Free verification" },
-    { href: "/guides/ethiopian-bank-receipt-formats", label: "Receipt formats" },
-    { href: "/guides/payment-fraud-ethiopia", label: "Payment fraud" },
-    { href: "/guides/contribute-new-bank", label: "Add a bank" },
-  ];
   const resourceLinks = [
-    { href: "/developers", label: "API" },
     { href: "/docs", label: t("footer.apiDocs") },
     { href: "/endpoints", label: "Endpoints" },
     { href: "/status", label: "Status" },
     { href: "https://github.com/Joelorbit/chek", label: t("footer.github") },
-    { href: "https://github.com/Joelorbit/chek/tree/main/python", label: t("footer.python") },
   ];
   return (
     <footer style={{ marginTop: "64px", borderTop: "1px solid var(--border)", background: "var(--bg)" }}>
       <div className="container" style={{ padding: "40px 24px calc(40px + env(safe-area-inset-bottom, 0px))" }}>
         <div className="footer-grid" style={{
-          display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "28px",
+          display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "28px",
         }}>
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "12px" }}>
               <span style={{ fontWeight: 750, fontSize: "18px", letterSpacing: "-0.035em" }}>chek</span>
             </div>
-            {/* No tagline: the legal line below already says what chek is and isn't. */}
-            <Link href="/guides/contribute-translations" prefetch={false} className="footer-link footer-link--more footer-translate">
-              {t("language.contribute")}
-            </Link>
           </div>
           <div>
             <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--ink)", marginBottom: "12px" }}>{t("footer.banks")}</p>
@@ -245,15 +230,6 @@ export function Footer() {
                 <Link key={l.href} href={l.href} prefetch={false} className="footer-link">{l.label}</Link>
               ))}
               <Link href="/banks" prefetch={false} className="footer-link footer-link--more">{t("footer.banks")}</Link>
-            </div>
-          </div>
-          <div>
-            <p style={{ fontSize: "13px", fontWeight: 600, color: "var(--ink)", marginBottom: "12px" }}>{t("footer.guides")}</p>
-            <div className="footer-links">
-              {guideLinks.map((l) => (
-                <Link key={l.href} href={l.href} prefetch={false} className="footer-link">{l.label}</Link>
-              ))}
-              <Link href="/guides" prefetch={false} className="footer-link footer-link--more">{t("footer.allGuides")}</Link>
             </div>
           </div>
           <div>
@@ -267,7 +243,7 @@ export function Footer() {
         </div>
         <div style={{ marginTop: "28px", paddingTop: "20px", borderTop: "1px solid var(--border)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
           <p className="footer-legal-link">{t("footer.legal")}</p>
-          {/* The trust pages. API docs, GitHub and Python are already in the Resources column. */}
+          {/* The trust pages. API docs and GitHub are already in the Resources column. */}
           <div className="footer-legal-links">
             <Link href="/about" prefetch={false} className="footer-legal-link">{t("footer.about")}</Link>
             <Link href="/privacy" prefetch={false} className="footer-legal-link">{t("footer.privacy")}</Link>

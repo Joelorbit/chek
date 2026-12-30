@@ -83,7 +83,6 @@ export interface Verdict {
    * dashes, or not the bank's usual shape.
    */
   referenceHint?: string;
-  guideHref?: string;
   retryAfter?: number;
   checks: FraudCheck[];
   /** The API's message, cleaned of internal prefixes, for the details area. */
@@ -113,8 +112,6 @@ export function receiptAgeCheck(date: string | undefined, checkedAt: Date, t: Tr
   if (!age) return null;
   return { id: "receipt-age", state: "info", label: t("verify.checks.receiptAge", { age }), detail: t("verify.checks.receiptAgeDetail") };
 }
-
-export const FRAUD_GUIDE = "/guides/payment-fraud-ethiopia";
 
 export interface PresentOptions {
   /** Bank the user asked about, used when the result does not name one. */
@@ -207,7 +204,6 @@ export function presentVerdict(result: VerifyResult | null | undefined, opts: Pr
     title,
     subtitle,
     nextStep,
-    guideHref: FRAUD_GUIDE,
     detail: cleanError(result?.error),
     ...extra,
   });
@@ -313,7 +309,6 @@ export function presentVerdict(result: VerifyResult | null | undefined, opts: Pr
       title: t("verify.verdict.decodedOnly.title"),
       subtitle: t("verify.verdict.decodedOnly.subtitle", { bank: short }),
       nextStep: t("verify.verdict.decodedOnly.next"),
-      guideHref: FRAUD_GUIDE,
     };
   }
 
@@ -348,7 +343,6 @@ export function presentVerdict(result: VerifyResult | null | undefined, opts: Pr
         title: t("verify.verdict.checkMismatch.title"),
         subtitle: mismatch.detail ?? mismatch.label,
         nextStep: t("verify.verdict.checkMismatch.next"),
-        guideHref: FRAUD_GUIDE,
       };
     }
     const checkedAt = opts.checkedAt ?? new Date();

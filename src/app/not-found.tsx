@@ -57,21 +57,6 @@ export default function NotFound() {
             Verify a receipt
           </a>
           <a
-            href="/guides"
-            style={{
-              padding: "12px 24px",
-              borderRadius: "10px",
-              border: "1px solid var(--border)",
-              color: "var(--ink)",
-              fontSize: "14px",
-              fontWeight: 500,
-              background: "var(--surface)",
-              textDecoration: "none",
-            }}
-          >
-            Browse guides
-          </a>
-          <a
             href="/banks"
             style={{
               padding: "12px 24px",

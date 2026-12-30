@@ -57,11 +57,10 @@ describe("endpoint docs", () => {
       "src/lib/manifest/endpoints.ts",
       "src/app/endpoints/page.tsx",
       "src/app/status/page.tsx",
-      "src/components/ContributeBox.tsx",
       "src/components/StatusDot.tsx",
       "src/lib/status-view.ts",
-      "src/lib/contribute.ts",
-      "src/app/api/contribute/route.ts",
+      "src/lib/pay/confirm.ts",
+      "src/app/api/v1/confirm/route.ts",
       ".github/ISSUE_TEMPLATE/bank-request.yml",
     ];
     for (const f of files) expect(readFileSync(resolve(root, f), "utf8"), f).not.toContain("\u2014");
