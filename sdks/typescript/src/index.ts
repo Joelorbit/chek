@@ -27,7 +27,7 @@
 // ============================================================================
 
 /** SDK version, reflected in the default User-Agent header. */
-const VERSION = "2.0.0";
+const VERSION = "1.6.0";
 
 /** Default API base URL. */
 const DEFAULT_BASE_URL = "https://chek.shees.pro.et";
@@ -119,6 +119,18 @@ export interface VerifyOptions {
   phoneNumber?: string;
   /** Raw QR code payload (BOA QR codes, a Telebirr receipt QR, or a receipt link from a QR, e.g. a CBE Birr receipt QR, which carries the receipt number and payer phone). */
   qrData?: string;
+  /** Check the receipt against your order: the result then has `paid`, `problems` and `receiptId`. */
+  order?: Order;
+}
+
+/** Your order. Send it and the result has `paid`. Take every value from your own records, never from the customer. */
+export interface Order {
+  /** ETB, exact to the cent. */
+  amount: number;
+  /** When the order was created. Older payments do not count. */
+  after: Date | string;
+  /** Your account or accounts: the holder's name as the bank prints it, and the full number. */
+  to: { name: string; account: string } | { name: string; account: string }[];
 }
 
 /** A receipt to verify, as sent to {@link Chek.verifyBatch}. */
@@ -159,6 +171,14 @@ export interface VerifyResult {
   source?: string;
   /** `/api/parse` only: a human label for the unverified result. */
   label?: string;
+  /** Only with `order`: true when this receipt pays for the order. Still save `receiptId` as UNIQUE to stop reuse. */
+  paid?: boolean;
+  /** Only with `order`: why `paid` is false, e.g. `"wrong_amount"`. */
+  problems?: string[];
+  /** Only with `order`: one id per bank transaction. */
+  receiptId?: string;
+  /** Only with `order`: this bank's reader is still in beta. */
+  beta?: boolean;
   /** True when served from the server's receipt cache (only verified receipts are cached). */
   cached?: boolean;
   /** Bank name (human-readable). */
@@ -229,33 +249,6 @@ export interface BatchResult {
   failed: number;
   /** Receipts served from the server cache. */
   cached: number;
-}
-
-/** An order to match a receipt against. Every value except the receipt comes from your own records. */
-export interface ConfirmRequest extends VerifyOptions {
-  /** Optional when `reference` is a receipt link. */
-  bank?: string;
-  reference?: string;
-  orderId: string;
-  /** ETB, equal to the receipt to the cent. */
-  amount: number;
-  /** When the order was created. */
-  paidAfter: Date | string;
-  /** Your accounts: the holder's name as the bank prints it, and the full number. */
-  receivers: { name: string; account: string }[];
-}
-
-export interface ConfirmResult {
-  /** The only field that means "paid". */
-  accepted: boolean;
-  /** Why not, when `accepted` is false. */
-  reasons: string[];
-  /** Store it on the order with a UNIQUE constraint. */
-  receiptId?: string;
-  /** This order had already been confirmed with this receipt. */
-  alreadyConfirmed: boolean;
-  orderId: string;
-  receipt: VerifyResult;
 }
 
 /** A supported bank or wallet from `GET /api/banks`. */
@@ -582,7 +575,9 @@ export class Chek {
     options?: VerifyOptions,
     requestOptions?: RequestOptions,
   ): Promise<VerifyResult> {
-    return this.request<VerifyResult>("POST", "/api/verify", cleanReceipt({ bank, reference, ...options }), requestOptions);
+    const { order, ...rest } = options ?? {};
+    const body = { ...cleanReceipt({ bank, reference, ...rest }), ...(order ? { order } : {}) };
+    return this.request<VerifyResult>("POST", "/api/verify", body, requestOptions);
   }
 
   /**
@@ -618,31 +613,6 @@ export class Chek {
       failed: raw.failed ?? results.length - verified,
       cached: raw.cached ?? 0,
     };
-  }
-
-  /**
-   * Does this receipt pay for this order? Use this, not {@link verify}, before
-   * releasing goods. Needs `apiKey`, so call it from your server only.
-   *
-   * Release only when `accepted === true`. A thrown error means nothing was
-   * confirmed; calling again with the same `orderId` is always safe.
-   */
-  async confirm(payment: ConfirmRequest, requestOptions?: RequestOptions): Promise<ConfirmResult> {
-    if (!this.config.apiKey) throw new ChekValidationError("confirm needs an apiKey.");
-    const { paidAfter, orderId, amount, receivers, ...receipt } = payment;
-    const result = await this.request<ConfirmResult>(
-      "POST",
-      "/api/v1/confirm",
-      {
-        ...cleanReceipt({ ...receipt, bank: receipt.bank ?? "" }),
-        orderId,
-        amount,
-        receivers,
-        paidAfter: paidAfter instanceof Date ? paidAfter.toISOString() : paidAfter,
-      },
-      requestOptions,
-    );
-    return { ...result, accepted: result.accepted === true };
   }
 
   /** List supported banks and wallets. `id` is the value to pass as `bank`. */

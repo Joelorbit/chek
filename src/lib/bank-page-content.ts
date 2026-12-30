@@ -5,9 +5,16 @@
  *
  * The bank page is the one URL for every bank-specific search: "verify a CBE
  * receipt", "check a CBE payment", "fake CBE receipt", "CBE receipt format".
+ * The pages that used to compete for those searches (/verify/verify-X-receipt-
+ * online, /verify/check-X-payment-online, /verify/fake-X-receipt-detection,
+ * /verify/X-receipt-format-explained, /guides/how-to-verify-X-receipt) now
+ * 301 here (next.config.ts, src/lib/seo-redirects.ts), and their distinct
+ * content lives in this file.
  */
 import { accountDigitsFor, extraFieldNeeds, primaryFormat } from "./manifest/formats";
 import type { Bank } from "./banks";
+import { NO_SIGNUP_SENTENCE, competitorPrices } from "./guides-facts";
+import { BANK_HEADING } from "./seo-redirects";
 import { withArticle } from "./indefinite-article";
 import { swiftFaq } from "./swift";
 import manifestData from "./manifest/banks.json";
@@ -31,15 +38,8 @@ export interface BankSection {
   link?: { href: string; text: string };
 }
 
-/** Bank page headings. */
-export const BANK_HEADING = {
-  requiredInfo: { id: "what-you-need", text: (short: string) => `What you need to verify ${withArticle(short)} receipt` },
-  howToVerify: { id: "how-to-verify", text: (short: string) => `How to verify ${withArticle(short)} receipt, step by step` },
-  fake: { id: "fake-receipt", text: (short: string) => `How to detect a fake ${short} receipt` },
-  format: { id: "receipt-format", text: (short: string) => `${short} receipt format explained` },
-  geoBlocking: { id: "geo-blocking", text: (short: string) => `${short} geo-blocking` },
-  download: { id: "download-receipt", text: (short: string) => `How to get or download ${withArticle(short)} receipt (PDF)` },
-} as const;
+/** The one page for "telebirr code", "cbe birr code", "ebirr code" (src/lib/guides.ts). */
+const USSD_GUIDE = "/guides/ethiopian-mobile-money-ussd-codes";
 
 // ─── Helpers ──────────────────────────────────────────────────────
 
@@ -103,7 +103,7 @@ export function howToSubmit(b: Bank): string {
 /**
  * Telebirr and M-Pesa (geoBlocked) block cloud servers, chek.shees.pro.et's included,
  * so the hosted checker opens their official receipt page instead of checking
- * it. Their copy must not say chek confirms them from outside Ethiopia.
+ * it. Their copy must not say chek confirms them until a local relay exists.
  */
 export function linkOutLine(short: string): string {
   return `${short} blocks cloud servers, so chek opens the official receipt page for you to check the amount and receiver yourself.`;
@@ -158,7 +158,7 @@ const VERIFY_BY_HAND: Record<string, { sections: BankSection[]; faq: BankFaq[] }
     faq: [
       { q: "How do I verify a CBE receipt?", a: "Paste the receipt link from the CBE app (mbreciept.cbe.com.et/...) or its Receipt ID, and click Verify. chek reads the receipt from CBE's own record and shows the sender, receiver, amount and date in a few seconds." },
       { q: "Do I need the account number to verify CBE?", a: "Not for new receipts: the Receipt ID or receipt link is enough. Only an older receipt that shows just an FT reference needs the last 8 digits of the receiving account, and CBE's older receipt service does not always answer." },
-      { q: "Is CBE receipt verification free?", a: `Yes. chek is free. chek reads the same public CBE record with no account, no API key and open source code you can self-host.` },
+      { q: "Is CBE receipt verification free?", a: `Yes. chek is free. ${NO_SIGNUP_SENTENCE} ${competitorPrices(["check.et"])} chek reads the same public CBE record with no account, no API key and open source code you can self-host.` },
       { q: "Can I verify CBE receipts in bulk?", a: "Yes. Use the POST /api/verify/batch endpoint to verify up to 20 CBE receipts in a single API call. Perfect for end-of-day reconciliation." },
     ],
     sections: [
@@ -173,7 +173,7 @@ const VERIFY_BY_HAND: Record<string, { sections: BankSection[]; faq: BankFaq[] }
       { q: "How do I verify a Telebirr receipt?", a: `Paste the transaction number into chek, or scan the Payment QR Code on the receipt. ${linkOutLine("Telebirr")} ${LINK_OUT_CHECK}` },
       { q: "Why doesn't chek.shees.pro.et check Telebirr receipts itself?", a: "Telebirr's receipt page (transactioninfo.ethiotelecom.et) only answers Ethiopian networks and blocks cloud servers, chek.shees.pro.et's included. So chek.shees.pro.et opens the official receipt page for you instead of checking it. A chek server self-hosted on an Ethiopian network checks Telebirr directly." },
       { q: "Do I need an account number for Telebirr?", a: "No. Telebirr only requires the transaction reference number. The receipt is returned as an HTML page with payer name, receiver name, amount, and date." },
-      { q: "Is Telebirr receipt verification free?", a: `Yes. chek is free for Telebirr too. chek needs no account or API key, and its code is open source (MIT).` },
+      { q: "Is Telebirr receipt verification free?", a: `Yes. chek is free for Telebirr too. ${NO_SIGNUP_SENTENCE} ${competitorPrices(["check.et"])} chek needs no account or API key, and its code is open source (MIT).` },
     ],
     sections: [
       {
@@ -197,6 +197,7 @@ const VERIFY_BY_HAND: Record<string, { sections: BankSection[]; faq: BankFaq[] }
       {
         heading: "BOA receipt QR codes",
         body: "The QR code on a BOA receipt is an AES-256-CBC encrypted payload that carries the reference and both account numbers (some apps mask part of one). The key ships in BOA's public receipt web app, so anyone can make a QR that decrypts cleanly, and a decoded QR is never proof. chek decrypts it server-side only to ask BOA for the receipt: under the receiving account first and, if BOA has no record there and the QR carries a full source account, once more under that. A QR whose amount disagrees with BOA's record fails. If BOA has no record, the receipt is not confirmed. If BOA cannot be reached, the result is marked as decoded only, not verified. Whether BOA's endpoint returns transfers to other banks is not yet confirmed.",
+        link: { href: "/guides/boa-qr-code-receipts", text: "BOA QR codes: what decryption does and doesn't prove" },
       },
     ],
   },
@@ -250,7 +251,7 @@ function generatedVerify(b: Bank): { sections: BankSection[]; faq: BankFaq[] } {
         q: b.geoBlocked ? `Why doesn't chek.shees.pro.et check ${b.shortName} receipts itself?` : `Is ${b.shortName} receipt verification free?`,
         a: b.geoBlocked
           ? `${b.shortName}'s receipt endpoint only answers Ethiopian networks. ${linkOutLine(b.shortName)} A chek server self-hosted on an Ethiopian network checks it directly.`
-          : `Yes. chek is free. chek reads the same public ${b.shortName} record with no account, no API key and open source code you can self-host.`,
+          : `Yes. chek is free. ${NO_SIGNUP_SENTENCE} ${competitorPrices(["check.et"])} chek reads the same public ${b.shortName} record with no account, no API key and open source code you can self-host.`,
       },
     ],
     // "What you need" is already on the page (What you need to verify X
@@ -286,8 +287,8 @@ function checkPayment(b: Bank): { sections: BankSection[]; faq: BankFaq[] } {
       {
         q: `Is checking ${b.shortName} payments free?`,
         a: b.geoBlocked
-          ? `Yes. chek is free for ${b.shortName} too. chek uses the same public ${b.shortName} endpoint.`
-          : `Yes. chek checks ${b.shortName} payments for free. chek uses the same public ${b.shortName} endpoint.`,
+          ? `Yes. chek is free for ${b.shortName} too. ${NO_SIGNUP_SENTENCE} ${competitorPrices(["check.et"])} chek uses the same public ${b.shortName} endpoint.`
+          : `Yes. chek checks ${b.shortName} payments for free. ${NO_SIGNUP_SENTENCE} ${competitorPrices(["check.et"])} chek uses the same public ${b.shortName} endpoint.`,
       },
     ],
     sections: [
@@ -333,6 +334,7 @@ const HOWTO_EXTRA: Record<string, { sections: BankSection[]; faq: BankFaq[] }> =
         id: "cbe-birr-code",
         heading: "Looking for the CBE Birr code?",
         body: "CBE Birr, CBE's mobile money wallet, opens with *847#. It is a separate service from CBE mobile banking, with its own receipts: a CBE Birr receipt is checked with its receipt number and the payer's phone on chek's CBE Birr page. A USSD code opens your own wallet; it is not proof that someone paid you.",
+        link: { href: USSD_GUIDE, text: "CBE Birr, Telebirr and eBirr USSD codes, each from the provider's own site" },
       },
     ],
     faq: [
@@ -367,6 +369,7 @@ const HOWTO_EXTRA: Record<string, { sections: BankSection[]; faq: BankFaq[] }> =
           "Wegagen Ebirr (Wegagen Bank): *602#, announced at its launch in January 2025",
           "Ahadu Ebirr (Ahadu Bank): use the Ahadu Bank app or ask the bank for the current code",
         ],
+        link: { href: USSD_GUIDE, text: "eBirr, Telebirr and CBE Birr USSD codes, each from the provider's own site" },
       },
     ],
     faq: [
@@ -408,6 +411,7 @@ const HOWTO_EXTRA: Record<string, { sections: BankSection[]; faq: BankFaq[] }> =
           "On chek, upload or paste the screenshot, scan the QR with the camera, or paste the QR text into the receipt field. chek reads the transaction number in your browser and selects Telebirr.",
           "chek treats that number exactly as if you had typed it. Telebirr blocks cloud servers, so chek opens Telebirr's official receipt page for it: check the amount, the receiver's name and the date there.",
         ],
+        link: { href: "/guides/telebirr-receipt-qr-code", text: "Telebirr receipt QR codes: what they hold and how to decode them" },
       },
       {
         heading: "Verify a payment in the Telebirr app",
@@ -426,6 +430,7 @@ const HOWTO_EXTRA: Record<string, { sections: BankSection[]; faq: BankFaq[] }> =
         id: "telebirr-code",
         heading: "Telebirr USSD code: *127#",
         body: "Telebirr opens with *127# on any phone, without internet (balance check: *127*5#), according to Ethio Telecom's getting-started page. The code opens your own wallet; it does not prove that someone paid you. To check a payment, use the transaction number or the receipt QR as described above.",
+        link: { href: USSD_GUIDE, text: "Telebirr, CBE Birr, M-Pesa and eBirr USSD codes, each from the provider's own site" },
       },
     ],
     // Gap analysis, December 2026: "telebirr transaction id", "telebirr
@@ -447,6 +452,7 @@ const HOWTO_EXTRA: Record<string, { sections: BankSection[]; faq: BankFaq[] }> =
         id: "kaafi-ebirr-code",
         heading: "Kaafi Ebirr USSD code: *602#",
         body: "Kaafi Ebirr (KAAFI Microfinance's eBirr wallet) opens with *602# on any phone, without internet. The code opens your own wallet; it does not prove a payment someone sent you. To check a payment, paste its receipt.ebirr.com/kaafimf/... link into chek, as described below.",
+        link: { href: USSD_GUIDE, text: "Every Ethiopian mobile money USSD code: Kaafi Ebirr, other eBirr wallets, Telebirr, CBE Birr" },
       },
     ],
     faq: [
@@ -462,6 +468,7 @@ const HOWTO_EXTRA: Record<string, { sections: BankSection[]; faq: BankFaq[] }> =
         id: "cbebirr-code",
         heading: "CBE Birr USSD code: *847#",
         body: "CBE Birr, the Commercial Bank of Ethiopia's mobile money wallet, opens with *847# (CBE's own page names the service \"CBE Birr (*847#)\"), and CBE's FAQ uses the same code for self-registration. The code opens your own wallet; it does not prove a payment someone sent you. To check a payment, use the receipt QR or link (cbepay1.cbe.com.et/aureceipt?...) with chek, as described below. For help with the wallet itself, CBE's call center is 951.",
+        link: { href: USSD_GUIDE, text: "CBE Birr, Telebirr and eBirr USSD codes, each from the provider's own site" },
       },
     ],
     faq: [
@@ -910,6 +917,7 @@ const FAKE_APP: Record<string, { section: BankSection; faq: BankFaq }> = {
         "Compare the receiver, the amount and the date with what you expected before you hand anything over",
         "chek does not offer, link to or describe any app that makes receipts: using one to fake a payment is fraud",
       ],
+      link: { href: "/guides/payment-fraud-ethiopia#telebirr-sms-spoofing", text: "Fake Telebirr receipts and SMS spoofing" },
     },
     faq: { q: "Is there a fake Telebirr app?", a: "Fake receipts are made to look like the real telebirr app, and fake SMS can arrive under Telebirr's sender name. Neither is proof. Open Telebirr's official receipt page for the transaction number (transactioninfo.ethiotelecom.et/receipt/...), or use Verify Payment in the telebirr app, and check the receiver, the amount and the date there. chek never offers an app that makes receipts." },
   },
@@ -924,6 +932,7 @@ const FAKE_APP: Record<string, { section: BankSection; faq: BankFaq }> = {
         "Compare the receiver, the amount and the date with what you expected",
         "chek does not offer, link to or describe any app that makes receipts: using one to fake a payment is fraud",
       ],
+      link: { href: "/guides/payment-fraud-ethiopia", text: "How to check if a receipt is fake: every fraud tactic and how to catch it" },
     },
     faq: { q: "Is there a fake CBE app or receipt generator?", a: "Cloned apps and receipt generators make screens and PDFs that look like CBE's, so a receipt's design proves nothing. Ask for the mbreciept.cbe.com.et link or the receipt QR and check it with chek: a payment is verified only when CBE's own record confirms it. chek never offers an app that makes receipts." },
   },
@@ -933,6 +942,7 @@ const FAKE_APP: Record<string, { section: BankSection; faq: BankFaq }> = {
 
 // Every live bank carries the fake-receipt section: "fake {bank} receipt" is
 // searched for every bank, not only the five that once had a fraud page
+// (BANKS_WITH_TOPIC_PAGES, whose old URLs 301 to this section).
 
 function fakeReceipt(b: Bank): { section: BankSection; faq: BankFaq[] } {
   const s = b.shortName;
@@ -948,6 +958,7 @@ function fakeReceipt(b: Bank): { section: BankSection; faq: BankFaq[] } {
         "The sender pushes you to hand over the goods before you can check, or avoids a phone call",
         "A blurry screenshot or photo that is hard to read",
       ],
+      link: { href: "/guides/payment-fraud-ethiopia", text: "How to check if a receipt is fake: every fraud tactic and how to catch it" },
     },
     faq: [
       {

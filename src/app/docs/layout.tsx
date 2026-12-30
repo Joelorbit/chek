@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "API Documentation",
+  title: "API Documentation - Free Receipt Verification REST API",
   description:
-    "REST API for Ethiopian bank receipts: check a receipt with the bank, and confirm it pays for an order.",
+    "Free REST API for Ethiopian bank receipts: single and batch verification, bank list and health check. No API key, per-IP rate limits. SDKs in 5 languages.",
   alternates: {
     canonical: "/docs",
   },
   openGraph: {
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "chek - verify Ethiopian receipts for free" }],
-    title: "chek API Documentation",
+    title: "chek API Documentation - Free Receipt Verification REST API",
     description:
-      "Check a receipt with the bank, and confirm it pays for an order.",
+      "Free REST API for verifying Ethiopian bank receipts. No auth, no API key, per-IP rate limits. Checks CBE, BOA, Dashen and more with the bank; for Telebirr and M-Pesa it returns the official receipt link.",
     type: "website",
     url: "https://chek.shees.pro.et/docs",
   },
   twitter: {
     card: "summary_large_image",
-    title: "chek API Documentation",
+    title: "chek API Documentation - Free Receipt Verification REST API",
     description:
-      "Check a receipt with the bank, and confirm it pays for an order.",
+      "Free REST API for verifying Ethiopian bank receipts. No auth, per-IP rate limits.",
   },
 };
 

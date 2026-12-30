@@ -1,0 +1,57 @@
+{
+    "name": "chek/chek",
+    "description": "PHP SDK for chek, a free Ethiopian receipt verification API: CBE, Telebirr, BOA, M-Pesa, Dashen, Awash, Siinqee, eBirr, ZamZam, CBE Birr, Bunna, Wegagen, KAAFI, Abay, Hijra, Rammis, Amhara, Zemen.",
+    "type": "library",
+    "homepage": "https://chek.shees.pro.et",
+    "license": "MIT",
+    "keywords": [
+        "chek",
+        "ethiopia",
+        "receipt",
+        "verification",
+        "banking",
+        "payment",
+        "sdk",
+        "cbe",
+        "telebirr",
+        "m-pesa",
+        "dashen",
+        "awash",
+        "zemen",
+        "eBirr"
+    ],
+    "authors": [
+        {
+            "name": "Joelorbit",
+            "homepage": "https://chek.shees.pro.et"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Joelorbit/chek/issues",
+        "source": "https://github.com/Joelorbit/chek",
+        "docs": "https://chek.shees.pro.et/docs"
+    },
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "ext-curl": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Chek\\": "src/"
+        }
+    },
+    "minimum-stability": "stable",
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Chek\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "lint": "find src tests examples -name '*.php' -print0 | xargs -0 -n1 php -l"
+    }
+}

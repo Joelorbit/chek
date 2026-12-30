@@ -71,6 +71,7 @@ describe("fraud checks", () => {
     expect(v.tone).toBe("red");
     expect(v.kind).toBe("mismatch");
     expect(v.subtitle).toBe("Expected 10,000 ETB.");
+    expect(v.guideHref).toBe("/guides/payment-fraud-ethiopia");
   });
 
   it("a mismatch on an amber result is red too", () => {
@@ -164,6 +165,7 @@ describe("red", () => {
     expect(v.kind).toBe("notFound");
     expect(v.title).toBe("No matching receipt");
     expect(v.nextStep).toBeTruthy();
+    expect(v.guideHref).toBe("/guides/payment-fraud-ethiopia");
     expect(v.reference).toBe("FT123");
     expect(v.detail).toBe("Receipt not found or invalid.");
   });
@@ -246,6 +248,7 @@ describe("neutral: couldn't check", () => {
   it("no neutral state carries a guide link or details", () => {
     for (const r of [{ httpStatus: 429 }, { httpStatus: 413 }, { httpStatus: 502 }, { httpStatus: 0 }]) {
       const v = presentVerdict({ success: false, ...r });
+      expect(v.guideHref).toBeUndefined();
       expect(v.showDetails).toBe(false);
     }
   });

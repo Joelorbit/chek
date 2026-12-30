@@ -1,29 +1,33 @@
 # @shees/chek
 
-Typed client for the chek API. No runtime dependencies (Node.js 20+). Call it from a server, not a browser.
+> TypeScript SDK for the [chek](https://chek.shees.pro.et) receipt verification API.
 
-Not published to npm: copy this folder into your project.
+Verify Ethiopian bank transfer receipts from CBE, Telebirr, BOA, Dashen, M-Pesa (beta: not yet confirmed with a real receipt), Awash, Siinqee (beta: built from real receipts, not yet fetched live), eBirr, ZamZam (beta: one receipt shape confirmed so far), CBE Birr (beta: two real receipts confirmed so far), Bunna (beta: one real receipt confirmed so far), Wegagen (beta: three real share links confirmed so far), KAAFI (beta: two real receipts confirmed so far), Abay (beta: two real receipts confirmed so far), Hijra (beta: three real receipts confirmed so far), Rammis (beta: two real receipts confirmed so far) and Amhara (beta: two real receipts confirmed so far) (the live banks; `getBanks()` lists the current set). Zero runtime dependencies (uses the global `fetch`, Node.js ≥ 20).
+
+From the hosted API at chek.shees.pro.et, Telebirr and M-Pesa come back as a 502 with `fallbackUrl` (the official receipt page), because they block cloud servers. Send the user there to check the amount and receiver.
+
+Website: [chek.shees.pro.et](https://chek.shees.pro.et) · API reference: [chek.shees.pro.et/docs](https://chek.shees.pro.et/docs) · Integration guide and every SDK: [chek.shees.pro.et/developers](https://chek.shees.pro.et/developers) · Supported banks: [chek.shees.pro.et/banks](https://chek.shees.pro.et/banks)
+
+> **Server-side only.** The hosted API does not send CORS headers on `/api/verify`, `/api/verify/batch`, `/api/banks` or `/api/health`, so browsers block these calls. Call chek from your backend.
+
+## Install
+
+```bash
+git clone https://github.com/Joelorbit/chek.git && npm install ./chek/sdks/typescript
+```
 
 ## Accept a payment
 
 ```ts
-import { Chek } from "./chek";
-
-const chek = new Chek({ apiKey: process.env.CHEK_API_KEY });
-
-const payment = await chek.confirm({
-  reference: customerReceipt,
-  orderId: order.id,
-  amount: order.total,
-  paidAfter: order.createdAt,
-  receivers: [{ name: "YOUR ACCOUNT NAME", account: "1000000006171" }],
+const { paid, problems, receiptId } = await chek.verify("cbe", linkFromCustomer, {
+  order: { amount: 1250.5, after: order.createdAt, to: { name: "TIGIST ALEMU", account: "1000000006171" } },
 });
-if (payment.accepted) release(order, payment.receiptId);
+if (paid) await savePayment(receiptId); // UNIQUE column: stops a receipt being used twice
 ```
 
-Release only on `accepted`. A thrown error means nothing was confirmed; retry with the same `orderId`.
+`verify` throws `ChekAPIError` when the bank does not confirm the receipt: that is not paid either.
 
-## Look a receipt up
+## Quick start
 
 ```ts
 import { Chek, isVerified } from "@shees/chek";

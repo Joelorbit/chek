@@ -1,4 +1,28 @@
 import type { NextConfig } from "next";
+import manifest from "./src/lib/manifest/banks.json";
+import { OG_ARMS } from "./src/lib/og/ab";
+import { consolidatedRedirects } from "./src/lib/seo-redirects";
+
+// The first merge: per-bank /verify pages ("verify-X-receipt-online",
+// "check-X-payment-online") folded into /banks/[code] (their content is in
+// src/lib/bank-page-content.ts). Live providers go to their own bank page,
+// which carries the checker and the merged content. Providers still in
+// development go to the /banks list: their individual pages are noindexed
+// until live. Everything else that left /verify is in consolidatedRedirects.
+const PARSER_ONLY_IDS = new Set(["cbe-new"]);
+const mergedBankRedirects = (manifest as { id: string; status: string }[])
+  .filter((b) => !PARSER_ONLY_IDS.has(b.id))
+  .flatMap((b) => {
+    const destination = b.status === "live" ? `/banks/${b.id}` : "/banks";
+    return [
+      // statusCode 301 rather than permanent: true (which Next sends as 308):
+      // these are old indexed URLs, and 301 is the code crawlers and link
+      // checkers expect for a page that moved for good.
+      { source: `/verify/verify-${b.id}-receipt-online`, destination, statusCode: 301 as const },
+      { source: `/verify/check-${b.id}-payment-online`, destination, statusCode: 301 as const },
+    ];
+  });
+
 
 const dev = process.env.NODE_ENV !== "production";
 
@@ -36,6 +60,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Keep native/self-contained packages external so QR decoding and sharp work.
   serverExternalPackages: ["sharp", "jsqr"],
+  async redirects() {
+    return [...mergedBankRedirects, ...consolidatedRedirects];
+  },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },
@@ -43,6 +70,8 @@ const nextConfig: NextConfig = {
     // beforeFiles, so the live status wins over the bundled public/status.json.
     return {
       beforeFiles: [
+        // Share-card variants of the home page (src/lib/og/ab.ts).
+        ...OG_ARMS.map((v) => ({ source: "/", has: [{ type: "query" as const, key: "v", value: v }], destination: `/ab/${v}` })),
         { source: "/status.json", destination: "/api/status" },
         { source: "/status-history.json", destination: "/api/status/history" },
       ],

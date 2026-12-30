@@ -40,7 +40,7 @@ export function DocsSidebar({ sections }: DocsSidebarProps) {
     if (!groups[g]) groups[g] = [];
     groups[g].push(s);
   }
-  const groupOrder = ["Getting Started", "Accept payments", "Endpoints", "Reference"];
+  const groupOrder = ["Getting Started", "Endpoints", "SDKs", "Reference"];
 
   return (
     <div

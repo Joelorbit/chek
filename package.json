@@ -1,7 +1,7 @@
 {
   "name": "chek",
   "version": "2.0.0",
-  "description": "Checks Ethiopian bank and wallet receipts with the bank, and confirms that a receipt pays for an order.",
+  "description": "Checks Ethiopian bank and wallet receipts with the bank.",
   "license": "MIT",
   "private": true,
   "repository": {
@@ -27,9 +27,9 @@
     "cli": "tsx src/cli/index.ts",
     "probe": "tsx scripts/probe.ts",
     "health-check": "tsx scripts/health-check.ts",
+    "link-audit": "tsx scripts/link-audit.ts",
     "smoke": "tsx scripts/smoke.ts",
     "predev": "node scripts/prepare-ocr.js",
-    "keygen": "tsx scripts/keygen.ts",
     "typecheck": "tsc --noEmit"
   },
   "bin": {

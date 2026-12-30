@@ -137,6 +137,7 @@ export const limiters = {
   batch: new RateLimiter(RATE_LIMITS.batch.limit, RATE_LIMITS.batch.windowMs),
   parse: new RateLimiter(RATE_LIMITS.parse.limit, RATE_LIMITS.parse.windowMs),
   ocr: new RateLimiter(RATE_LIMITS.ocr.limit, RATE_LIMITS.ocr.windowMs),
+  contribute: new RateLimiter(RATE_LIMITS.contribute.limit, RATE_LIMITS.contribute.windowMs),
 };
 
 /** A 429 response, or null when the request may go ahead. */

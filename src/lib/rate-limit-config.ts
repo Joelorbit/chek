@@ -15,8 +15,6 @@ export const RATE_LIMITS = {
   batch: { limit: 5, windowMs: MINUTE },
   parse: { limit: 20, windowMs: MINUTE },
   ocr: { limit: 20, windowMs: MINUTE },
-  /** /api/v1/confirm, per API key. */
-  confirm: { limit: 120, windowMs: MINUTE },
-  /** Wrong API keys, per IP. */
-  badKey: { limit: 10, windowMs: MINUTE },
+  /** /api/contribute: a low-volume form that forwards to Telegram. */
+  contribute: { limit: 5, windowMs: 10 * MINUTE },
 } as const;

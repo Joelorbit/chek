@@ -63,8 +63,14 @@ function expectShape(actual: Record<string, unknown>, expected: Record<string, u
   }
 }
 
-/** Limiters outside the keyless API: the confirm route has its own tests (tests/pay). */
-const INTERNAL_LIMITERS = new Set<string>();
+/**
+ * Limiters that guard routes outside the SDK contract. /api/contribute is the
+ * website's private "help us add a bank" form: it forwards to Telegram, has no
+ * SDK method, is not in the API docs, and uses a 10-minute window, so it does
+ * not belong in rateLimitPerMinute. Any limiter not listed here is treated as
+ * public API and must appear in the fixture, so adding one forces a decision.
+ */
+const INTERNAL_LIMITERS = new Set(["contribute"]);
 
 let ip = 0;
 const freshIp = () => ({ "x-real-ip": `10.77.${Math.floor(++ip / 250)}.${ip % 250}` });

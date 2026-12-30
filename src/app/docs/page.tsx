@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { PAID_SNIPPET, PROBLEM_TEXT } from "@/lib/pay/snippet";
 import { Nav, Footer } from "@/components/Chrome";
 import { CodeBlock } from "@/components/CodeBlock";
 import { DocsSidebar } from "@/components/docs/DocsSidebar";
 import { DocsTabs } from "@/components/docs/DocsTabs";
 import { highlightCode } from "@/lib/highlight";
+import { Icon, ArrowRight01Icon } from "@/components/Icon";
 import { liveProviders } from "@/lib/bank-counts";
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
 import { docsFaqs, faqPageJsonLd } from "@/lib/api-faq";
@@ -12,103 +14,191 @@ import { SAMPLE, SAMPLE_QUICKSTART_RESPONSE, SAMPLE_VERIFY_RESPONSE } from "@/li
 const sections = [
   { id: "overview", label: "Overview", group: "Getting Started" },
   { id: "quickstart", label: "Quick Start", group: "Getting Started" },
-  { id: "confirm", label: "POST /api/v1/confirm", group: "Accept payments" },
-  { id: "sdks", label: "Integration code", group: "Accept payments" },
+  { id: "paid", label: "Accept a payment", group: "Getting Started" },
   { id: "verify", label: "POST /api/verify", group: "Endpoints" },
   { id: "batch", label: "POST /api/verify/batch", group: "Endpoints" },
   { id: "banks", label: "GET /api/banks", group: "Endpoints" },
   { id: "health", label: "GET /api/health", group: "Endpoints" },
   { id: "receipt", label: "GET /api/receipt", group: "Endpoints" },
+  { id: "sdks", label: "SDKs", group: "SDKs" },
   { id: "errors", label: "Error Codes", group: "Reference" },
   { id: "bank-endpoints", label: "Bank endpoints", group: "Reference" },
   { id: "self-host", label: "Self-hosting", group: "Reference" },
   { id: "faq", label: "FAQ", group: "Reference" },
 ];
 
-const CONFIRM_REQUEST = {
-  bank: "cbe",
-  reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01",
-  orderId: "order-1001",
-  amount: 1250.5,
-  paidAfter: "2026-12-30T09:00:00+03:00",
-  receivers: [{ name: "YOUR ACCOUNT NAME", account: "1000000006171" }],
-};
-
-const CONFIRM_RESPONSE = {
-  success: true,
-  accepted: false,
-  reasons: ["amount_mismatch"],
-  receiptId: "cbe:FT26SAMPLE01",
-  alreadyConfirmed: false,
-  receiverMatch: "masked-account-and-name",
-  paidAt: { from: "2026-12-30T06:05:00.000Z", to: "2026-12-30T06:05:59.999Z", precision: "minute" },
-  orderId: "order-1001",
-  claims: "file",
-  receipt: "{ ...the same fields as /api/verify }",
-};
-
-const confirmParams = [
-  { name: "bank, reference, qrData, accountNumber, phoneNumber", type: "string", required: "As for /api/verify", desc: "What the customer sent." },
-  { name: "orderId", type: "string", required: "Yes", desc: "Your order. The same order can be retried safely; a second order with the same receipt is refused. 1 to 128 characters, no spaces." },
-  { name: "amount", type: "number", required: "Yes", desc: "ETB, from your own order record. Must equal the receipt to the cent. Never take it from the customer." },
-  { name: "paidAfter", type: "string", required: "Yes", desc: "ISO 8601 time with an offset. Use the time the order was created. Banks that print no time are compared by day." },
-  { name: "receivers", type: "array", required: "Yes", desc: "1 to 10 of { name, account }: your accounts, with the name exactly as the bank prints it and the full number. A masked receipt needs both the visible digits and the name to match." },
-];
-
-const confirmReasons = [
-  ["not_verified", "The bank's own record did not confirm the receipt."],
-  ["amount_mismatch / currency_mismatch", "Not exactly the amount you asked for, in ETB."],
-  ["receiver_mismatch / receiver_not_shown", "Paid to someone else, or the bank did not print enough to tell."],
-  ["paid_too_early / date_in_future / date_unreadable", "Not paid after the order was created, or the date cannot be read safely."],
-  ["status_not_final", "Pending, or a status chek does not know."],
-  ["already_used", "Another order already used this receipt."],
-  ["suspicious_note", "The payer's note imitates a receipt field."],
-  ["no_bank_reference", "The bank printed no reference, so reuse could not be detected."],
-  ["beta_bank", "The reader for this bank is in beta. Turn it on with CHEK_CONFIRM_BETA_BANKS after testing it with your own receipts."],
+const orderParams = [
+  { name: "order.amount", type: "number", required: "Yes", desc: "ETB, equal to the cent. From your own order, never from the customer." },
+  { name: "order.after", type: "string", required: "Yes", desc: "When the order was created, ISO 8601 with an offset. Older payments do not count. Banks that print no time are compared by day." },
+  { name: "order.to", type: "object or array", required: "Yes", desc: "Your account, or up to 10: name exactly as the bank prints it, and the full account number as a string. When the bank masks the number, the visible digits and the name must both match." },
 ];
 
 const sdkExamples = [
   {
     lang: "TypeScript",
     shikiLang: "typescript",
-    code: `// On your server only: the key must never reach a browser or an app.
-export async function isOrderPaid(order: Order, customerReceipt: string) {
-  const res = await fetch("https://chek.shees.pro.et/api/v1/confirm", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: \`Bearer \${process.env.CHEK_API_KEY}\`,
-    },
-    body: JSON.stringify({
-      reference: customerReceipt,            // link, or add bank + reference
-      orderId: order.id,
-      amount: order.total,                   // from your database
-      paidAfter: order.createdAt.toISOString(),
-      receivers: [{ name: "YOUR ACCOUNT NAME", account: "1000000006171" }],
-    }),
-    signal: AbortSignal.timeout(65_000),
-  });
-  const body = await res.json();
-  // Only this. Not res.ok, not success, not verified.
-  return body.accepted === true;
-}`,
+    code: `git clone https://github.com/Joelorbit/chek.git && npm install ./chek/sdks/typescript
+
+import { Chek, isVerified, ChekAPIError, ChekRateLimitError } from "@shees/chek";
+
+const chek = new Chek(); // 65 s timeout, at most 1 retry
+
+try {
+  const result = await chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01");
+  // Older receipt with only an FT reference (legacy format):
+  // await chek.verify("cbe", "FT26SAMPLE01", { accountNumber: "1000000006171" });
+  // verified is the only success signal (a decoded-only BOA QR is success: true, verified: false)
+  if (isVerified(result)) console.log(result.amount, result.senderName);
+} catch (err) {
+  if (err instanceof ChekRateLimitError) console.log("retry in", err.retryAfterSeconds, "s");
+  else if (err instanceof ChekAPIError) console.log(err.statusCode, err.serverMessage, err.fallbackUrl);
+}
+
+// Max 20 receipts per batch (checked before sending)
+const batch = await chek.verifyBatch([
+  { bank: "cbe", reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01" },
+  { bank: "telebirr", reference: "DET0SAMPLE" },
+]);
+console.log(batch.verified, batch.failed, batch.total);
+
+const { banks } = await chek.getBanks();   // banks[i].id
+const health = await chek.getHealth();     // health.banks[i].status`,
+  },
+  {
+    lang: "Python",
+    shikiLang: "python",
+    code: `pip install 'git+https://github.com/Joelorbit/chek.git#subdirectory=python'
+
+from chek import ChekClient
+
+with ChekClient() as chek:  # 65 s timeout, at most 1 retry
+    result = chek.verify("cbe", "https://mbreciept.cbe.com.et/fHCxExampleRcpt01")
+    # Older receipt, FT reference only (legacy): chek.verify("cbe", "FT26SAMPLE01", account_number="1000000006171")
+    if result.is_verified:  # the only success signal
+        print(result.amount, result.sender_name)
+    elif result.is_rate_limited:
+        print("retry in", result.retry_after, "s")
+    else:
+        print(result.http_status, result.error, result.fallback_url)
+
+    batch = chek.verify_batch([  # max 20
+        {"bank": "cbe", "reference": "https://mbreciept.cbe.com.et/fHCxExampleRcpt01"},
+        {"bank": "telebirr", "reference": "DET0SAMPLE"},
+    ])
+    print(batch.verified, batch.failed, batch.total)
+
+# CLI (uses the API): chek-verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01`,
+  },
+  {
+    lang: "Go",
+    shikiLang: "go",
+    code: `go get github.com/Joelorbit/chek/sdks/go
+
+import chek "github.com/Joelorbit/chek/sdks/go"
+
+client := chek.NewClient() // 65 s timeout, at most 1 retry
+
+result, err := client.Verify(ctx, chek.VerifyOptions{
+    Bank:      "cbe",
+    Reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01",
+    // Older receipt, FT reference only (legacy): Reference: "FT26SAMPLE01", AccountNumber: "1000000006171"
+})
+var apiErr *chek.APIError
+switch {
+case errors.Is(err, chek.ErrRateLimited) && errors.As(err, &apiErr):
+    fmt.Println("retry in", apiErr.RetryAfter)
+case errors.As(err, &apiErr):
+    fmt.Println(apiErr.StatusCode, apiErr.Message, apiErr.FallbackURL)
+case err == nil && result.IsVerified(): // the only success signal
+    fmt.Println(result.Amount, result.SenderName)
+}
+
+batch, err := client.VerifyBatch(ctx, []chek.VerifyOptions{ // max 20
+    {Bank: "cbe", Reference: "https://mbreciept.cbe.com.et/fHCxExampleRcpt01"},
+    {Bank: "telebirr", Reference: "DET0SAMPLE"},
+})
+
+banks, err := client.GetBanks(ctx)   // banks[i].ID
+health, err := client.GetHealth(ctx) // health.Banks[i].Status`,
+  },
+  {
+    lang: "Dart",
+    shikiLang: "bash",
+    code: `// dart pub add 'chek:{git: {url: https://github.com/Joelorbit/chek.git, path: sdks/dart}}'
+
+import 'package:chek/chek.dart';
+
+final client = ChekClient(); // 65 s timeout, at most 1 retry
+
+try {
+  final result = await client.verify(
+    bank: 'cbe',
+    reference: 'https://mbreciept.cbe.com.et/fHCxExampleRcpt01',
+    // Older receipt, FT reference only (legacy): reference: 'FT26SAMPLE01', accountNumber: '1000000006171'
+  );
+  if (result.isVerified) print(result.amount); // the only success signal
+} on ChekRateLimitException catch (e) {
+  print('retry in \${e.retryAfter}');
+} on ChekException catch (e) {
+  print('\${e.statusCode} \${e.message} \${e.fallbackUrl}');
+}
+
+final batch = await client.verifyBatch(const [ // max 20
+  BatchReceipt(bank: 'cbe', reference: 'https://mbreciept.cbe.com.et/fHCxExampleRcpt01'),
+  BatchReceipt(bank: 'telebirr', reference: 'DET0SAMPLE'),
+]);
+
+client.close();`,
+  },
+  {
+    lang: "PHP",
+    shikiLang: "php",
+    code: `composer config repositories.chek vcs https://github.com/Joelorbit/chek && composer require chek/chek:dev-main
+
+use Chek\\ChekClient;
+
+$client = new ChekClient(); // 65 s timeout, at most 1 retry
+
+$result = $client->verify('cbe', 'https://mbreciept.cbe.com.et/fHCxExampleRcpt01');
+// Older receipt, FT reference only (legacy): $client->verify('cbe', 'FT26SAMPLE01', '1000000006171');
+
+if ($result->isVerified()) {          // the only success signal
+    echo $result->senderName, ' ', $result->amount;
+} elseif ($result->isRateLimited()) {
+    echo 'retry in ', $result->retryAfter, ' s';
+} else {
+    echo $result->httpStatus, ' ', $result->error;
+}
+
+$batch = $client->verifyBatch([       // max 20
+    ['bank' => 'cbe', 'reference' => 'https://mbreciept.cbe.com.et/fHCxExampleRcpt01'],
+    ['bank' => 'telebirr', 'reference' => 'DET0SAMPLE'],
+]);
+
+$banks = $client->getBanks();   // $banks[0]->id
+$health = $client->getHealth(); // $health->banks[0]->status`,
   },
   {
     lang: "cURL",
     shikiLang: "bash",
-    code: `curl -X POST https://chek.shees.pro.et/api/v1/confirm \\
-  -H "Authorization: Bearer $CHEK_API_KEY" \\
+    code: `curl -X POST https://chek.shees.pro.et/api/verify \\
   -H "Content-Type: application/json" \\
-  -d '${JSON.stringify(CONFIRM_REQUEST)}'`,
+  -d '{"bank":"cbe","reference":"https://mbreciept.cbe.com.et/fHCxExampleRcpt01"}'`,
   },
   {
     lang: "CLI",
     shikiLang: "bash",
-    code: `# From a clone of the repository
+    code: `# The CLI runs from a clone of the repo. (The npm package named "chek"
+# is an unrelated project, so "npx chek" does not run this CLI.)
+git clone https://github.com/Joelorbit/chek.git && cd chek && npm install
 npm run cli -- info
 npm run cli -- verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01
-npm run cli -- verify cbe FT26SAMPLE01 -a 1000000006171   # older FT receipt
-npm run cli -- health`,
+npm run cli -- verify cbe FT26SAMPLE01 -a 1000000006171   # older FT receipt (legacy)
+npm run cli -- verify telebirr CHQ0SAMPLE
+npm run cli -- verify-qr boa KPHO0k4YlK/5s6...
+npm run cli -- health
+
+# Or, through the hosted API: pip install 'git+https://github.com/Joelorbit/chek.git#subdirectory=python' && chek-verify cbe https://mbreciept.cbe.com.et/fHCxExampleRcpt01`,
   },
 ];
 
@@ -139,19 +229,17 @@ const batchParams = [
 
 const errorCodes = [
   { code: "400", name: "Bad Request", desc: "Missing required fields or malformed reference number" },
-  { code: "401", name: "Unauthorized", desc: "/api/v1/confirm: missing or wrong API key" },
   { code: "404", name: "Not Found", desc: "Bank not supported: unknown id, or still in development" },
   { code: "422", name: "Unprocessable", desc: "Receipt not found at the bank, or the bank's response failed verification (no amount, wrong reference, failed or pending status). Includes checkedUrl, the bank page chek asked, when there is one." },
   { code: "413", name: "Payload Too Large", desc: "Request body is over the limit (16 KB verify, 64 KB batch, 256 KB parse, 10 MB ocr)" },
   { code: "429", name: "Too Many Requests", desc: "Per-IP rate limit reached. Wait the number of seconds in the Retry-After header, then retry." },
   { code: "502", name: "Bad Gateway", desc: "Bank endpoint is unreachable, geo-blocked, or timed out. Geo-blocked banks, and eBirr transactioninfo.ebirr.com links (Ethiopian networks only, never fetched), include a fallbackUrl to open in a browser." },
-  { code: "503", name: "Unavailable", desc: "/api/v1/confirm: not configured, or used receipts could not be recorded. Nothing was confirmed." },
   { code: "500", name: "Server Error", desc: "Internal server error. Check /api/health for endpoint status." },
 ];
 
 const responseFields = [
   { name: "success", type: "boolean", desc: "Whether the request succeeded (not whether the receipt is real)" },
-  { name: "verified", type: "boolean", desc: "Whether the receipt was found and matches the bank's records. It does not mean the payment is yours: see /api/v1/confirm." },
+  { name: "verified", type: "boolean", desc: "Whether the receipt was found and matches the bank's records. The only field that means the payment is confirmed." },
   { name: "decodedOnly", type: "boolean", desc: "BOA QR only: decoded from the QR but the bank could not be reached. Always paired with verified: false. Not proof of payment." },
   { name: "parsed", type: "boolean", desc: "/api/parse only: read from content you supplied, never checked with the bank. Always paired with verified: false." },
   { name: "bank", type: "string", desc: "Full bank name" },
@@ -316,8 +404,6 @@ export default async function DocsPage() {
 
   // Pre-highlight all standalone code blocks
   const baseUrlHtml = await highlightCode("https://chek.shees.pro.et", "plaintext");
-  const confirmReqHtml = await highlightCode(JSON.stringify(CONFIRM_REQUEST, null, 2), "json");
-  const confirmRespHtml = await highlightCode(JSON.stringify(CONFIRM_RESPONSE, null, 2), "json");
   const verifyReqHtml = await highlightCode(
     JSON.stringify(
       {
@@ -432,12 +518,13 @@ export default async function DocsPage() {
   const dockerHtml = await highlightCode(
     `git clone https://github.com/Joelorbit/chek.git
 cd chek
-docker compose up -d
+docker-compose up -d
 
 # API at http://localhost:3000/api/verify
 # Self-hosting on an Ethiopian IP bypasses geo-blocks`,
     "bash"
   );
+  const paidHtml = await highlightCode(PAID_SNIPPET, "javascript");
   const quickstartHtml = await highlightCode(
     `curl -X POST https://chek.shees.pro.et/api/verify \\
   -H "Content-Type: application/json" \\
@@ -525,8 +612,35 @@ docker compose up -d
                   marginBottom: "8px",
                 }}
               >
-                Check a receipt with the bank, and check it against your order.
+                One POST request returns the full receipt.
               </p>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "8px",
+                  flexWrap: "wrap",
+                  marginBottom: "32px",
+                }}
+              >
+                {["No API key", "No signup", "MIT licensed"].map(
+                  (tag) => (
+                    <span
+                      key={tag}
+                      style={{
+                        fontSize: "12px",
+                        fontWeight: 600,
+                        padding: "4px 12px",
+                        borderRadius: "20px",
+                        background: "var(--green-light)",
+                        color: "var(--green-dark)",
+                      }}
+                    >
+                      {tag}
+                    </span>
+                  )
+                )}
+              </div>
+
               {/* Overview */}
               <SectionTitle id="overview">Overview</SectionTitle>
               <p
@@ -539,11 +653,10 @@ docker compose up -d
                 }}
               >
                 The chek API verifies Ethiopian bank and mobile money receipts by
-                fetching public bank endpoints. The /api/verify routes need no key and only
-                answer whether a receipt is real; to accept a payment use /api/v1/confirm, which
-                needs a key. Requests are rate limited per IP: verify 30 per minute, batch
+                fetching public bank endpoints. No authentication is required. No
+                API key. Requests are rate limited per IP: verify 30 per minute, batch
                 5 per minute, parse and ocr 20 per minute each, counted per server
-                instance. Over the limit you get a 429 with a Retry-After header. To look a receipt up, POST to{" "}
+                instance. Over the limit you get a 429 with a Retry-After header. Just POST to{" "}
                 <code
                   style={{
                     fontFamily: "var(--mono)",
@@ -613,45 +726,31 @@ docker compose up -d
                 langLabel="json"
               />
 
-              {/* POST /api/v1/confirm */}
-              <SectionTitle id="confirm">POST /api/v1/confirm: accept a payment</SectionTitle>
-              <p style={prose}>
-                <strong>Use this, not /api/verify, before you release goods or money.</strong> /api/verify only says a receipt is real. A real
-                receipt can be for another shop, for less money, from last month, or already used for another order.
+              {/* The order check */}
+              <SectionTitle id="paid">Accept a payment</SectionTitle>
+              <p style={{ fontSize: "15px", color: "var(--ink-2)", lineHeight: 1.6, marginBottom: "16px" }}>
+                <strong>verified: true only means the receipt is real.</strong> It can still be for another person, less
+                money, or last month. Add your order to the same call and release goods only on paid: true.
               </p>
-              <EndpointHeader
-                method="POST"
-                path="/api/v1/confirm"
-                desc="Asks the bank live, then checks the receipt against your order. Needs Authorization: Bearer with a key from npm run keygen. For servers only: it sends no CORS headers. 120 requests a minute per key."
-              />
-              <ParamTable params={confirmParams} />
-              <CodeBlock code={JSON.stringify(CONFIRM_REQUEST, null, 2)} highlightedHtml={confirmReqHtml} langLabel="json" />
-              <p style={prose}>
-                Deliver only when <code>accepted</code> is <code>true</code>. Anything else, including a timeout or an error, means not paid yet.
-                When <code>retryable</code> is true the bank or chek could not answer; try the same order again.
+              <CodeBlock code={PAID_SNIPPET} highlightedHtml={paidHtml} langLabel="javascript" />
+              <ParamTable params={orderParams} />
+              <p style={{ fontSize: "15px", color: "var(--ink-2)", lineHeight: 1.6, marginBottom: "16px" }}>
+                <strong>Save receiptId in a UNIQUE column.</strong> chek has no database, so only your side can know that a
+                receipt was already used. Call this from your server, never from the customer&apos;s browser. When paid is
+                false, problems says why:
               </p>
-              <CodeBlock code={JSON.stringify(CONFIRM_RESPONSE, null, 2)} highlightedHtml={confirmRespHtml} langLabel="json" />
-              <SubTitle id="confirm-reasons">Why a payment is refused</SubTitle>
-              <ul style={proseList}>
-                {confirmReasons.map(([code, text]) => (
-                  <li key={code}><code>{code}</code>: {text}</li>
-                ))}
-              </ul>
-              <SubTitle id="confirm-reuse">Used receipts</SubTitle>
-              <p style={prose}>
-                chek remembers used receipts as hashes in <code>CHEK_CLAIMS_DIR</code> or Upstash Redis. Keep that folder on a persistent disk and
-                back it up: if it is lost, old receipts could be used again within your paidAfter window. Also store <code>receiptId</code> on
-                your order with a UNIQUE constraint. A transfer between two banks can have one receipt at each bank with different references, so
-                expect payments from only one of the two for the same account.
-              </p>
-
-              {/* Integration code */}
-              <SectionTitle id="sdks">Integration code</SectionTitle>
-              <p style={prose}>
-                A typed client is in the repository under sdks/typescript. It is not published to npm: copy the folder into your project, or use the
-                request below.
-              </p>
-              <DocsTabs tabs={sdkTabs} />
+              <div className="table-wrap" style={{ marginBottom: "20px" }}>
+                <table>
+                  <tbody>
+                    {Object.entries(PROBLEM_TEXT).map(([code, text]) => (
+                      <tr key={code} style={{ borderBottom: "1px solid var(--border)" }}>
+                        <td style={{ padding: "10px 14px", fontSize: "13px" }}><code>{code}</code></td>
+                        <td style={{ padding: "10px 14px", fontSize: "14px" }}>{text}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
 
               {/* POST /api/verify */}
               <SectionTitle id="verify">POST /api/verify: receipt verification API</SectionTitle>
@@ -940,6 +1039,32 @@ docker compose up -d
                 desc="Open the bank's own copy of a receipt. Supported: cbe, dashen, zemen, zamzam. CBE Receipt ID, Dashen FT Ref and ZamZam receipt id (current formats, HTML at the bank): a 302 redirect to the bank's own receipt page, so bank HTML is never served from chek. Older CBE FT reference (legacy, add account with at least the last 8 digits) and Zemen: the bank's PDF, returned only if it is a PDF (application/pdf, attachment). Reference and account are validated like /api/verify. Errors are JSON with 400, 404 or 502, and the verify rate limit (429) applies."
               />
 
+              {/* SDKs */}
+              <SectionTitle id="sdks">SDKs</SectionTitle>
+              <p
+                style={{
+                  fontSize: "15px",
+                  color: "var(--ink-2)",
+                  lineHeight: 1.6,
+                  marginBottom: "16px",
+                }}
+              >
+                SDKs are available in 5 languages. All wrap the same REST API and
+                share one contract (sdks/fixtures/api-contract.json): bank id, the
+                verified, decodedOnly and parsed fields, batch counts, typed 429 (with
+                Retry-After) and 413 errors, and a client-side limit of 20 receipts per
+                batch. Each attempt waits up to 65 seconds (the server may take up to 60).
+                They retry at most once, and only where it is safe: GET requests on a
+                network error or 5xx, a verify on a network error or a 429/503 with a
+                Retry-After of up to 60 s, and a batch only on a 429/503 with a short
+                Retry-After. A timeout, another 4xx, a geo-blocked bank (502 with
+                fallbackUrl) and a 5xx on a verify or batch POST are never retried, so a
+                batch is never replayed: send long lists in chunks of 15 or fewer. The
+                server makes at most 2 attempts per bank fetch, so one SDK call reaches a
+                bank at most 4 times.
+              </p>
+              <DocsTabs tabs={sdkTabs} />
+
               {/* Errors */}
               <SectionTitle id="errors">Error Codes</SectionTitle>
               <CodeBlock
@@ -995,7 +1120,7 @@ docker compose up -d
               <CodeBlock
                 code={`git clone https://github.com/Joelorbit/chek.git
 cd chek
-docker compose up -d
+docker-compose up -d
 
 # API at http://localhost:3000/api/verify
 # Self-hosting on an Ethiopian IP bypasses geo-blocks`}
@@ -1018,6 +1143,23 @@ docker compose up -d
                 }}
               >
                 <a
+                  href="/developers"
+                  style={{
+                    padding: "12px 24px",
+                    borderRadius: "8px",
+                    background: "var(--green-cta)",
+                    color: "var(--green-cta-fg)",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                  }}
+                >
+                  Developer guide{" "}
+                  <Icon icon={ArrowRight01Icon} size={14} color="var(--green-cta-fg)" />
+                </a>
+                <a
                   href="https://github.com/Joelorbit/chek"
                   target="_blank"
                   rel="noopener"
@@ -1032,6 +1174,22 @@ docker compose up -d
                   }}
                 >
                   GitHub repo
+                </a>
+                <a
+                  href="https://github.com/Joelorbit/chek/blob/main/CONTRIBUTING.md"
+                  target="_blank"
+                  rel="noopener"
+                  style={{
+                    padding: "12px 24px",
+                    borderRadius: "8px",
+                    border: "1px solid var(--border)",
+                    color: "var(--ink)",
+                    fontSize: "14px",
+                    fontWeight: 600,
+                    background: "var(--surface)",
+                  }}
+                >
+                  Contributing
                 </a>
               </div>
             </main>

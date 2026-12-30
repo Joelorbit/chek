@@ -5,12 +5,12 @@
  */
 import { describe, it, expect } from "vitest";
 import { banks, getBank } from "@/lib/banks";
-import { BANK_HEADING, apiExampleBody, bankPageContent, builtInHeadings, faqTopic, hasGeoSection, howToSubmit, receiptTypeLabel, requiredInfoIntro } from "@/lib/bank-page-content";
+import { apiExampleBody, bankPageContent, builtInHeadings, faqTopic, hasGeoSection, howToSubmit, receiptTypeLabel, requiredInfoIntro } from "@/lib/bank-page-content";
 import { aOrAn } from "@/lib/indefinite-article";
+import { BANK_HEADING, BANKS_WITH_TOPIC_PAGES } from "@/lib/seo-redirects";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-const BANKS_WITH_TOPIC_PAGES = ["cbe", "telebirr", "boa", "mpesa", "dashen"];
 const live = banks.filter((b) => b.status === "live");
 const text = (code: string) => {
   const c = bankPageContent(getBank(code)!);

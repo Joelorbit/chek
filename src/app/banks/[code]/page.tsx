@@ -5,9 +5,15 @@ import { Nav, Footer } from "@/components/Chrome";
 import { BouncyAccordion } from "@/components/motion/bouncy-accordion";
 import { brandTileBg } from "@/lib/utils";
 import { VerifyPanel } from "@/components/verify/VerifyPanel";
+import { ContributeBox } from "@/components/ContributeBox";
+import { getEndpointDoc } from "@/lib/manifest/endpoints";
 import { formatNeeds, primaryFormat, secondaryFormats } from "@/lib/manifest/formats";
-import { BANK_HEADING, apiExampleBody, bankPageContent, bankPageJsonLd, bankPageUpdated, hasGeoSection, leadAnswer, officialHost, linkOutLine, receiptTypeLabel, requiredInfoIntro } from "@/lib/bank-page-content";
-import { formatPageDate, jsonLdScript } from "@/lib/page-format";
+import { contributeLeadMode } from "@/lib/contribute";
+import { apiExampleBody, bankPageContent, bankPageJsonLd, bankPageUpdated, hasGeoSection, leadAnswer, officialHost, linkOutLine, receiptTypeLabel, requiredInfoIntro } from "@/lib/bank-page-content";
+import { formatGuideDate } from "@/lib/guides-index";
+import { jsonLdScript } from "@/lib/guides-seo";
+import { articles } from "@/lib/guides";
+import { BANK_HEADING } from "@/lib/seo-redirects";
 import { withArticle } from "@/lib/indefinite-article";
 import { SwiftCode } from "@/components/bank/SwiftCode";
 
@@ -51,11 +57,13 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
   const bank = getBank(code);
   if (!bank) return <div>Bank not found</div>;
   const isLive = bank.status === "live";
+  const endpointDoc = getEndpointDoc(bank.code);
   // Lead with the current format; older ones (legacy, deprecated) go in a collapsed note.
   const primary = primaryFormat(bank);
   const olderFormats = secondaryFormats(bank).filter((f) => f.status !== "current");
 
-  // Extra sections and FAQs: the per-bank content. FAQs are de-duplicated by question so the
+  // Extra sections and FAQs: the content of the per-bank pages that now 301
+  // here (src/lib/seo-redirects.ts). FAQs are de-duplicated by question so the
   // visible list and the FAQPage JSON-LD stay identical.
   const content = bankPageContent(bank);
   const { sections: extraSections, faq: allFaq } = content;
@@ -63,6 +71,11 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
   // note under "How X receipt verification works" is for the others.
   const geoNote = bank.geoBlocked && !hasGeoSection(content);
   const reqIntro = requiredInfoIntro(bank);
+  // Guides that go deeper on this bank, plus the two cross-bank references.
+  const relatedGuides = isLive
+    ? articles.filter((a) => a.bankCode === bank.code || a.slug === "payment-fraud-ethiopia" || a.slug === "ethiopian-bank-receipt-formats")
+    : [];
+
   // WebPage, FAQPage (the visible FAQ list, one to one), BreadcrumbList and
   // HowTo (the visible step list): all built from what the page shows.
   const jsonLd = bankPageJsonLd(bank, allFaq);
@@ -107,11 +120,11 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
           </p>
         )}
         <p style={{ color: "var(--ink-3)", fontSize: "13px", marginBottom: "24px" }}>
-          Updated <time dateTime={updated}>{formatPageDate(updated)}</time>
+          Updated <time dateTime={updated}>{formatGuideDate(updated)}</time>
           {isLive && (
             <>
               {" · "}
-              <Link href="/status" style={{ color: "var(--ink-3)" }}>Endpoint status, checked live</Link>
+              <Link href="/status" style={{ color: "var(--ink-3)" }}>Endpoint status, checked daily</Link>
             </>
           )}
         </p>
@@ -127,10 +140,21 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
         </p>
 
         {!isLive && (
-          <p style={{ color: "var(--ink-2)", fontSize: "15px", lineHeight: 1.6, maxWidth: "680px", marginBottom: "40px" }}>
-            chek cannot check {bank.shortName} receipts yet.
-          </p>
+          <ContributeBox
+            code={bank.code}
+            shortName={bank.shortName}
+            requiresAccount={bank.requiresAccount}
+            requiresPhone={bank.requiresPhone}
+            accountLabel={bank.accountLabel}
+            preferLink={endpointDoc?.preferLink}
+            linkExample={endpointDoc?.redactedExample}
+            lead={contributeLeadMode(bank.code)}
+          />
         )}
+
+        {/* No status chips: the checker above (or the contribute box for a bank
+            in development) already shows what works, and the geo-blocked
+            wallets explain themselves in the checker and in their own section. */}
 
         <div className="two-col" style={{ gap: "48px" }}>
           <div className="prose">
@@ -200,7 +224,7 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
             </ul>
 
             <h2>Verifying {bank.shortName} via API</h2>
-            <p>Is this receipt real:</p>
+            <p>chek provides a free REST API for {bank.shortName} verification:</p>
             <p><code>POST https://chek.shees.pro.et/api/verify</code></p>
             <p>Request body: <code>{apiExampleBody(bank)}</code></p>
             {olderFormats.some((f) => f.parser && f.status === "legacy" && formatNeeds(f, "account")) && (
@@ -216,7 +240,7 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
             {bank.geoBlocked && (
               <p>From chek.shees.pro.et this returns <code>success: false</code> with a <code>fallbackUrl</code>: the official receipt page, to open in the user&apos;s browser. A self-hosted server on an Ethiopian network returns the parsed receipt.</p>
             )}
-            <p>To accept a payment, use <Link href="/docs#confirm">POST /api/v1/confirm</Link>: it also checks the amount, the receiver, the date and reuse.</p>
+            <p>See the <Link href="/docs">API documentation</Link> for full details.</p>
 
             {extraSections.map((sec) => (
               <div key={sec.heading}>
@@ -236,6 +260,17 @@ export default async function BankPage({ params }: { params: Promise<{ code: str
                 {sec.link && <p><Link href={sec.link.href}>{sec.link.text}</Link></p>}
               </div>
             ))}
+
+            {relatedGuides.length > 0 && (
+              <>
+                <h2>More about {bank.shortName} receipts</h2>
+                <ul>
+                  {relatedGuides.map((g) => (
+                    <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.title}</Link></li>
+                  ))}
+                </ul>
+              </>
+            )}
 
             {bank.swift && (
               <>

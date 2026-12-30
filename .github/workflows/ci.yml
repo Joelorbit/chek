@@ -24,4 +24,9 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - name: Link audit
+        run: |
+          npm start &
+          curl --retry 20 --retry-delay 1 --retry-connrefused -sf -o /dev/null http://localhost:3000
+          npm run link-audit -- http://localhost:3000
       - run: npm audit --omit=dev --audit-level=high

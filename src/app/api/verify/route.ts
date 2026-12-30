@@ -5,6 +5,7 @@ import { getCached, setCached, verificationCacheKey } from "@/lib/receipt-cache"
 import { limiters, rateLimited } from "@/lib/rate-limit";
 import { readJsonCapped, bodyErrorResponse } from "@/lib/http/read-body";
 import { recordVerifyOutcome } from "@/lib/status/traffic";
+import { checkPaid, parseOrder } from "@/lib/pay/paid";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,9 +41,16 @@ export async function POST(request: NextRequest) {
       qrData: str(body.qrData),
     };
 
+    // Optional: judge the receipt against the caller's order (src/lib/pay/paid.ts).
+    const order = body.order === undefined ? undefined : parseOrder(body.order);
+    if (typeof order === "string") {
+      return NextResponse.json({ success: false, error: order, field: "order", paid: false }, { status: 400 });
+    }
+
     // A receipt is immutable, so a repeat check never needs the bank again.
     const key = verificationCacheKey(input);
-    const cached = getCached(key);
+    // Money is always judged on the bank's live answer.
+    const cached = order ? undefined : getCached(key);
     if (cached) {
       return NextResponse.json(
         // Drop durationMs: it describes a fetch that did not happen.
@@ -60,7 +68,7 @@ export async function POST(request: NextRequest) {
       const status = errorToHttpStatus(result.error);
       // `code` / `detail` / `field` are the state the verdict card switches
       // on; `error` is copy. One helper builds this for both verify routes.
-      const response = errorPayload(result.error);
+      const response = { ...errorPayload(result.error), ...(order ? { paid: false, problems: ["not_verified"] } : {}) };
       // Failures are never cached. A timeout or geo-block must retry live.
       return NextResponse.json(response, { status });
     }
@@ -71,7 +79,7 @@ export async function POST(request: NextRequest) {
     // live one.
     if (verificationState(payload) === "verified") setCached(key, payload);
 
-    return NextResponse.json({ ...payload, cached: false }, {
+    return NextResponse.json({ ...payload, cached: false, ...(order ? checkPaid(result.value, order) : {}) }, {
       headers: { "x-chek-cache": "miss" },
     });
   } catch {

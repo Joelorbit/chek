@@ -14,7 +14,7 @@ import { loadStatus } from "@/lib/status/source";
 import type { StatusFile } from "@/lib/health";
 import { formatStatusTag, STATE_LABEL, type BankState } from "@/lib/status-view";
 import { formatAbsolute, parseTimestamp } from "@/lib/time/relative";
-import { PUBLISHER } from "@/lib/site-schema";
+import { MAINTAINER_PERSON, PUBLISHER } from "@/lib/site-schema";
 import "@/components/reference/reference.css";
 
 const TITLE = "Ethiopian Bank Receipt Endpoints: Reference for Developers";
@@ -181,7 +181,8 @@ function EndpointPanel({ row, status }: { row: EndpointRow; status: StatusFile }
 
       {!live && hasBankPage && (
         <p className="ep-dev">
-          <strong>In development.</strong> chek cannot check these receipts yet.
+          <strong>In development, help us.</strong> A real receipt link is what we need to finish this one.{" "}
+          <Link href={`/banks/${bank.id}#contribute`} prefetch={false} className="ref-link">Send one privately</Link>.
         </p>
       )}
 
@@ -288,6 +289,7 @@ function Stub({ row }: { row: EndpointRow }) {
         <p key={f.id}>Reported host: <code>{f.link ?? f.endpoint ?? (f.linkHosts ?? []).join(", ")}</code>. {f.evidence}</p>
       ))}
       <p className="ep-links">
+        <Link href={`/banks/${bank.id}#contribute`} prefetch={false}>Send a receipt link privately</Link>
         <a href={REPORT_CHANGE_URL} target="_blank" rel="noopener noreferrer">Open a bank request</a>
       </p>
     </li>
@@ -315,7 +317,7 @@ export default async function EndpointsPage() {
     dateModified: status.generatedAt,
     proficiencyLevel: "Expert",
     inLanguage: "en",
-    author: PUBLISHER,
+    author: MAINTAINER_PERSON,
     publisher: PUBLISHER,
     about: rows.map((r) => ({ "@type": "Thing", name: r.bank.name })),
   };
