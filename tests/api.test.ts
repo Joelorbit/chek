@@ -1,10 +1,10 @@
-/** POST /api/verify, from the outside: keys, limits, screenshots and the second chek in Ethiopia. */
+/** POST /api/verify, from the outside: keys, limits, screenshots and the second copy in Ethiopia. */
 import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/banks/route";
 import { POST } from "@/app/api/verify/route";
-import { banks, getBank } from "@/chek/banks";
+import { banks, getBank } from "@/check/banks";
 
 const KEY = "k".repeat(40), OTHER = "o".repeat(40);
 const LINK = "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE";
@@ -15,8 +15,8 @@ const receipt = {
 };
 
 beforeEach(() => {
-  vi.stubEnv("CHEK_TRUST_PROXY", "1");
-  vi.stubEnv("CHEK_RELAY", "https://relay.test");
+  vi.stubEnv("CHECK_TRUST_PROXY", "1");
+  vi.stubEnv("CHECK_RELAY", "https://relay.test");
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-31T11:00:00+03:00") });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -29,7 +29,7 @@ async function post(body: unknown, headers: Record<string, string> = {}) {
   return { status: res.status, headers: res.headers, body: await res.json() };
 }
 
-/** Everything chek asks gets this answer. */
+/** Everything that is asked gets this answer. */
 function relaySays(answer: unknown, status = 200) {
   const asked: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
@@ -53,7 +53,7 @@ describe("one question", () => {
     expect((await post({ receipt: LINK })).body).not.toHaveProperty("paid");
   });
 
-  it("that chek cannot answer is never paid", async () => {
+  it("that cannot be answered is never paid", async () => {
     relaySays("nope", 500);
     expect(await post({ receipt: LINK, order })).toMatchObject({ status: 502, body: { verified: false, paid: false, problems: ["not_verified"], code: "unreachable", bankPage: LINK } });
     const asked = relaySays(receipt);
@@ -68,7 +68,7 @@ describe("one question", () => {
     for (const odd of [undefined, null, 5, {}, [], "", ["x"], { toString: 1 }]) expect(await post({ receipt: odd, bank: odd, account: odd, phone: odd })).toMatchObject({ status: 400, body: { verified: false } });
   });
 
-  it("that breaks chek shows nothing of its inside", async () => {
+  it("that breaks Check shows nothing of its inside", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     vi.spyOn(getBank("telebirr")!, "link").mockImplementation(() => { throw new Error("secret detail"); });
     const res = await post({ receipt: LINK });
@@ -93,46 +93,46 @@ describe("who may ask", () => {
   });
 
   it("a project with a key, much more often", async () => {
-    vi.stubEnv("CHEK_KEY", `${OTHER}, ${KEY}`);
+    vi.stubEnv("CHECK_KEY", `${OTHER}, ${KEY}`);
     for (let i = 0; i < 100; i++) expect((await as(KEY, { "x-forwarded-for": "2.2.2.2" })).status).toBe(400);
     expect((await as(OTHER)).status).toBe(400);
   });
 
   it("only projects, when it is private", async () => {
-    vi.stubEnv("CHEK_KEY", KEY);
-    vi.stubEnv("CHEK_PRIVATE", "1");
+    vi.stubEnv("CHECK_KEY", KEY);
+    vi.stubEnv("CHECK_PRIVATE", "1");
     expect(await post({ receipt: LINK })).toMatchObject({ status: 401, body: { verified: false, paid: false, code: "denied" } });
     expect((await as(KEY)).status).toBe(400);
-    vi.stubEnv("CHEK_KEY", "");
+    vi.stubEnv("CHECK_KEY", "");
     expect((await post({})).status).toBe(401); // private without a key is closed, not open
   });
 
   it("nobody with a wrong key, a short one, or one that was never set", async () => {
     expect((await as(KEY)).status).toBe(401);
-    vi.stubEnv("CHEK_KEY", "short,,");
+    vi.stubEnv("CHECK_KEY", "short,,");
     for (const authorization of ["Bearer short", "Bearer ", "Bearer", `Basic ${KEY}`, `Bearer ${KEY}x`]) expect((await post({}, { authorization })).status).toBe(401);
   });
 
   it("nobody who keeps guessing", async () => {
-    vi.stubEnv("CHEK_KEY", KEY);
+    vi.stubEnv("CHECK_KEY", KEY);
     const same = { "x-forwarded-for": "3.3.3.3" };
     for (let i = 0; i < 30; i++) await as(`${"x".repeat(40)}${i}`, same);
     expect((await as("again", same)).status).toBe(429);
   });
 });
 
-describe("the second chek", () => {
+describe("the second copy", () => {
   it("is told only the bank and the reference, with its key, and may not ask a third", async () => {
-    vi.stubEnv("CHEK_RELAY_KEY", KEY);
+    vi.stubEnv("CHECK_RELAY_KEY", KEY);
     const asked = relaySays(receipt);
     await post({ receipt: LINK, order });
     expect(asked).toHaveLength(1);
     expect(asked[0].url).toBe("https://relay.test/api/verify");
     expect(JSON.parse(String(asked[0].init.body))).toEqual({ bank: "telebirr", receipt: "DLV0SAMPLE" });
-    expect(asked[0].init).toMatchObject({ redirect: "error", headers: { Authorization: `Bearer ${KEY}`, "x-chek-relay": "1" } });
+    expect(asked[0].init).toMatchObject({ redirect: "error", headers: { Authorization: `Bearer ${KEY}`, "x-check-relay": "1" } });
 
     const direct = relaySays("This request is not correct");
-    expect((await post({ receipt: LINK }, { "x-chek-relay": "1" })).body).toMatchObject({ code: "notFound" });
+    expect((await post({ receipt: LINK }, { "x-check-relay": "1" })).body).toMatchObject({ code: "notFound" });
     expect(direct[0].url).toBe(LINK);
   });
 
@@ -157,7 +157,7 @@ describe("the second chek", () => {
     vi.stubEnv("VERCEL", "1");
     const asked = relaySays(receipt);
     for (const address of ["http://relay.test", "relay.test", "ftp://relay.test", "https://user:pass@relay.test", ""]) {
-      vi.stubEnv("CHEK_RELAY", address);
+      vi.stubEnv("CHECK_RELAY", address);
       expect((await post({ receipt: LINK })).body, address).toMatchObject({ code: "unreachable", error: expect.stringContaining("inside Ethiopia"), bankPage: LINK });
     }
     expect(asked).toEqual([]);
@@ -195,7 +195,7 @@ describe("a screenshot", () => {
   }, 30_000);
 
   it("is heavy, so visitors get six a minute and projects are not limited", async () => {
-    vi.stubEnv("CHEK_KEY", KEY);
+    vi.stubEnv("CHECK_KEY", KEY);
     const status = async (headers: object) => (await post({ image: "AAAA", receipt: " " }, { "x-forwarded-for": "4.4.4.4", ...headers })).status;
     for (let i = 0; i < 6; i++) expect(await status({})).toBe(400);
     expect(await status({})).toBe(429);

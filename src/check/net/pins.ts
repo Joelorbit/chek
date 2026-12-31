@@ -1,5 +1,5 @@
 /**
- * Hijra and Rammis still serve certificates that expired in November 2026. Until PIN_END chek accepts
+ * Hijra and Rammis still serve certificates that expired in November 2026. Until PIN_END Check accepts
  * these two by their exact public key: only the bank's own server holds the private key that fits it.
  */
 import { createHash } from "node:crypto";

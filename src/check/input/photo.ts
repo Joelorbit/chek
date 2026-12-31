@@ -21,7 +21,7 @@ export async function readPhoto(base64: string): Promise<Seen | Refusal> {
   const qr = jsQR(new Uint8ClampedArray(picture.data.buffer, picture.data.byteOffset, picture.data.length), picture.width, picture.height);
   if (qr?.data) return { receipt: qr.data, from: "qr" };
 
-  if (waiting >= MAX_WAITING) return refuse("busy", "chek is reading many pictures right now. Try again in a minute, or send the receipt link.", { wait: 60 });
+  if (waiting >= MAX_WAITING) return refuse("busy", "Many pictures are being read right now. Try again in a minute, or send the receipt link.", { wait: 60 });
   const text = await inLine(() => recognize(file));
   const receipt = linksIn(text)[0] ?? referenceIn(text);
   return receipt ? { receipt, from: "text" } : no("No receipt was found in this picture. Send the receipt link or its reference.");

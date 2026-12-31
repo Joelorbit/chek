@@ -1,6 +1,6 @@
 /** A first look at what was typed, so the page can show the bank at once. The server looks again, and only it decides. */
-import type { Bank } from "@/chek/banks/bank";
-import { linksIn, referenceIn } from "@/chek/input/text";
+import type { Bank } from "@/check/banks/bank";
+import { linksIn, referenceIn } from "@/check/input/text";
 
 /** What the page knows about a bank. Patterns travel as text. */
 export interface Card extends Pick<Bank, "id" | "short" | "example" | "dates" | "sites"> {
@@ -33,7 +33,7 @@ const fits = (pattern: string | undefined, text: string) => !!pattern && new Reg
 
 export interface Look {
   banks: Card[];
-  /** Whether chek can ask the bank with nothing but this. */
+  /** Whether the bank can be asked with nothing but this. */
   enough: boolean;
   need?: Need;
 }

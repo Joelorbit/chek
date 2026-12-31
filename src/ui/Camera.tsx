@@ -40,7 +40,7 @@ export function Camera({ onRead, onClose }: { onRead: (text: string) => void; on
   return (
     <dialog ref={dialog} className="camera" onClose={onClose} aria-label="Scan a receipt QR">
       <div><video ref={screen} muted playsInline /></div>
-      <p role="status">{blocked ? "chek cannot use the camera. Allow it in your browser, or upload a screenshot instead." : "Hold the receipt's QR code in front of the camera."}</p>
+      <p role="status">{blocked ? "The camera is blocked. Allow it in your browser, or upload a screenshot instead." : "Hold the receipt's QR code in front of the camera."}</p>
       <button type="button" className="go" onClick={() => dialog.current?.close()}>Close camera</button>
     </dialog>
   );

@@ -1,7 +1,7 @@
 /** The browser's side of POST /api/verify, and how its answers are said to a person. */
-import type { Bank } from "@/chek/banks/bank";
-import { parseBankDate } from "@/chek/order/date";
-import type { Receipt, Refusal } from "@/chek/types";
+import type { Bank } from "@/check/banks/bank";
+import { parseBankDate } from "@/check/order/date";
+import type { Receipt, Refusal } from "@/check/types";
 
 export type No = Omit<Refusal, "code"> & { code: Refusal["code"] | "offline" };
 export type Answer = Receipt | No;
@@ -26,7 +26,7 @@ export async function ask(question: Question): Promise<Said> {
     body: JSON.stringify(question),
     signal: AbortSignal.timeout(65_000),
   }).then((res) => res.json()).catch(() => null);
-  return said(typeof answer?.verified === "boolean" ? answer : { verified: false, paid: false, code: "offline", error: "chek did not answer. Check your connection and try again." });
+  return said(typeof answer?.verified === "boolean" ? answer : { verified: false, paid: false, code: "offline", error: "No answer came. Check your connection and try again." });
 }
 
 export interface Verdict {

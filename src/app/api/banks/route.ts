@@ -1,4 +1,4 @@
-import { banks } from "@/chek/banks";
+import { banks } from "@/check/banks";
 
 export const dynamic = "force-static";
 

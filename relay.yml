@@ -1,0 +1,36 @@
+# For a computer in Ethiopia that stays on: a private copy of Check, and an https address for it.
+#
+#   echo "CHECK_KEY=$(openssl rand -hex 32)" > .env
+#   docker compose -f relay.yml up -d --build
+#   docker compose -f relay.yml logs tunnel     # open the login link it shows
+#
+# The README says what to tell the copy abroad.
+services:
+  tunnel:
+    image: docker.io/tailscale/tailscale:stable
+    hostname: check
+    restart: unless-stopped
+    environment: [TS_AUTH_ONCE=true, TS_STATE_DIR=/var/lib/tailscale, TS_SERVE_CONFIG=/funnel.json]
+    configs: [{ source: funnel, target: /funnel.json }]
+    volumes: [tailscale:/var/lib/tailscale]
+
+  check:
+    build: .
+    restart: unless-stopped
+    network_mode: service:tunnel
+    read_only: true
+    tmpfs: [/tmp, "/app/.next/cache:mode=1777"]
+    cap_drop: [ALL]
+    environment: [CHECK_PRIVATE=1, "CHECK_KEY=${CHECK_KEY:?Make a key first, see the top of relay.yml}"]
+
+configs:
+  funnel:
+    content: |
+      {
+        "TCP": { "443": { "HTTPS": true } },
+        "Web": { "$${TS_CERT_DOMAIN}:443": { "Handlers": { "/": { "Proxy": "http://127.0.0.1:3000" } } } },
+        "AllowFunnel": { "$${TS_CERT_DOMAIN}:443": true }
+      }
+
+volumes:
+  tailscale:

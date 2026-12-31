@@ -1,5 +1,5 @@
 {
-  "name": "chek",
+  "name": "check",
   "version": "3.0.0",
   "description": "Ask the bank whether an Ethiopian payment receipt is real.",
   "license": "MIT",
@@ -7,10 +7,10 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Joelorbit/chek.git"
+    "url": "git+https://github.com/Joelorbit/check.git"
   },
   "bugs": {
-    "url": "https://github.com/Joelorbit/chek/issues"
+    "url": "https://github.com/Joelorbit/check/issues"
   },
   "homepage": "https://check.pro.et",
   "engines": {

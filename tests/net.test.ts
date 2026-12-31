@@ -1,10 +1,10 @@
-/** How chek talks to banks: only to them, never for long, and never to somebody who pretends to be one. */
+/** How Check talks to banks: only to them, never for long, and never to somebody who pretends to be one. */
 import { createPublicKey } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ask, askPatiently, BadCertificate } from "@/chek/net/fetch";
-import { PIN_END, trusted } from "@/chek/net/pins";
-import { callerOf, RateLimiter } from "@/chek/net/rate-limit";
+import { ask, askPatiently, BadCertificate } from "@/check/net/fetch";
+import { PIN_END, trusted } from "@/check/net/pins";
+import { callerOf, RateLimiter } from "@/check/net/rate-limit";
 
 vi.mock("node:timers/promises", () => import("./quick"));
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -134,7 +134,7 @@ describe("the two banks with an expired certificate", () => {
 
   it("no other file skips the certificate check", () => {
     const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file));
-    expect(files.filter((file) => /rejectUnauthorized|TLS_REJECT/.test(readFileSync(`src/${file}`, "utf8")))).toEqual(["chek/net/pins.ts"]);
+    expect(files.filter((file) => /rejectUnauthorized|TLS_REJECT/.test(readFileSync(`src/${file}`, "utf8")))).toEqual(["check/net/pins.ts"]);
   });
 });
 
@@ -148,12 +148,12 @@ describe("who is calling", () => {
 
   it("is unknown without a proxy", () => {
     vi.stubEnv("VERCEL", "");
-    vi.stubEnv("CHEK_TRUST_PROXY", "");
+    vi.stubEnv("CHECK_TRUST_PROXY", "");
     expect(caller("1.2.3.4")).toBe("unknown");
   });
 
   it("is one home, however many addresses it has", () => {
-    vi.stubEnv("CHEK_TRUST_PROXY", "1");
+    vi.stubEnv("CHECK_TRUST_PROXY", "1");
     const home = caller("2001:db8:1:2:beef:0:cafe:7");
     for (const same of ["2001:0db8:0001:0002::1", "[2001:db8:1:2::ffff]:443", "2001:db8:1:2::"]) expect(caller(same)).toBe(home);
     expect(caller("2001:db8:1:3::1")).not.toBe(home);

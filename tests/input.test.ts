@@ -1,8 +1,8 @@
-/** What people paste, and what chek makes of it. */
+/** What people paste, and what comes of it. */
 import { createCipheriv } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { check } from "@/chek";
-import { banks, hosts } from "@/chek/banks";
+import { check } from "@/check";
+import { banks, hosts } from "@/check/banks";
 
 const CBE = "https://mbreciept.cbe.com.et/api/receipt/", OLD_CBE = "https://apps.cbe.com.et:100/?id=", TELEBIRR = "https://transactioninfo.ethiotelecom.et/receipt/";
 const BOA = "https://cs.bankofabyssinia.com/api/onlineSlip/getDetails/?id=", DASHEN = "https://receipts.dashenbanksc.com/receipt/", AWASH = "https://awashpay.awashbank.com:8225/-";
@@ -10,7 +10,7 @@ const WEGAGEN = "https://transinfo.wegagenbanksc.com.et:8011/sms_wega/txn/", ZEM
 
 afterEach(() => vi.unstubAllGlobals());
 
-/** The first address chek asks, or what it asks the person instead. */
+/** The first address that is asked, or what the person is asked instead. */
 async function asks(receipt: string, more = {}): Promise<string> {
   const asked: string[] = [];
   vi.stubGlobal("fetch", async (url: URL) => {
@@ -148,7 +148,7 @@ describe("an account that the order names is not asked for", () => {
     expect(answer).toMatchObject({ verified: true, amount: 500, to: { account: "1***77777" } });
   });
 
-  it("only when none of them fits does chek ask", async () => {
+  it("only when none of them fits is the person asked", async () => {
     expect((await asksWith({ receipt: "FT26365ABCDE", bank: "boa" }, () => none)).answer).toMatchObject({ verified: false, paid: false, field: "account" });
     expect((await asksWith({ receipt: "FT26365ABCDE", bank: "boa", account: "12345" }, () => none)).asked).toEqual([`${BOA}FT26365ABCDE12345`]);
   });

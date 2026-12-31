@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { Receipt } from "@/chek/types";
+import type { Receipt } from "@/check/types";
 import { birr, verdictOf, whenPaid, type Said } from "./ask";
 import { CopyButton } from "./CopyButton";
 import { Again, Out } from "./icons";
@@ -107,7 +107,7 @@ function Slip({ receipt: { amount, currency, from, to, date, reference, note, be
         {reference && <div><dt>Reference</dt><dd><CopyButton text={reference}><code>{reference}</code></CopyButton></dd></div>}
         {note && <div><dt>Note</dt><dd>{note}</dd></div>}
       </dl>
-      {beta && <p className="fine">chek is new to {card?.short}. Compare this with the bank&rsquo;s own page.</p>}
+      {beta && <p className="fine">{card?.short} is new here. Compare this with the bank&rsquo;s own page.</p>}
     </div>
   );
 }

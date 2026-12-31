@@ -27,6 +27,6 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
       - name: The image starts with no configuration
         run: |
-          docker build -q -t chek .
-          docker run -d --read-only --tmpfs /tmp --tmpfs /app/.next/cache:mode=1777 --cap-drop ALL -p 3001:3000 chek
+          docker build -q -t check .
+          docker run -d --read-only --tmpfs /tmp --tmpfs /app/.next/cache:mode=1777 --cap-drop ALL -p 3001:3000 check
           curl --retry 20 --retry-delay 1 --retry-all-errors -sf -o /dev/null http://localhost:3001

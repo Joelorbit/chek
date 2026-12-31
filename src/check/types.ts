@@ -22,7 +22,7 @@ export interface Receipt extends Fields {
   bank: string;
   bankName: string;
   bankPage: string;
-  /** chek has read few real receipts of this bank so far. */
+  /** Few real receipts of this bank have been read so far. */
   beta?: true;
 }
 

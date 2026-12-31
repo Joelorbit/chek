@@ -100,7 +100,7 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
     const need = card?.forms.find((form) => (missing === "phone" ? form.phone : missing === "account" && form.digits));
     if (need) setWanted({ bank: card, need });
     else if (choices && choices.length < banks.length) return setWanted({ choices: banks.filter(({ id }) => choices.includes(id)) });
-    if (!need || again) setNote(choices ? "chek cannot tell the bank from this. Tap its logo." : error);
+    if (!need || again) setNote(choices ? "The bank is not clear from this. Tap its logo." : error);
     if (!need && !choices) field.current?.focus();
   }
 

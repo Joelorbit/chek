@@ -1,8 +1,8 @@
 /** Small tools that read a bank's page. What a payer typed must stay what they typed. */
 import { describe, expect, it } from "vitest";
-import { htmlRows } from "@/chek/text/html";
-import { byCell, byLabel } from "@/chek/text/labels";
-import { clean, money } from "@/chek/text/value";
+import { htmlRows } from "@/check/text/html";
+import { byCell, byLabel } from "@/check/text/labels";
+import { clean, money } from "@/check/text/value";
 
 describe("a page", () => {
   it.each([

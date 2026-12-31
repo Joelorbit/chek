@@ -29,7 +29,7 @@ export async function copied(): Promise<string | Blob> {
 }
 
 /** The end of the shop's own account, so that it is asked for once. A private window forgets it. */
-const nameOf = (bank: string) => `chek:account:${bank}`;
+const nameOf = (bank: string) => `check:account:${bank}`;
 export const memory = {
   read(bank: string) { try { return localStorage.getItem(nameOf(bank)) ?? ""; } catch { return ""; } },
   write(bank: string, digits: string) { try { localStorage.setItem(nameOf(bank), digits); } catch {} },

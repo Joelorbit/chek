@@ -1,5 +1,5 @@
 /** Reads a receipt out of a picture, on the device. Nothing is uploaded. */
-import { linksIn, referenceIn } from "@/chek/input/text";
+import { linksIn, referenceIn } from "@/check/input/text";
 
 /** Shares of a picture: left, top, width, height. */
 const WHOLE = [0, 0, 1, 1];

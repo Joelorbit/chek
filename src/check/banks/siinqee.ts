@@ -13,7 +13,7 @@ const labels = byLabel({
 }, ["Amount in Words", "(?:Charge|VAT|Total) Amount", "Disaster Fund"], "toAccount", "to", "amount");
 
 async function read(body: Buffer, { ref }: Ask): Promise<Read> {
-  // The heading also separates the payment from the customer's phone and address, which chek never shows.
+  // The heading also separates the payment from the customer's phone and address, which are never shown.
   const [head, ...rest] = (await receiptText(body)).split("Transaction Details");
   const f = /transaction is successful/i.test(head) ? labels(rest.join("Transaction Details")) : null;
   if (!f) return ["unconfirmed", NOT_CONFIRMED];
