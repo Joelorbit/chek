@@ -5,8 +5,9 @@ import jsQR from "jsqr";
 import { PNG } from "pngjs";
 import { createWorker } from "tesseract.js";
 import type { Seen } from "..";
+import { banks } from "../banks";
 import { refuse, type Refusal } from "../types";
-import { linksIn, referenceIn } from "./text";
+import { receiptIn } from "./text";
 
 const MAX_PIXELS = 16_000_000;
 const READ_MS = 20_000;
@@ -22,8 +23,7 @@ export async function readPhoto(base64: string): Promise<Seen | Refusal> {
   if (qr?.data) return { receipt: qr.data, from: "qr" };
 
   if (waiting >= MAX_WAITING) return refuse("busy", "Many pictures are being read right now. Try again in a minute, or send the receipt link.", { wait: 60 });
-  const text = await inLine(() => recognize(file));
-  const receipt = linksIn(text)[0] ?? referenceIn(text);
+  const receipt = receiptIn(await inLine(() => recognize(file)), banks);
   return receipt ? { receipt, from: "text" } : no("No receipt was found in this picture. Send the receipt link or its reference.");
 }
 

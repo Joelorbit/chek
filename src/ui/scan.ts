@@ -1,5 +1,5 @@
 /** Reads a receipt out of a picture, on the device. Nothing is uploaded. */
-import { linksIn, referenceIn } from "@/check/input/text";
+import { receiptIn, type Signs } from "@/check/input/text";
 
 /** Shares of a picture: left, top, width, height. */
 const WHOLE = [0, 0, 1, 1];
@@ -33,9 +33,9 @@ export async function qrInImage(file: Blob): Promise<string | undefined> {
 }
 
 /** The link or reference printed on a picture without a QR. O and 0 look alike, so the person checks it before it is sent. */
-export async function referenceInImage(file: Blob): Promise<string | undefined> {
+export async function receiptInImage(file: Blob, banks: Signs[]): Promise<string | undefined> {
   const { createWorker } = await import("tesseract.js");
   const reader = await createWorker("eng", 1, { workerPath: "/ocr/worker.min.js", corePath: "/ocr", langPath: "/ocr", workerBlobURL: false, errorHandler: () => {} });
   const { data } = await reader.recognize(file).finally(() => reader.terminate());
-  return linksIn(data.text)[0] ?? referenceIn(data.text);
+  return receiptIn(data.text, banks);
 }

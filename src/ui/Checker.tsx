@@ -7,7 +7,7 @@ import { Composer, type Wanted } from "./Composer";
 import { closeKeyboard, copied, isTouch, memory, morph } from "./device";
 import { examples } from "./examples";
 import { lookAt, type Card, type Need } from "./recognize";
-import { qrInImage, referenceInImage } from "./scan";
+import { qrInImage, receiptInImage } from "./scan";
 import { Stage, type View } from "./Stage";
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -128,7 +128,7 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
       const qr = await qrInImage(file);
       if (id !== run.current) return;
       if (qr) return take(qr, true);
-      const found = await referenceInImage(file);
+      const found = await receiptInImage(file, banks);
       if (id !== run.current) return;
       if (!found) return say("No receipt number in this picture. Paste the reference instead.");
       change(found);

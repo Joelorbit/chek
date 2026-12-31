@@ -16,6 +16,8 @@ export interface Limits {
   tries?: number;
   /** A status that is worth asking about once more, besides the 500s. */
   again?: number;
+  /** How many connections may turn out not to speak https. They fail at once, before anything is asked. */
+  slips?: number;
 }
 
 export const MB = 1024 * 1024;
@@ -45,20 +47,27 @@ async function once(from: string, { headers = {}, maxBytes = 2 * MB }: Limits, s
 
 const codeOf = (error: unknown) => String(((error as Error)?.cause as { code?: unknown })?.code ?? (error as { code?: unknown })?.code ?? "");
 
+/** No new try after this long, or a person waits for a minute. */
+const PATIENCE = 20_000;
+
 export async function ask(url: string, limits: Limits): Promise<Page> {
-  let { tries = 2 } = limits;
-  let slips = 3;
+  let { tries = 2, slips = 5 } = limits;
+  const start = performance.now();
+  const enough = () => --tries <= 0 || performance.now() - start > PATIENCE;
   for (;;) {
     try {
       const page = await once(url, limits, AbortSignal.timeout(limits.timeoutMs ?? 15_000));
-      if ((page.status < 500 && page.status !== limits.again) || --tries <= 0) return page;
+      if ((page.status < 500 && page.status !== limits.again) || enough()) return page;
     } catch (error) {
       const code = codeOf(error);
       if (code === "CERT_HAS_EXPIRED") throw new BadCertificate("The bank's security certificate has run out, so nobody can be sure who is answering. Only the bank can renew it.");
       if (/CERT|CRL|ISSUER|LEAF|INVALID_(CA|PURPOSE)|HOSTNAME/.test(code)) throw new BadCertificate("The bank's security certificate is not a good one, so nobody can be sure who is answering.");
-      // Awash now and then speaks plain HTTP on its https port. That fails at once and soon passes.
-      const slip = code === "ERR_SSL_WRONG_VERSION_NUMBER" && slips-- > 0;
-      if (!slip && --tries <= 0) throw error;
+      // Awash now and then, and Siinqee mostly, speak plain HTTP on their https port.
+      if (code === "ERR_SSL_WRONG_VERSION_NUMBER" && slips-- > 0) {
+        await sleep(100);
+        continue;
+      }
+      if (enough()) throw error;
     }
     await sleep(1000);
   }

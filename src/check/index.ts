@@ -2,7 +2,7 @@
 import { read } from "./input/read";
 import { checkPaid, parseOrder, type Order, type Verdict } from "./order/paid";
 import { plainAccount } from "./order/receiver";
-import { refuse, type Answer } from "./types";
+import { refuse, type Answer, type Refusal } from "./types";
 import { verify } from "./verify";
 
 export interface Question {
@@ -30,6 +30,9 @@ const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const accountsOf = (order?: Order) =>
   (order?.to ?? []).map(({ account }) => plainAccount(account)).filter((account) => !/^251[79]\d{8}$/.test(account)).slice(0, 3);
 
+/** A person is asked for more only when nobody has the receipt without it. */
+const isOpen = (said: Answer, { field }: Refusal) => !said.verified && (said.code === "notFound" || (said.code === "unreachable" && field === "bank"));
+
 async function look(question: Question, relay?: string | null, order?: Order): Promise<Reply> {
   let receipt = text(question.receipt);
   let seen: Seen | undefined;
@@ -39,16 +42,9 @@ async function look(question: Question, relay?: string | null, order?: Order): P
     if ("code" in photo) return photo;
     ({ receipt } = seen = photo);
   }
-  const sent = { receipt, bank: text(question.bank), account: text(question.account), phone: text(question.phone) };
-  const found = read(sent);
-  let answer = "code" in found ? found : await verify(found, relay);
-  // Nobody is asked for an account that the order already names.
-  for (const account of accountsOf(order)) {
-    if (answer.verified || answer.field !== "account") break;
-    const again = read({ ...sent, account });
-    const said = "code" in again ? again : await verify(again, relay);
-    if (said.verified || said.code !== "notFound") answer = said;
-  }
+  const { found, otherwise } = read({ receipt, bank: text(question.bank), account: text(question.account), phone: text(question.phone), own: accountsOf(order) });
+  const said = await verify(found, relay);
+  const answer = said && !(otherwise && isOpen(said, otherwise)) ? said : otherwise!;
   return seen ? { ...answer, read: seen } : answer;
 }
 

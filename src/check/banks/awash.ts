@@ -16,7 +16,7 @@ const payment = byCell({
 
 function read(body: Buffer): Read {
   const rows = htmlRows(String(body));
-  if (rows.flat().some((cell) => /invalid receipt/i.test(cell))) return "notFound";
+  if (rows.flat().some((cell) => /invalid receipt|receipt not found/i.test(cell))) return "notFound";
   const start = rows.findIndex(([title]) => /^Transaction\/Payment Information/i.test(title));
   const f = payment(rows.slice(start));
   const payer = customer(rows.slice(0, start));
@@ -33,7 +33,7 @@ export const awash: Bank = {
   name: "Awash Bank",
   short: "Awash",
   example: "2NME04QX71-5B0000",
-  guess: /^[A-Z0-9]{10}-[A-Z0-9]{6}$/i,
+  guess: /^[A-Z0-9]{10,12}-[A-Z0-9]{6}$/i,
 
   sites: ["awashbank.com"],
   link(url) {

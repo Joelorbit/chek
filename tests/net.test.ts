@@ -72,6 +72,16 @@ describe("asking a bank", () => {
     expect(down).toHaveLength(2);
   });
 
+  it("tries again at once when a bank does not speak https, and only so often", async () => {
+    const slip = broken("ERR_SSL_WRONG_VERSION_NUMBER");
+    const passes = says(slip, slip, new Response("ok"));
+    expect((await ask(URL_, { tries: 1 })).status).toBe(200);
+    expect(passes).toHaveLength(3);
+    const never = says(slip);
+    await expect(ask(URL_, { tries: 1, slips: 40 })).rejects.toThrow();
+    expect(never).toHaveLength(41);
+  });
+
   it("never accepts a bad certificate, and does not ask twice", async () => {
     for (const code of ["CERT_HAS_EXPIRED", "DEPTH_ZERO_SELF_SIGNED_CERT", "ERR_TLS_CERT_ALTNAME_INVALID", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "CERT_REVOKED"]) {
       const asked = says(broken(code));

@@ -6,7 +6,7 @@ export interface Ask {
   ref: string;
   account?: string;
   phone?: string;
-  /** Only in Abyssinia's QR. */
+  /** Only in Abyssinia's QR: it keeps some receipts under the account that paid. */
   payerAccount?: string;
   amount?: number;
 }
@@ -58,10 +58,10 @@ export interface Bank {
   dates?: "dmy" | "mdy";
   sites: string[];
   link(url: URL): Ask | null;
-  /** A reference and, behind it, the end of an account: how people copy it out of a link. */
+  /** A `ref` and the end of an `account` in one piece: how people copy it out of a link. */
   whole?: RegExp;
   qr?(text: string): Ask | null;
-  /** The first one that fits is asked. */
+  /** All that fit are asked at once, and a receipt is "not found" only when none of them has it. */
   sources: Source[];
 }
 
@@ -74,7 +74,7 @@ const parts = (url: URL) => url.pathname.split("/").filter(Boolean);
 
 /** Takes "FT26365ABCDE" and "12345" apart. */
 export const split = (whole: RegExp | undefined, text: string): Ask | null => {
-  const [, ref, account] = whole?.exec(text) ?? [];
+  const { ref, account } = whole?.exec(text)?.groups ?? {};
   return ref ? { ref, account } : null;
 };
 
