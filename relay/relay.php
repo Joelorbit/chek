@@ -20,20 +20,28 @@ if (strlen(KEY) < 32 || !hash_equals(KEY, $_SERVER["HTTP_X_CHECK_KEY"] ?? "")) n
 $url = $_SERVER["HTTP_X_CHECK_ASK"] ?? "";
 if (!preg_match(BANK, $url)) no(400);
 
-$bank = curl_init($url);
-curl_setopt_array($bank, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_CONNECTTIMEOUT => 3,
-    CURLOPT_TIMEOUT => 10,
-    CURLOPT_USERAGENT => BROWSER,
-    CURLOPT_HTTPHEADER => ["Accept: application/json, text/html, */*", "Referer: https://" . parse_url($url, PHP_URL_HOST) . "/"],
-]);
+function question(string $url) {
+    $bank = curl_init($url);
+    curl_setopt_array($bank, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 8,
+        CURLOPT_USERAGENT => BROWSER,
+        CURLOPT_HTTPHEADER => ["Accept: application/json, text/html, */*", "Referer: https://" . parse_url($url, PHP_URL_HOST) . "/"],
+    ]);
+    return $bank;
+}
 
-// They drop many connections without a word.
-for ($tries = 0, $page = false; $tries < 5 && $page === false; $tries++) $page = curl_exec($bank);
-if ($page === false) no(504);
+// Telebirr answers within a second or never. So a new try starts every 1.5 seconds, and the first answer counts.
+$all = curl_multi_init();
+$start = microtime(true);
+for ($tries = [], $page = null; !$page && ($waited = microtime(true) - $start) < 20; usleep(20000)) {
+    if (count($tries) < 9 && $waited >= 1.5 * count($tries)) curl_multi_add_handle($all, $tries[] = question($url));
+    curl_multi_exec($all, $open);
+    while ($one = curl_multi_info_read($all)) if ($one["result"] === CURLE_OK) $page = $one["handle"];
+}
+if (!$page) no(504);
 
-header("x-check-status: " . curl_getinfo($bank, CURLINFO_RESPONSE_CODE));
+header("x-check-status: " . curl_getinfo($page, CURLINFO_RESPONSE_CODE));
 header("Content-Type: application/octet-stream");
 header("Cache-Control: no-store");
-echo $page;
+echo curl_multi_getcontent($page);

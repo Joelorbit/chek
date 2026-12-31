@@ -1,18 +1,21 @@
 /** The small file that asks the banks from inside Ethiopia. Whoever holds its key may ask for a bank's page, and for nothing else. */
 import { readFileSync } from "node:fs";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { banks } from "@/check/banks";
 import { relay } from "../relay/relay.js";
 
+const realTimeout = setTimeout;
 const KEY = "k".repeat(40);
 const URL_ = "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE";
 const ask = (url = URL_, key = KEY, own: string | undefined = KEY): Promise<Response> => relay(new Headers({ "x-check-key": key, "x-check-ask": url }), own);
 
+beforeEach(() => { vi.stubGlobal("setTimeout", (run: () => void, ms = 0) => realTimeout(run, ms / 100)); });
 afterEach(() => { vi.unstubAllGlobals(); });
 
-function bankSays(...answers: (Response | Error)[]) {
+function bankSays(...answers: (Response | Error | Promise<never>)[]) {
   const asked: { url: string; init: RequestInit }[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    init.signal!.throwIfAborted(); // like the real one, which then asks nobody
     asked.push({ url, init });
     const answer = answers[Math.min(asked.length, answers.length) - 1];
     if (answer instanceof Error) throw answer;
@@ -39,7 +42,16 @@ it("tries again when the bank is silent, and then gives up", async () => {
   const said = await ask();
   expect(said.status).toBe(504);
   expect(said.headers.get("x-check-status")).toBeNull();
-  expect(asked).toHaveLength(4);
+  expect(asked).toHaveLength(9);
+});
+
+it("does not wait for a question that hangs, and asks no more once it has an answer", async () => {
+  const hangs = new Promise<never>(() => {});
+  const asked = bankSays(hangs, hangs, new Response("third"));
+  expect(await (await ask()).text()).toBe("third");
+  await new Promise((done) => realTimeout(done, 150));
+  expect(asked).toHaveLength(3);
+  expect(asked[0].init.signal!.aborted).toBe(true);
 });
 
 it("answers nobody without the key, and nobody at all when it has none or a short one", async () => {

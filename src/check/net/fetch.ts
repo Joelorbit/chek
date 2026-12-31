@@ -73,17 +73,17 @@ export async function ask(url: string, limits: Limits): Promise<Page> {
   }
 }
 
-const TRIES = 6;
+const TRIES = 9;
 
 /**
- * Telebirr and M-Pesa drop many connections without a word. So a new try starts every 2 seconds while
- * the earlier ones still wait, and the first answer counts.
+ * Telebirr answers within a second or never. So a new try starts every 1.5 seconds while the earlier
+ * ones still wait, and the first answer counts.
  */
 export async function askPatiently(url: string, limits: Limits): Promise<Page> {
   const done = new AbortController();
   try {
     return await Promise.race(Array.from({ length: TRIES }, async (_, i) => {
-      await sleep(i * 2000, undefined, { signal: done.signal });
+      await sleep(i * 1500, undefined, { signal: done.signal });
       try {
         return await once(url, limits, AbortSignal.any([done.signal, AbortSignal.timeout(8000)]));
       } catch (error) {

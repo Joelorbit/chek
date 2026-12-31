@@ -101,17 +101,18 @@ describe("asking a bank", () => {
 describe("asking patiently", () => {
   const T = "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE";
 
-  it("a silent bank gets six tries, and the first answer counts", async () => {
+  it("a silent bank gets nine tries, and the first answer counts", async () => {
     const asked = says(slow(), slow(), new Response("ok"));
     expect(String((await askPatiently(T, {})).body)).toBe("ok");
     expect(asked).toHaveLength(3);
     const silent = says(slow());
     await expect(askPatiently(T, {})).rejects.toThrow("timed out");
-    expect(silent).toHaveLength(6);
+    expect(silent).toHaveLength(9);
   });
 
   it("a slow answer still counts after a second try has started", async () => {
-    const asked = says(() => new Promise((done) => setTimeout(done, 30, new Response("first"))), () => new Promise(() => {}));
+    let answer: (page: Response) => void;
+    const asked = says(() => new Promise((done) => { answer = done; }), () => { answer(new Response("first")); return new Promise(() => {}); });
     expect(String((await askPatiently(T, {})).body)).toBe("first");
     expect(asked).toHaveLength(2);
     expect(asked[1].init.signal!.aborted).toBe(true);

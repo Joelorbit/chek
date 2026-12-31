@@ -103,6 +103,8 @@ On Vercel, import the repository: there is nothing to set. On your own server, p
 - **On web hosting with PHP:** write a key of your own into [`relay/relay.php`](relay/relay.php) and upload it.
 - **On a computer that stays on:** follow the first lines of [`relay/compose.yml`](relay/compose.yml). The computer gets an https address, and no port is opened.
 
+Either must really stand in Ethiopia. Some Ethiopian hosting companies keep their computers in Europe, so ask first. Cloudflare has computers in Addis Ababa, but Telebirr does not let them in.
+
 Then set `CHECK_RELAY` to the file's address, such as `https://example.et/relay.php`, and `CHECK_RELAY_KEY` to the same key. `openssl rand -hex 32` makes one. Whoever controls this file can make a false receipt look real, so use only your own.
 
 **Private access:** `CHECK_KEY` gives each of your projects 600 checks a minute, and `CHECK_PRIVATE=1` closes a copy to everyone else.
