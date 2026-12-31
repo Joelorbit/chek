@@ -8,6 +8,8 @@ export type Answer = Receipt | No;
 
 export interface Question {
   receipt: string;
+  /** It was read out of a picture, so a letter may be wrong. */
+  picture?: true;
   bank?: string;
   account?: string;
   phone?: string;

@@ -1,4 +1,4 @@
-/** Finds the receipt in a screenshot: its QR code first, then its printed text. A misread letter only ends in "not found". */
+/** Finds the receipt in a screenshot: its QR code first, then its printed text. */
 import path from "node:path";
 import jpeg from "jpeg-js";
 import jsQR from "jsqr";
@@ -7,7 +7,8 @@ import { createWorker } from "tesseract.js";
 import type { Seen } from "..";
 import { banks } from "../banks";
 import { refuse, type Refusal } from "../types";
-import { receiptIn } from "./text";
+import { settle, type Picture } from "./letters";
+import { PARTS, receiptIn } from "./text";
 
 const MAX_PIXELS = 16_000_000;
 const READ_MS = 20_000;
@@ -19,16 +20,19 @@ export async function readPhoto(base64: string): Promise<Seen | Refusal> {
   const file = Buffer.from(base64.replace(/^data:image\/\w+;base64,/, ""), "base64");
   const picture = unpack(file);
   if (!picture) return no("This is not a JPEG or PNG picture, or it is too large.");
-  const qr = jsQR(new Uint8ClampedArray(picture.data.buffer, picture.data.byteOffset, picture.data.length), picture.width, picture.height);
-  if (qr?.data) return { receipt: qr.data, from: "qr" };
+  for (const part of PARTS) {
+    const { data, width, height } = cut(picture, part);
+    const qr = jsQR(data, width, height);
+    if (qr?.data) return { receipt: qr.data, from: "qr" };
+  }
 
   if (waiting >= MAX_WAITING) return refuse("busy", "Many pictures are being read right now. Try again in a minute, or send the receipt link.", { wait: 60 });
-  const receipt = receiptIn(await inLine(() => recognize(file)), banks);
+  const receipt = receiptIn(await inLine(() => recognize(file, picture)), banks);
   return receipt ? { receipt, from: "text" } : no("No receipt was found in this picture. Send the receipt link or its reference.");
 }
 
 /** The size is checked before anything is unpacked, so a small file cannot fill the memory. */
-function unpack(file: Buffer): { data: Uint8Array; width: number; height: number } | null {
+function unpack(file: Buffer): Picture | null {
   try {
     if (file.length > 33 && file.readUInt32BE(0) === 0x89504e47) {
       return file.readUInt32BE(16) * file.readUInt32BE(20) <= MAX_PIXELS ? PNG.sync.read(file) : null;
@@ -37,6 +41,13 @@ function unpack(file: Buffer): { data: Uint8Array; width: number; height: number
   } catch {
     return null;
   }
+}
+
+function cut({ data, width, height }: Picture, [left, top, wide, high]: number[]) {
+  const [x, y, w, h] = [width * left, height * top, width * wide, height * high].map(Math.floor);
+  const part = new Uint8ClampedArray(w * h * 4);
+  for (let row = 0; row < h; row++) part.set(data.subarray(((y + row) * width + x) * 4, ((y + row) * width + x + w) * 4), row * w * 4);
+  return { data: part, width: w, height: h };
 }
 
 let line: Promise<unknown> = Promise.resolve();
@@ -54,12 +65,12 @@ function inLine(work: () => Promise<string>): Promise<string> {
 }
 
 /** The time limit covers the start too: a reader that cannot start must not hold up the line. */
-async function recognize(file: Buffer): Promise<string> {
+async function recognize(file: Buffer, picture: Picture): Promise<string> {
   const starting = createWorker("eng", 1, { langPath: path.join(process.cwd(), "node_modules/@tesseract.js-data/eng/4.0.0_best_int"), cacheMethod: "none", errorHandler: () => {} });
   let timer: NodeJS.Timeout | undefined;
   try {
     const tooLong = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("too slow")), READ_MS); });
-    return await Promise.race([starting.then((worker) => worker.recognize(file)).then((page) => page.data.text), tooLong]);
+    return await Promise.race([starting.then((worker) => worker.recognize(file, {}, { blocks: true })).then((page) => settle(picture, page.data.blocks)), tooLong]);
   } finally {
     clearTimeout(timer);
     void starting.then((worker) => worker.terminate()).catch(() => {});

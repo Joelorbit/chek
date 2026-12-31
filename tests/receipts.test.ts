@@ -17,7 +17,7 @@ function bankSays(body: Body, status = 200) {
   return asked;
 }
 
-const send = ({ receipt, bank, account, phone }: Sample, more: Partial<Question> = {}) => check({ receipt, bank, account, phone, ...more }, null);
+const send = ({ receipt, bank, account, phone }: Sample, more: Partial<Question> = {}) => check({ receipt, bank, account, phone, ...more });
 const order = (s: Sample, over = {}) => ({ amount: 1250.5, after: "2026-12-31T09:00:00+03:00", to: { name: "Marta Alemu", account: s.shop }, ...over });
 
 const MISSING = { time: "time_not_shown", receiver: "receiver_not_shown", reference: "no_bank_reference" };

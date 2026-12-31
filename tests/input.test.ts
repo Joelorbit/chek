@@ -21,7 +21,7 @@ async function asks(receipt: string, more = {}): Promise<string> {
     asked.push(String(url));
     throw Object.assign(new Error(), { code: "CERT_HAS_EXPIRED" }); // the one trouble that ends every try at once
   });
-  const answer = await check({ receipt, ...more }, null);
+  const answer = await check({ receipt, ...more });
   if (answer.verified) throw new Error("nobody confirmed this");
   for (const url of asked) expect(hosts).toContain(new URL(url).host);
   return asked[0] ?? answer.field ?? answer.code;
@@ -118,7 +118,7 @@ describe("asks the person", () => {
     ["1234567", ["zamzam", "hijra", "rammis"]],
     ["FT26365ABCDE", ["cbe", "boa", "amhara"]],
     ["You sent ETB 500.00 from CBE to Bank of Abyssinia. Ref FT26365ABCDE", ["cbe", "boa"]],
-  ])("only about the banks that fit %s", async (receipt, choices) => expect(await check({ receipt }, null)).toMatchObject({ verified: false, field: "bank", choices }));
+  ])("only about the banks that fit %s", async (receipt, choices) => expect(await check({ receipt })).toMatchObject({ verified: false, field: "bank", choices }));
 });
 
 describe("a reference that several banks could have", () => {
@@ -134,16 +134,16 @@ describe("a reference that several banks could have", () => {
 
   it("is asked for at all of them, and the first one that has it is enough", async () => {
     const asked = banksSay({ [D]: () => new Response(String(dashen.answer())) });
-    expect(await check({ receipt: dashen.receipt }, null)).toMatchObject({ verified: true, bank: "dashen" });
+    expect(await check({ receipt: dashen.receipt })).toMatchObject({ verified: true, bank: "dashen" });
     expect(asked).toEqual([D, S]);
     banksSay({ [D]: none, [S]: () => new Response(String(siinqee.answer())) });
-    expect(await check({ receipt: "SQB100a263650001" }, null)).toMatchObject({ verified: true, bank: "siinqee" });
+    expect(await check({ receipt: "SQB100a263650001" })).toMatchObject({ verified: true, bank: "siinqee" });
   });
 
   it("only when nobody has it is the person asked", async () => {
     for (const silent of [none, down]) {
       banksSay({ [D]: none, [S]: silent });
-      expect(await check({ receipt: "108TEIN263650001" }, null)).toMatchObject({ code: "input", field: "bank", choices: ["dashen", "zemen", "siinqee"] });
+      expect(await check({ receipt: "108TEIN263650001" })).toMatchObject({ code: "input", field: "bank", choices: ["dashen", "zemen", "siinqee"] });
     }
   });
 
@@ -151,7 +151,7 @@ describe("a reference that several banks could have", () => {
     const asked: string[] = [];
     vi.stubGlobal("fetch", async (url: URL) => { asked.push(String(url)); return new Response("", { status: 404 }); });
     const order = { amount: 500, after: "2026-12-31T00:00:00+03:00", to: { name: "Shop", account: "1000000042302" } };
-    expect(await check({ receipt: "FT26365ABCDE", order }, null)).toMatchObject({ paid: false, field: "bank" });
+    expect(await check({ receipt: "FT26365ABCDE", order })).toMatchObject({ paid: false, field: "bank" });
     expect(asked).toEqual([`${OLD_CBE}FT26365ABCDE00042302`, `${BOA}FT26365ABCDE42302`, `${AMHARA}FT26365ABCDE`]);
   });
 });
@@ -160,7 +160,7 @@ describe("a bank that keeps receipts in two places", () => {
   const zemen = samples.find(({ bank }) => bank === "zemen")!;
   const both = async (ft: Response, rt: Response) => {
     vi.stubGlobal("fetch", async (url: URL) => (url.pathname.startsWith("/ft/") ? ft : rt).clone());
-    return check({ receipt: zemen.receipt.replace("/ft/", "/rt/") }, null);
+    return check({ receipt: zemen.receipt.replace("/ft/", "/rt/") });
   };
   const receipt = () => new Response(new Uint8Array(zemen.answer() as Buffer)), status = (code: number) => new Response("", { status: code });
 
@@ -174,7 +174,7 @@ describe("a bank that keeps receipts in two places", () => {
 
 describe("a hostile receipt", () => {
   it("is not even looked at when it is too long", async () => {
-    expect(await check({ receipt: "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE ".repeat(150) }, null)).toMatchObject({ code: "input", error: "This is too long to be a receipt." });
+    expect(await check({ receipt: "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE ".repeat(150) })).toMatchObject({ code: "input", error: "This is too long to be a receipt." });
   });
 
   it.each([
@@ -190,7 +190,7 @@ describe("a hostile receipt", () => {
     "https://transactioninfo.ethiotelecom.et.evil.et/receipt/DLV0SAMPLE", "https://transactioninfo.ethiotelecom.et@evil.et/receipt/DLV0SAMPLE", "https://evil.et/transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE",
     "evil.et/?url=https%3A%2F%2Ftransactioninfo.ethiotelecom.et%2Freceipt%2FDLV0SAMPLE", "I paid you: https://evil.et/transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE number DLV0SAMPLE",
   ])("%s only looks like Telebirr's link", async (receipt) => {
-    const answer = await check({ receipt }, null);
+    const answer = await check({ receipt });
     expect(answer).toMatchObject({ verified: false, paid: false, code: "wrongLink" });
     expect(JSON.stringify(answer)).not.toContain("evil"); // a bot may show our sentence, and with it a link
   });
@@ -231,7 +231,7 @@ describe("an account that the order names is not asked for", () => {
     const asked: string[] = [];
     vi.stubGlobal("fetch", async (url: URL) => { asked.push(String(url)); return Response.json(says(String(url))); });
     const to = [{ name: "Shop", account: "0911000042" }, { name: "Shop", account: "1000000042302" }, { name: "Shop", account: "2000000077777" }];
-    return { asked, answer: await check({ order: { amount: 500, after: "2026-12-31T00:00:00+03:00", to }, ...question }, null) };
+    return { asked, answer: await check({ order: { amount: 500, after: "2026-12-31T00:00:00+03:00", to }, ...question }) };
   };
   const none = { body: [{ "Payer's Name": "Invalid reference number" }] };
   const slip = { body: [{ "Transaction Reference": "FT26365ABCDE", "Transferred Amount": "500", "Receiver's Name": "SHOP", "Receiver's Account": "1******77", "Source Account": "1******45" }] };
@@ -258,7 +258,7 @@ describe("Abyssinia keeps some receipts under the account that paid", () => {
       if (said instanceof Error) throw Object.assign(said, { code: "CERT_HAS_EXPIRED" });
       return Response.json({ body: [said] });
     });
-    return { answer: await check({ receipt: qr }, null), asked };
+    return { answer: await check({ receipt: qr }), asked };
   };
   const none = { "Payer's Name": "Invalid reference number" };
   const slip = (amount: string) => ({ "Transaction Reference": "FT26365ABCDE", "Transferred Amount": amount, "Receiver's Name": "SHOP", "Receiver's Account": "1******02", "Source Account Name": "PAYER", "Source Account": "1******45" });

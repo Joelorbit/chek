@@ -47,7 +47,8 @@ async function readOld(body: Buffer): Promise<Read> {
   return { ...f, reference: f.reference.split(" ")[0], amount: amountFirst(f.amount), from, fromAccount, to, toAccount };
 }
 
-const WHOLE = /^(?<ref>FT[A-Z0-9]{8,12})[-&]?(?<account>\d{8})$/i;
+/** A reader of pictures may take the & between the two for an 8 or a B. */
+const WHOLE = /^(?<ref>FT[A-Z0-9]{10})[-&8B]?(?<account>\d{8})$/i;
 
 export const cbe: Bank = {
   id: "cbe",

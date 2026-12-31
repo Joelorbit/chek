@@ -9,12 +9,12 @@ export interface Need {
 }
 
 /** What the page knows about a bank. */
-export interface Card extends Signs, Pick<Bank, "example" | "dates"> {
+export interface Card extends Signs, Pick<Bank, "example" | "dates" | "ethiopiaOnly"> {
   forms: ({ ref: string } & Need)[];
 }
 
-export const cardOf = ({ id, name, short, example, dates, sites, guess, whole, sources }: Bank): Card => ({
-  id, name, short, example, dates, sites,
+export const cardOf = ({ id, name, short, example, dates, ethiopiaOnly, sites, guess, whole, sources }: Bank): Card => ({
+  id, name, short, example, dates, ethiopiaOnly, sites,
   guess: guess?.source,
   whole: whole?.source,
   forms: sources.map(({ ref, account, phone }) => ({ ref: ref.source, ...account, phone })),

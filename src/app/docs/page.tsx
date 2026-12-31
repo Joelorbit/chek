@@ -52,6 +52,7 @@ const REFUSED = `{
 const FIELDS = {
   receipt: "A receipt link, a reference number, the text inside a receipt QR, or the whole bank SMS.",
   image: "Instead of receipt: a JPEG or PNG screenshot as base64, 3 MB at most. The answer has read, what was found in it.",
+  picture: "true when you read receipt out of a picture yourself. If the bank does not find it, letters that look alike are tried too.",
   bank: "Only when a reference fits several banks. The answer asks for it with field: \"bank\".",
   account: "Only for a bare reference of CBE, Abyssinia or Zemen: the last digits of an account. A link, an SMS or a QR has them inside, and the accounts in order.to are tried first. If they are still missing, the answer asks for them with field: \"account\".",
   phone: "The payer's phone, only for CBE Birr. The answer asks for it with field: \"phone\".",
@@ -162,7 +163,7 @@ export default function Docs() {
           <p>On your own copy, set <code>CHECK_KEY</code> and send it as <code>Authorization: Bearer</code>. Your projects get 600 checks a minute, and <code>CHECK_PRIVATE=1</code> refuses everyone without a key.</p>
 
           <Title id="run" />
-          <p>Telebirr and M-Pesa only answer networks in Ethiopia, so a copy abroad asks a second one that runs there. How to set that up is in the <a href={`${REPO}#run-it`}>README</a>.</p>
+          <p>Telebirr, M-Pesa and Bunna only answer computers in Ethiopia, so a copy abroad asks them through one small file that runs there. How to set that up is in the <a href={`${REPO}#run-it`}>README</a>.</p>
         </article>
       </main>
     </>

@@ -1,0 +1,28 @@
+# For a computer in Ethiopia that stays on: the relay, and an https address for it.
+#
+#   echo "CHECK_KEY=$(openssl rand -hex 32)" > .env
+#   docker compose up -d
+#   docker compose exec tunnel sh -c "tailscale up --hostname check && tailscale funnel --bg http://relay:3000"
+#
+# The last command shows two links to open and then the address.
+name: check-relay
+services:
+  relay:
+    image: docker.io/library/node:24-alpine
+    command: node /relay.js
+    user: node
+    restart: always
+    read_only: true
+    cap_drop: [ALL]
+    volumes: ["./relay.js:/relay.js:ro,z"]
+    environment: ["CHECK_KEY=${CHECK_KEY:?Make a key first, see the top of this file}"]
+
+  tunnel:
+    image: docker.io/tailscale/tailscale:stable
+    command: tailscaled --tun=userspace-networking --statedir=/var/lib/tailscale
+    restart: always
+    cap_drop: [ALL]
+    volumes: ["tailscale:/var/lib/tailscale"]
+
+volumes:
+  tailscale:
