@@ -22,7 +22,7 @@ type Known = Pick<Found, "bank" | "ask">;
 const MAX = 8 * 1024;
 const no = (error: string, field: Refusal["field"] = "receipt", more: Partial<Refusal> = {}) => refuse("input", error, { field, ...more });
 
-/** A link is only read, never opened: chek builds the address itself, from what the bank's file says. */
+/** A link is only read, never opened: the address is built here, from what the bank's file says. */
 function fromLink(link: string): Known | undefined {
   const url = URL.parse(link);
   if (!url) return;
@@ -52,7 +52,7 @@ function fromTyping(text: string, sent: Sent): Known | Refusal {
 
   if (sent.bank) {
     const bank = getBank(sent.bank);
-    return bank ? { bank, ask: { ref: fit(bank) } } : refuse("unknownBank", "chek does not know this bank.", { field: "bank" });
+    return bank ? { bank, ask: { ref: fit(bank) } } : refuse("unknownBank", "We do not know this bank.", { field: "bank" });
   }
   const asSent = guessBanks(bare); // Awash has a dash of its own
   const likely = asSent.length ? asSent : guessBanks(compact);
@@ -84,7 +84,7 @@ function complete({ bank, ask }: Known, sent: Sent): Found | Refusal {
   return { bank, source, ask: { ref, account, phone: phone && `251${phone}`, payerAccount: last(ask.payerAccount), amount: ask.amount } };
 }
 
-/** eBirr's other receipt page. It only opens in Ethiopia, and nobody has shown chek one yet. */
+/** eBirr's other receipt page. It only opens in Ethiopia, and nobody has shown us one yet. */
 const UNSEEN = "transactioninfo.ebirr.com";
 
 export function read(sent: Sent): Found | Refusal {
@@ -99,7 +99,7 @@ export function read(sent: Sent): Found | Refusal {
 
   const unseen = links.find((link) => URL.parse(link)?.host === UNSEEN);
   if (unseen) return refuse("unreachable", "This link only opens inside Ethiopia. Open it on your phone: is the amount right, is it paid to you, is the date today?", { bankPage: unseen });
-  if (/^(?:[a-z][a-z\d+.-]*:|\/\/)\S*$|^\S*\\\S*$/i.test(raw)) return no("chek does not know this link. Send the one from the bank's own app or SMS, or the reference number.");
+  if (/^(?:[a-z][a-z\d+.-]*:|\/\/)\S*$|^\S*\\\S*$/i.test(raw)) return no("We do not know this link. Send the one from the bank's own app or SMS, or the reference number.");
 
   const typed = fromTyping((/\s/.test(raw) && referenceIn(raw)) || raw, sent);
   return "code" in typed ? typed : complete(typed, sent);

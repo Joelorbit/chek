@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { check, type Question } from "@/chek";
-import { banks, getBank } from "@/chek/banks";
+import { check, type Question } from "@/check";
+import { banks, getBank } from "@/check/banks";
 import { amharaRecord, page, pdf, samples, SHOP, wegagenRecord, withNote, zamzamRecord, type Sample } from "./samples";
 
 vi.mock("node:timers/promises", () => import("./quick"));

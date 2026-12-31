@@ -10,7 +10,7 @@ export interface Question {
   receipt?: unknown;
   /** Or a screenshot of it: JPEG or PNG, as base64. */
   image?: unknown;
-  /** Needed only when chek asks for them. */
+  /** Needed only when the answer asks for them. */
   bank?: unknown;
   account?: unknown;
   phone?: unknown;

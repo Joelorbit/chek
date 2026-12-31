@@ -27,7 +27,7 @@ export interface Source extends Limits {
 
   host: string;
   path(ask: Ask): string;
-  /** The page for people, when chek reads another one. */
+  /** The page for people, when another one is read. */
   page?(ask: Ask): string;
 
   read(body: Buffer, asked: Ask): Read | Promise<Read>;
@@ -42,10 +42,10 @@ export interface Bank {
   id: string;
   name: string;
   short: string;
-  /** chek has read few of its real receipts so far. */
+  /** Few of its real receipts have been read so far. */
   beta?: true;
   ethiopiaOnly?: true;
-  /** What its receipts do not print. Without it chek never says `paid` by itself. */
+  /** What its receipts do not print. Without it the answer is never `paid`. */
   lacks?: ("time" | "receiver" | "reference")[];
   example?: string;
   /** What to send, for when a reference does not fit. */

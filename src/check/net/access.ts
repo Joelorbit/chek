@@ -1,8 +1,8 @@
 /**
  * Who may ask. Open to everyone by default, 30 checks a minute per address.
  *
- *   CHEK_KEY      keys for your own projects, comma separated: 600 a minute each
- *   CHEK_PRIVATE  1 = answer only requests that carry a key
+ *   CHECK_KEY      keys for your own projects, comma separated: 600 a minute each
+ *   CHECK_PRIVATE  1 = answer only requests that carry a key
  */
 import { createHash, timingSafeEqual } from "node:crypto";
 import { refuse, type Refusal } from "../types";
@@ -19,7 +19,7 @@ const hash = (key: string) => createHash("sha256").update(key).digest();
 
 function knownKey(headers: Headers): string | undefined {
   const sent = hash(/^Bearer (\S+)$/i.exec(headers.get("authorization") ?? "")?.[1] ?? "");
-  const keys = (process.env.CHEK_KEY ?? "").split(",").map((key) => key.trim()).filter((key) => key.length >= MIN_KEY);
+  const keys = (process.env.CHECK_KEY ?? "").split(",").map((key) => key.trim()).filter((key) => key.length >= MIN_KEY);
   return keys.map(hash).find((key) => timingSafeEqual(key, sent))?.toString("hex");
 }
 
@@ -32,7 +32,7 @@ export function turnAway(headers: Headers): Refusal | null {
   if (wait) return tooMany("checks", wait);
   if (key) return null;
   if (headers.has("authorization")) return refuse("denied", "This key is not valid.");
-  return process.env.CHEK_PRIVATE === "1" ? refuse("denied", "This chek is private. Send its key.") : null;
+  return process.env.CHECK_PRIVATE === "1" ? refuse("denied", "This copy is private. Send its key.") : null;
 }
 
 /** Reading a picture is heavy work, so visitors get fewer of those. */

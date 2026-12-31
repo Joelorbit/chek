@@ -11,7 +11,7 @@ export interface Sample {
   receipt: string;
   account?: string;
   phone?: string;
-  /** What chek must ask, and nothing else. */
+  /** What must be asked, and nothing else. */
   url: string;
   /** The bank's answer. The payer typed the note. */
   answer(note?: string, status?: string): string | Buffer;

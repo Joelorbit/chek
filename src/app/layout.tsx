@@ -10,10 +10,10 @@ const mono = localFont({ src: "./fonts/martian-mono.woff2", variable: "--mono", 
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://check.pro.et"),
-  title: { default: "chek: is this payment real?", template: "%s, chek" },
-  description: "Paste the receipt your customer sent. chek asks Telebirr, CBE, Abyssinia and 15 more Ethiopian banks and wallets whether the money really came.",
+  title: { default: "Check: is this payment real?", template: "%s, Check" },
+  description: "Paste the receipt your customer sent. Check asks Telebirr, CBE, Abyssinia and 15 more Ethiopian banks and wallets whether the money really came.",
   alternates: { canonical: "./" },
-  openGraph: { siteName: "chek", type: "website" },
+  openGraph: { siteName: "Check", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -26,7 +26,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
       <body>
         {children}
         <footer>
-          <p>chek only reads receipts. It never holds money, asks for a password or saves what you check.</p>
+          <p>check.pro.et only reads receipts. It never holds money, asks for a password or saves what you send.</p>
           <p>Not run by any bank. The logos belong to their banks. <a href={REPO}>Read the code</a></p>
         </footer>
       </body>

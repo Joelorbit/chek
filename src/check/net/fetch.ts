@@ -1,4 +1,4 @@
-/** The only way chek talks to a bank: https, a host from the list, a time limit and a size limit. */
+/** The only way out to a bank: https, a host from the list, a time limit and a size limit. */
 import { setTimeout as sleep } from "node:timers/promises";
 import { hosts } from "../banks";
 import { pinned } from "./pins";
@@ -54,8 +54,8 @@ export async function ask(url: string, limits: Limits): Promise<Page> {
       if ((page.status < 500 && page.status !== limits.again) || --tries <= 0) return page;
     } catch (error) {
       const code = codeOf(error);
-      if (code === "CERT_HAS_EXPIRED") throw new BadCertificate("The bank's security certificate has run out, so chek cannot be sure who is answering. Only the bank can renew it.");
-      if (/CERT|CRL|ISSUER|LEAF|INVALID_(CA|PURPOSE)|HOSTNAME/.test(code)) throw new BadCertificate("The bank's security certificate is not a good one, so chek cannot be sure who is answering.");
+      if (code === "CERT_HAS_EXPIRED") throw new BadCertificate("The bank's security certificate has run out, so nobody can be sure who is answering. Only the bank can renew it.");
+      if (/CERT|CRL|ISSUER|LEAF|INVALID_(CA|PURPOSE)|HOSTNAME/.test(code)) throw new BadCertificate("The bank's security certificate is not a good one, so nobody can be sure who is answering.");
       // Awash now and then speaks plain HTTP on its https port. That fails at once and soon passes.
       const slip = code === "ERR_SSL_WRONG_VERSION_NUMBER" && slips-- > 0;
       if (!slip && --tries <= 0) throw error;

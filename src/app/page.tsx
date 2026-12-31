@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { banks } from "@/chek/banks";
+import { banks } from "@/check/banks";
 import { Checker } from "@/ui/Checker";
 import { Code } from "@/ui/Code";
 import { Header } from "@/ui/Header";
@@ -63,7 +63,7 @@ export default function Home() {
       <main>
         <Checker banks={banks.map(cardOf)}>
           <h1>Is this payment real?</h1>
-          <p className="lead">Screenshots are easy to fake. Paste what your customer sent, and chek asks the bank itself.</p>
+          <p className="lead">Screenshots are easy to fake. Paste what your customer sent, and we ask the bank itself.</p>
         </Checker>
 
         <section className="shop">

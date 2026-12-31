@@ -1,6 +1,6 @@
-{$CHEK_DOMAIN:check.pro.et} {
+{$CHECK_DOMAIN:check.pro.et} {
 	request_body {
 		max_size 4MB
 	}
-	reverse_proxy chek:3000
+	reverse_proxy check:3000
 }

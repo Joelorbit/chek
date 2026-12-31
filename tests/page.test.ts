@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { banks, getBank, guessBanks } from "@/chek/banks";
-import { CODES, refuse, type Code, type Receipt } from "@/chek/types";
+import { banks, getBank, guessBanks } from "@/check/banks";
+import { CODES, refuse, type Code, type Receipt } from "@/check/types";
 import { verdictOf, whenPaid } from "@/ui/ask";
 import { examples } from "@/ui/examples";
 import { cardOf, lookAt } from "@/ui/recognize";

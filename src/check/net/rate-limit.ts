@@ -26,11 +26,11 @@ export class RateLimiter {
 }
 
 /**
- * Who is calling: the address that the proxy in front of chek saw, which is the last one in the list.
+ * Who is calling: the address that the proxy in front of Check saw, which is the last one in the list.
  * Without such a proxy the caller writes the whole list, so then everybody shares one limit.
  */
 export function callerOf(headers: Headers): string {
-  const behindProxy = process.env.VERCEL || process.env.CHEK_TRUST_PROXY === "1";
+  const behindProxy = process.env.VERCEL || process.env.CHECK_TRUST_PROXY === "1";
   const seen = behindProxy ? headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() : "";
   return home(seen ?? "") || "unknown";
 }

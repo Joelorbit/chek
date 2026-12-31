@@ -1,8 +1,8 @@
-import { check, type Reply } from "@/chek";
-import { turnAway, turnAwayPicture } from "@/chek/net/access";
-import { readJson } from "@/chek/net/read-body";
-import { RELAY_HEADER } from "@/chek/relay";
-import { CODES, refuse } from "@/chek/types";
+import { check, type Reply } from "@/check";
+import { turnAway, turnAwayPicture } from "@/check/net/access";
+import { readJson } from "@/check/net/read-body";
+import { RELAY_HEADER } from "@/check/relay";
+import { CODES, refuse } from "@/check/types";
 
 export const maxDuration = 60;
 
@@ -27,6 +27,6 @@ export async function POST(req: Request) {
     return reply(await check(question, req.headers.has(RELAY_HEADER) ? null : undefined));
   } catch (error) {
     console.error("A check crashed:", error);
-    return reply(refuse("internal", "Something went wrong in chek. Try again."));
+    return reply(refuse("internal", "Something went wrong here. Try again."));
   }
 }

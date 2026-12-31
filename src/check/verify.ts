@@ -10,11 +10,11 @@ import { refuse, type Answer, type Code } from "./types";
 const SAYS: Partial<Record<Code, (bank: string) => string>> = {
   notFound: (bank) => `${bank} has no receipt with this reference. Check every letter and digit.`,
   mismatch: (bank) => `The receipt ${bank} has is not the one you sent.`,
-  unreadable: (bank) => `${bank} answered, but chek could not find a complete receipt in it. Open it yourself.`,
-  unreachable: (bank) => `chek could not reach ${bank} right now. Try again, or open the receipt yourself.`,
+  unreadable: (bank) => `${bank} answered, but there was no complete receipt in it. Open it yourself.`,
+  unreachable: (bank) => `${bank} could not be reached right now. Try again, or open the receipt yourself.`,
 };
 const ABROAD = (bank: string) =>
-  `${bank} only answers inside Ethiopia, and chek could not reach it from here. Open the receipt yourself: is the amount right, is it paid to you, is the date today?`;
+  `${bank} only answers inside Ethiopia and could not be reached from here. Open the receipt yourself: is the amount right, is it paid to you, is the date today?`;
 
 /** "ab 12" is "AB12", and "0042" is "42". */
 const plain = (ref: string) => ref.replace(/\s/g, "").toUpperCase().replace(/^0+(?=\d+$)/, "");

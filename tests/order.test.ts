@@ -1,10 +1,10 @@
 /** Does this receipt pay for this order? */
 import { describe, expect, it } from "vitest";
-import { parseBankDate } from "@/chek/order/date";
-import { checkPaid, parseOrder, receiptIdOf, toCents, type Order, type Problem } from "@/chek/order/paid";
-import { compareAccount, plainName } from "@/chek/order/receiver";
-import { failed, succeeded } from "@/chek/text/status";
-import type { Receipt } from "@/chek/types";
+import { parseBankDate } from "@/check/order/date";
+import { checkPaid, parseOrder, receiptIdOf, toCents, type Order, type Problem } from "@/check/order/paid";
+import { compareAccount, plainName } from "@/check/order/receiver";
+import { failed, succeeded } from "@/check/text/status";
+import type { Receipt } from "@/check/types";
 
 const NOW = Date.parse("2026-12-31T12:00:00+03:00");
 const receipt: Receipt = {

@@ -1,4 +1,4 @@
-// The picture reader runs in the visitor's browser. chek serves all of it, so no page loads code from anywhere else.
+// The picture reader runs in the visitor's browser. This site serves all of it, so no page loads code from anywhere else.
 import { cpSync, readdirSync } from "node:fs";
 
 const modules = new URL("../node_modules/", import.meta.url);

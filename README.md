@@ -1,8 +1,8 @@
-<p align="center"><a href="https://check.pro.et"><img src="docs/chek.gif" alt="A receipt link is pasted, the logo of Telebirr flies out of a wall of bank logos while chek asks, and the wall turns green: Real, with the amount, the receiver and the time" width="900"></a></p>
+<p align="center"><a href="https://check.pro.et"><img src="docs/check.gif" alt="A receipt link is pasted, the logo of Telebirr flies out of a wall of bank logos while the bank is asked, and the wall turns green: Real, with the amount, the receiver and the time" width="900"></a></p>
 
-# chek
+# Check
 
-**Is this payment real?** Give chek an Ethiopian bank or wallet receipt. It asks the bank itself and tells you.
+**Is this payment real?** Give it an Ethiopian bank or wallet receipt. It asks the bank itself and tells you.
 
 Use it at **[check.pro.et](https://check.pro.et)**, or call it from your own project. No key, no sign-up, no database.
 
@@ -30,9 +30,9 @@ const { paid, problems, receiptId } = await res.json();
 
 1. Call it from your server, never from the customer's browser.
 2. Trust `paid`, not `verified`. A receipt can be real and still belong to another order.
-3. Save `receiptId` in a UNIQUE column in the step that marks the order paid. chek stores nothing, so only you can see a receipt being used twice.
+3. Save `receiptId` in a UNIQUE column in the step that marks the order paid. Check stores nothing, so only you can see a receipt being used twice.
 
-[docs/INTEGRATE.md](docs/INTEGRATE.md) has the whole flow for a Telegram bot, a shop or an app, and [`client/chek.ts`](client/chek.ts) is one file to copy into a TypeScript project. Every field is in the [docs](https://check.pro.et/docs). Coding agents read [agents.md](https://check.pro.et/agents.md).
+[docs/INTEGRATE.md](docs/INTEGRATE.md) has the whole flow for a Telegram bot, a shop or an app, and [`client/check.ts`](client/check.ts) is one file to copy into a TypeScript project. Every field is in the [docs](https://check.pro.et/docs). Coding agents read [agents.md](https://check.pro.et/agents.md).
 
 ## Banks
 
@@ -62,7 +62,7 @@ const { paid, problems, receiptId } = await res.json();
 | Ready | CBE, Telebirr, Abyssinia, Dashen, Awash |
 | New: compare the answer with the bank's page | M-Pesa, Zemen, CBE Birr, Siinqee, eBirr, Wegagen, KAAFI, Abay, Amhara, Bunna, ZamZam, Hijra, Rammis |
 
-A link, a QR code or the whole SMS is enough. For a bare reference, CBE, Abyssinia and Zemen also want the last digits of an account. chek first tries the ones in your order, and only asks when none of them fits.
+A link, a QR code or the whole SMS is enough. For a bare reference, CBE, Abyssinia and Zemen also want the last digits of an account. Check first tries the ones in your order, and only asks when none of them fits.
 
 ## How it works
 
@@ -72,14 +72,14 @@ what was sent ─ which bank? ─ ask the bank ─ read its answer ─ does it f
 
 | | |
 | --- | --- |
-| `src/chek/input` | links, references, SMS, QR codes and screenshots |
-| `src/chek/banks` | one file per bank: its links, its address, its receipt |
-| `src/chek/verify.ts` | asks, and lets nothing through that the bank did not clearly confirm |
-| `src/chek/order` | does this receipt pay for this order? |
-| `src/chek/net` | the only way out, with limits on hosts, size and time, and who may ask |
+| `src/check/input` | links, references, SMS, QR codes and screenshots |
+| `src/check/banks` | one file per bank: its links, its address, its receipt |
+| `src/check/verify.ts` | asks, and lets nothing through that the bank did not clearly confirm |
+| `src/check/order` | does this receipt pay for this order? |
+| `src/check/net` | the only way out, with limits on hosts, size and time, and who may ask |
 | `src/app`, `src/ui` | the API and the page |
 
-- chek never opens an address a customer sent. It takes the reference out of it and builds the bank's address itself.
+- Check never opens an address a customer sent. It takes the reference out of it and builds the bank's address itself.
 - Anything unclear is a no, and a bank that does not answer is `unreachable`, never `paid`.
 - What a payer typed, such as a note, decides nothing.
 - Nothing is saved, and a payer's account number is never shown whole.
@@ -95,19 +95,19 @@ npm test
 npm run build && npm start   # to use it
 ```
 
-On Vercel, import the repository: there is nothing to set. On your own server, point your domain at it and run `CHEK_DOMAIN=your.domain docker compose up -d --build`. Caddy gets the certificate.
+On Vercel, import the repository: there is nothing to set. On your own server, point your domain at it and run `CHECK_DOMAIN=your.domain docker compose up -d --build`. Caddy gets the certificate.
 
-**Telebirr and M-Pesa** only answer networks in Ethiopia. When chek runs abroad, start a second one on any computer in Ethiopia and tell the first where it is:
+**Telebirr and M-Pesa** only answer networks in Ethiopia. When Check runs abroad, start a second one on any computer in Ethiopia and tell the first where it is:
 
 | In Ethiopia | Abroad |
 | --- | --- |
-| `CHEK_PRIVATE=1` | `CHEK_RELAY=https://address-of-the-second` |
-| `CHEK_KEY=` a secret from `openssl rand -hex 32` | `CHEK_RELAY_KEY=` the same secret |
+| `CHECK_PRIVATE=1` | `CHECK_RELAY=https://address-of-the-second` |
+| `CHECK_KEY=` a secret from `openssl rand -hex 32` | `CHECK_RELAY_KEY=` the same secret |
 
 The second one needs an https address. `tailscale funnel 3000` gives a computer at home a free one without opening a port.
 
-**Private access:** `CHEK_KEY` gives each of your projects 600 checks a minute, and `CHEK_PRIVATE=1` closes a copy to everyone else.
+**Private access:** `CHECK_KEY` gives each of your projects 600 checks a minute, and `CHECK_PRIVATE=1` closes a copy to everyone else.
 
 See [how to help](CONTRIBUTING.md) and [how to report a security problem](SECURITY.md).
 
-[MIT license](LICENSE). chek is not run by, or connected to, any bank, and the logos belong to their banks.
+[MIT license](LICENSE). Check is not run by, or connected to, any bank, and the logos belong to their banks.

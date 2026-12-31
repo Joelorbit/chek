@@ -4,7 +4,7 @@ import { Close, Paste, Picture, Scan } from "./icons";
 import type { Card, Need } from "./recognize";
 import { Logo } from "./Seal";
 
-/** The one thing chek still has to know. */
+/** The one thing that is still missing. */
 export interface Wanted {
   bank?: Card;
   need?: Need;

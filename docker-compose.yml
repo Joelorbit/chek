@@ -1,11 +1,11 @@
-# chek behind Caddy, which gets and renews the HTTPS certificate.
-# Point your domain at this server, then: CHEK_DOMAIN=your.domain docker compose up -d --build
+# Check behind Caddy, which gets and renews the HTTPS certificate.
+# Point your domain at this server, then: CHECK_DOMAIN=your.domain docker compose up -d --build
 services:
-  chek:
+  check:
     build: .
     # Only Caddy can reach the app and supply its client address.
     expose: ["3000"]
-    environment: [CHEK_RELAY, CHEK_RELAY_KEY, CHEK_KEY, CHEK_PRIVATE, CHEK_TRUST_PROXY=1]
+    environment: [CHECK_RELAY, CHECK_RELAY_KEY, CHECK_KEY, CHECK_PRIVATE, CHECK_TRUST_PROXY=1]
     read_only: true
     tmpfs: [/tmp, "/app/.next/cache:uid=1000,gid=1000"]
     cap_drop: [ALL]
@@ -15,11 +15,11 @@ services:
   caddy:
     image: caddy:2-alpine
     ports: ["80:80", "443:443"]
-    environment: [CHEK_DOMAIN]
+    environment: [CHECK_DOMAIN]
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
-    depends_on: [chek]
+    depends_on: [check]
     restart: unless-stopped
 
 volumes:
