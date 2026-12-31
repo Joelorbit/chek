@@ -1,10 +1,9 @@
 /** CBE Birr, the wallet of Commercial Bank of Ethiopia. Its receipts are PDFs. */
 import { byLabel } from "../text/labels";
 import { pdfAsRead } from "../text/pdf";
-import { query, type Bank, type Read } from "./bank";
+import { query, type Ask, type Bank, type Read } from "./bank";
 
-const EMPTY =
-  "CBE Birr sent an empty receipt. The number or the payer's phone may be wrong: check both, or look at CBE Birr's own page.";
+const NOT_FOUND = "CBE Birr has no receipt with this number and this phone of the payer. Check both: one wrong digit is enough.";
 
 const labels = byLabel({
   sender: "Debit Account", credit: "Credit Account", receiver: "Receiver Name", status: "Transaction Status",
@@ -18,8 +17,8 @@ const party = (s = "") => {
 };
 
 async function read(body: Buffer): Promise<Read> {
-  // A wrong phone number and a made-up receipt give the same empty page, so it never means "not found".
-  if (/ReportViewer|Telerik/.test(String(body.subarray(0, 100_000)))) return ["unreachable", EMPTY];
+  // An empty page is its no, for a made-up number and for a wrong phone alike.
+  if (/ReportViewer|Telerik/.test(String(body.subarray(0, 100_000)))) return ["notFound", NOT_FOUND];
   const f = labels(await pdfAsRead(body));
   const row = /\b([A-Z0-9]{10,11}) (\d{4}-\d\d-\d\d \d\d:\d\d(?::\d\d)?) ([\d,.]+)/.exec(f?.details ?? "");
   if (!f || !row) return "unreadable";
@@ -50,12 +49,13 @@ export const cbebirr: Bank = {
     return found && { ...found, phone: url.searchParams.get("PH") ?? undefined };
   },
 
-  sources: [{
+  // The same pages twice, and often one of the two is down.
+  sources: ["cbepay2.cbe.com.et", "cbepay1.cbe.com.et"].map((host) => ({
     ref: /^[A-Z0-9]{10,11}$/,
     phone: true,
-    host: "cbepay1.cbe.com.et",
-    path: ({ ref, phone }) => `/aureceipt?TID=${ref}&PH=${phone}`,
+    host,
+    path: ({ ref, phone }: Ask) => `/aureceipt?TID=${ref}&PH=${phone}`,
     maxBytes: 5 * 1024 * 1024,
     read,
-  }],
+  })),
 };

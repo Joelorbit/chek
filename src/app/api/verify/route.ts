@@ -1,7 +1,6 @@
 import { check, type Reply } from "@/check";
 import { turnAway, turnAwayPicture } from "@/check/net/access";
 import { readJson } from "@/check/net/read-body";
-import { RELAY_HEADER } from "@/check/relay";
 import { CODES, refuse } from "@/check/types";
 
 export const maxDuration = 60;
@@ -24,7 +23,7 @@ export async function POST(req: Request) {
   if (tooMany) return reply(tooMany);
 
   try {
-    return reply(await check(question, req.headers.has(RELAY_HEADER) ? null : undefined));
+    return reply(await check(question));
   } catch (error) {
     console.error("A check crashed:", error);
     return reply(refuse("internal", "Something went wrong here. Try again."));

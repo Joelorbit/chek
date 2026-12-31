@@ -44,8 +44,8 @@ function qr(text: string): Ask | null {
   }
 }
 
-const WHOLE = /^(FT[A-Z0-9]{10})(\d{5})$/i;
-const OTHER_SLIP = /^((?!FT)[A-Z0-9]{2,30})(\d{5})$/i;
+const WHOLE = /^(?<ref>FT[A-Z0-9]{10})(?<account>\d{5})$/i;
+const OTHER_SLIP = /^(?<ref>(?!FT)[A-Z0-9]{2,30})(?<account>\d{5})$/i;
 
 export const boa: Bank = {
   id: "boa",
@@ -58,6 +58,7 @@ export const boa: Bank = {
 
   sites: ["bankofabyssinia.com"],
   link(url) {
+    if (!/slip/i.test(url.pathname)) return null; // the SMS also has a link for complaints, with a number that is not a receipt
     const found = query(url, "trx") ?? query(url, "id");
     return found && (split(WHOLE, found.ref) ?? split(OTHER_SLIP, found.ref) ?? found);
   },

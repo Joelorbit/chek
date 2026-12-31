@@ -21,7 +21,5 @@ export const banks: Bank[] = [cbe, telebirr, boa, mpesa, dashen, awash, zemen, c
 
 export const getBank = (id: string) => banks.find((bank) => bank.id === id.toLowerCase());
 
-export const guessBanks = (ref: string) => banks.filter((bank) => bank.guess?.test(ref));
-
 /** The only hosts that are ever connected to. */
 export const hosts = new Set(banks.flatMap((bank) => bank.sources.map((source) => source.host)));

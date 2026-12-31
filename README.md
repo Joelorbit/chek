@@ -78,6 +78,7 @@ what was sent ─ which bank? ─ ask the bank ─ read its answer ─ does it f
 | `src/check/order` | does this receipt pay for this order? |
 | `src/check/net` | the only way out, with limits on hosts, size and time, and who may ask |
 | `src/app`, `src/ui` | the API and the page |
+| `relay` | one small file for the banks that only answer in Ethiopia |
 
 - Check never opens an address a customer sent. It takes the reference out of it and builds the bank's address itself.
 - Anything unclear is a no, and a bank that does not answer is `unreachable`, never `paid`.
@@ -97,14 +98,14 @@ npm run build && npm start   # to use it
 
 On Vercel, import the repository: there is nothing to set. On your own server, point your domain at it and run `CHECK_DOMAIN=your.domain docker compose up -d --build`. Caddy gets the certificate.
 
-**Telebirr and M-Pesa** only answer networks in Ethiopia. When Check runs abroad, start a second one on any computer in Ethiopia and tell the first where it is:
+**Telebirr, M-Pesa and Bunna** only answer computers in Ethiopia. When Check runs abroad, one small file in Ethiopia asks them for it:
 
-| In Ethiopia | Abroad |
-| --- | --- |
-| `CHECK_PRIVATE=1` | `CHECK_RELAY=https://address-of-the-second` |
-| `CHECK_KEY=` a secret from `openssl rand -hex 32` | `CHECK_RELAY_KEY=` the same secret |
+- **On web hosting with PHP:** write a key of your own into [`relay/relay.php`](relay/relay.php) and upload it.
+- **On a computer that stays on:** follow the first lines of [`relay/compose.yml`](relay/compose.yml). The computer gets an https address, and no port is opened.
 
-The second one needs an https address. `tailscale funnel 3000` gives a computer at home a free one without opening a port.
+Either must really stand in Ethiopia. Some Ethiopian hosting companies keep their computers in Europe, so ask first. Cloudflare has computers in Addis Ababa, but Telebirr does not let them in.
+
+Then set `CHECK_RELAY` to the file's address, such as `https://example.et/relay.php`, and `CHECK_RELAY_KEY` to the same key. `openssl rand -hex 32` makes one. Whoever controls this file can make a false receipt look real, so use only your own.
 
 **Private access:** `CHECK_KEY` gives each of your projects 600 checks a minute, and `CHECK_PRIVATE=1` closes a copy to everyone else.
 

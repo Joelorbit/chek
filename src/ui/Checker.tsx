@@ -7,7 +7,7 @@ import { Composer, type Wanted } from "./Composer";
 import { closeKeyboard, copied, isTouch, memory, morph } from "./device";
 import { examples } from "./examples";
 import { lookAt, type Card, type Need } from "./recognize";
-import { qrInImage, referenceInImage } from "./scan";
+import { qrInImage, receiptInImage } from "./scan";
 import { Stage, type View } from "./Stage";
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
@@ -26,6 +26,7 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
   const field = useRef<HTMLTextAreaElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const run = useRef(0); // an answer to an older question no longer counts
+  const pictured = useRef(false);
 
   const cardOf = (id?: string) => banks.find((bank) => bank.id === id);
   const look = lookAt(text, banks, picked);
@@ -35,6 +36,7 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
 
   /** Starts over with this text. */
   function change(text: string, goal?: Element) {
+    pictured.current = false;
     setText(text);
     setDetail("");
     setWanted({});
@@ -65,7 +67,7 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
     // The question stays open, so that a wrong digit can be corrected.
     setWanted(need ? { bank: first, need } : {});
     setDetail(extra);
-    if (!need || extra) void send({ receipt, bank, ...(need && { [need.phone ? "phone" : "account"]: extra }) }, others.length ? undefined : first?.id, need);
+    if (!need || extra) void send({ receipt, bank, ...(pictured.current && { picture: true }), ...(need && { [need.phone ? "phone" : "account"]: extra }) }, others.length ? undefined : first?.id, need);
   }
 
   async function send(question: Question, known?: string, need?: Need) {
@@ -105,8 +107,9 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
   }
 
   /** A receipt that arrived whole is checked at once. */
-  function take(receipt: string, sure = false) {
+  function take(receipt: string, sure = false, picture = false) {
     change(receipt);
+    pictured.current = picture;
     if (sure || lookAt(receipt, banks, picked).banks.length) check(receipt, picked, "");
   }
 
@@ -128,11 +131,10 @@ export function Checker({ banks, children }: { banks: Card[]; children: React.Re
       const qr = await qrInImage(file);
       if (id !== run.current) return;
       if (qr) return take(qr, true);
-      const found = await referenceInImage(file);
+      const found = await receiptInImage(file, banks);
       if (id !== run.current) return;
       if (!found) return say("No receipt number in this picture. Paste the reference instead.");
-      change(found);
-      setNote("Read from the picture. O and 0 look alike, so compare it first.");
+      take(found, true, true);
     } catch {
       say("This picture could not be opened. Try a screenshot, or paste the reference.");
     }

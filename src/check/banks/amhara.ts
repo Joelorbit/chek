@@ -1,8 +1,7 @@
 import { first, json, mask, obj, str } from "../text/value";
 import { query, type Ask, type Bank, type Read } from "./bank";
 
-const UNCONFIRMED =
-  "Amhara Bank could not look this up. That happens with real receipts too, so check the reference and try again later.";
+const FAILING = "Amhara Bank could not look this up, because its own system is failing. Try again later.";
 
 /** The first real party. Transfers between banks also pass through Amhara's own "A2A Transfer" accounts, such as ETB123. */
 const person = (...names: unknown[]) => names.map((name) => str(name)).find((name) => name && !/^A2A Transfer/i.test(name));
@@ -17,7 +16,7 @@ function when(time: unknown, day: unknown): string | undefined {
 }
 
 /** Every "no" comes as { status: false, message }. Only this message is about the reference. */
-const refusal = (message: unknown): Read => (/^invalid input\.?$/i.test(str(message) ?? "") ? "notFound" : ["unconfirmed", UNCONFIRMED]);
+const refusal = (message: unknown): Read => (/^invalid input\.?$/i.test(str(message) ?? "") ? "notFound" : ["unreachable", FAILING]);
 
 function read(body: Buffer): Read {
   const answer = obj(json(body));

@@ -72,6 +72,16 @@ describe("asking a bank", () => {
     expect(down).toHaveLength(2);
   });
 
+  it("tries again at once when a bank does not speak https, and only so often", async () => {
+    const slip = broken("ERR_SSL_WRONG_VERSION_NUMBER");
+    const passes = says(slip, slip, new Response("ok"));
+    expect((await ask(URL_, { tries: 1 })).status).toBe(200);
+    expect(passes).toHaveLength(3);
+    const never = says(slip);
+    await expect(ask(URL_, { tries: 1, slips: 40 })).rejects.toThrow();
+    expect(never).toHaveLength(41);
+  });
+
   it("never accepts a bad certificate, and does not ask twice", async () => {
     for (const code of ["CERT_HAS_EXPIRED", "DEPTH_ZERO_SELF_SIGNED_CERT", "ERR_TLS_CERT_ALTNAME_INVALID", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "CERT_REVOKED"]) {
       const asked = says(broken(code));
@@ -91,17 +101,18 @@ describe("asking a bank", () => {
 describe("asking patiently", () => {
   const T = "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE";
 
-  it("a silent bank gets six tries, and the first answer counts", async () => {
+  it("a silent bank gets nine tries, and the first answer counts", async () => {
     const asked = says(slow(), slow(), new Response("ok"));
     expect(String((await askPatiently(T, {})).body)).toBe("ok");
     expect(asked).toHaveLength(3);
     const silent = says(slow());
     await expect(askPatiently(T, {})).rejects.toThrow("timed out");
-    expect(silent).toHaveLength(6);
+    expect(silent).toHaveLength(9);
   });
 
   it("a slow answer still counts after a second try has started", async () => {
-    const asked = says(() => new Promise((done) => setTimeout(done, 30, new Response("first"))), () => new Promise(() => {}));
+    let answer: (page: Response) => void;
+    const asked = says(() => new Promise((done) => { answer = done; }), () => { answer(new Response("first")); return new Promise(() => {}); });
     expect(String((await askPatiently(T, {})).body)).toBe("first");
     expect(asked).toHaveLength(2);
     expect(asked[1].init.signal!.aborted).toBe(true);

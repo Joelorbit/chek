@@ -1,22 +1,23 @@
-/** POST /api/verify, from the outside: keys, limits, screenshots and the second copy in Ethiopia. */
+/** POST /api/verify, from the outside: keys, limits, screenshots and the relay in Ethiopia. */
 import { readFileSync } from "node:fs";
 import { PNG } from "pngjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/banks/route";
 import { POST } from "@/app/api/verify/route";
 import { banks, getBank } from "@/check/banks";
+import { samples } from "./samples";
 
 const KEY = "k".repeat(40), OTHER = "o".repeat(40);
 const LINK = "https://transactioninfo.ethiotelecom.et/receipt/DLV0SAMPLE";
-const order = { amount: 500, after: "2026-12-31T09:00:00+03:00", to: { name: "Marta Alemu", account: "0911000002" } };
-const receipt = {
-  verified: true, bank: "telebirr", reference: "DLV0SAMPLE", amount: 500, currency: "ETB", date: "31-12-2026 10:00:00", status: "Completed",
-  from: { name: "SELAM GIRMA", account: "2519****0001" }, to: { name: "MARTA ALEMU", account: "2519****0002" }, note: "rent",
-};
+const RELAY = "https://relay.test/relay.php";
+const order = { amount: 1250.5, after: "2026-12-31T09:00:00+03:00", to: { name: "Marta Alemu", account: "0911000002" } };
+const sample = samples.find(({ bank }) => bank === "telebirr")!;
+const page = (note?: string, status?: string) => String(sample.answer(note, status));
+const receipt = { verified: true, bank: "telebirr", reference: "DLV0SAMPLE", amount: 1250.5, currency: "ETB", to: { name: "MARTA ALEMU", account: "2519****0002" } };
 
 beforeEach(() => {
   vi.stubEnv("CHECK_TRUST_PROXY", "1");
-  vi.stubEnv("CHECK_RELAY", "https://relay.test");
+  vi.stubEnv("CHECK_RELAY", RELAY);
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-31T11:00:00+03:00") });
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
@@ -29,19 +30,19 @@ async function post(body: unknown, headers: Record<string, string> = {}) {
   return { status: res.status, headers: res.headers, body: await res.json() };
 }
 
-/** Everything that is asked gets this answer. */
-function relaySays(answer: unknown, status = 200) {
-  const asked: { url: string; init: RequestInit }[] = [];
+/** The relay hands on this page of the bank. */
+function relaySays(answer: string | Buffer, status = 200, headers: Record<string, string> = { "x-check-status": String(status) }, own = 200) {
+  const asked: { url: string; headers: Record<string, string>; init: RequestInit }[] = [];
   vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
-    asked.push({ url: String(url), init });
-    return new Response(typeof answer === "string" ? answer : JSON.stringify(answer), { status });
+    asked.push({ url: String(url), headers: init.headers as Record<string, string>, init });
+    return new Response(new Uint8Array(Buffer.from(answer)), { status: own, headers });
   });
   return asked;
 }
 
 describe("one question", () => {
   it("gets one answer", async () => {
-    relaySays(receipt);
+    relaySays(page());
     const res = await post({ receipt: LINK, order });
     expect(res).toMatchObject({ status: 200, body: { ...receipt, paid: true, problems: [], receiptId: "telebirr:DLV0SAMPLE", bankName: "Telebirr", bankPage: LINK } });
     expect(res.headers.get("cache-control")).toBe("no-store");
@@ -49,14 +50,14 @@ describe("one question", () => {
   });
 
   it("without an order says nothing about paid", async () => {
-    relaySays(receipt);
+    relaySays(page());
     expect((await post({ receipt: LINK })).body).not.toHaveProperty("paid");
   });
 
   it("that cannot be answered is never paid", async () => {
     relaySays("nope", 500);
     expect(await post({ receipt: LINK, order })).toMatchObject({ status: 502, body: { verified: false, paid: false, problems: ["not_verified"], code: "unreachable", bankPage: LINK } });
-    const asked = relaySays(receipt);
+    const asked = relaySays(page());
     expect(await post({ receipt: LINK, order: { amount: -1 } })).toMatchObject({ status: 400, body: { verified: false, paid: false, code: "input", field: "order" } });
     expect(await post({ receipt: "0000", order })).toMatchObject({ status: 400, body: { verified: false, paid: false, field: "bank", choices: ["zamzam", "hijra", "rammis"] } });
     expect(await post({ receipt: "DLV0SAMPLE", bank: "nobank" })).toMatchObject({ status: 404, body: { code: "unknownBank" } });
@@ -121,41 +122,37 @@ describe("who may ask", () => {
   });
 });
 
-describe("the second copy", () => {
-  it("is told only the bank and the reference, with its key, and may not ask a third", async () => {
+describe("the relay", () => {
+  beforeEach(() => { vi.spyOn(console, "error").mockImplementation(() => {}); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it("is told only which page to fetch, with its key", async () => {
     vi.stubEnv("CHECK_RELAY_KEY", KEY);
-    const asked = relaySays(receipt);
+    const asked = relaySays(page());
     await post({ receipt: LINK, order });
     expect(asked).toHaveLength(1);
-    expect(asked[0].url).toBe("https://relay.test/api/verify");
-    expect(JSON.parse(String(asked[0].init.body))).toEqual({ bank: "telebirr", receipt: "DLV0SAMPLE" });
-    expect(asked[0].init).toMatchObject({ redirect: "error", headers: { Authorization: `Bearer ${KEY}`, "x-check-relay": "1" } });
-
-    const direct = relaySays("This request is not correct");
-    expect((await post({ receipt: LINK }, { "x-check-relay": "1" })).body).toMatchObject({ code: "notFound" });
-    expect(direct[0].url).toBe(LINK);
+    expect(asked[0]).toMatchObject({ url: RELAY, headers: { "x-check-key": KEY, "x-check-ask": LINK }, init: { method: "POST", redirect: "error" } });
+    expect(asked[0].init.body).toBeUndefined();
   });
 
-  it.each<[string, unknown]>([
-    ["another reference", { ...receipt, reference: "ZZZZ9999ZZ" }], ["another bank", { ...receipt, bank: "cbe" }], ["no amount", { ...receipt, amount: undefined }], ["a payment still pending", { ...receipt, status: "Pending" }],
-    ["verified as text", { ...receipt, verified: "true" }], ["a list", "[]"], ["a web page", "<html>"], ["far too much", { ...receipt, note: "x".repeat(70_000) }],
-  ])("is not believed when it sends %s", async (_, answer) => {
+  it.each<[string, string, string]>([
+    ["another receipt", page().replaceAll("DLV0SAMPLE", "ZZZZ9999ZZ"), "mismatch"], ["a payment still pending", page("rent", "Pending"), "notPaid"], ["a web page", "<html><body>Welcome</body></html>", "unreadable"],
+    ["no such receipt", "This request is not correct", "notFound"], ["far too much", "x".repeat(3_000_000), "unreachable"],
+  ])("hands on %s, and it is judged like any page of a bank", async (_, answer, code) => {
     relaySays(answer);
-    expect((await post({ receipt: LINK, order })).body).toMatchObject({ verified: false, paid: false });
+    expect((await post({ receipt: LINK, order })).body).toMatchObject({ verified: false, paid: false, code });
   });
 
-  it("passes on what the bank said, but its own trouble is no answer from the bank", async () => {
-    relaySays({ verified: false, code: "notFound", error: "No such receipt." }, 422);
-    expect((await post({ receipt: LINK })).body).toMatchObject({ code: "notFound", error: "No such receipt." });
-    for (const code of ["denied", "tooMany", "internal", "input"]) {
-      relaySays({ verified: false, code, error: "No." }, 401);
-      expect((await post({ receipt: LINK })).body, code).toMatchObject({ code: "unreachable", bankPage: LINK });
+  it("that did not ask the bank is no answer from the bank", async () => {
+    for (const [status, headers] of [[401, {}], [400, {}], [504, {}], [200, {}], [500, { "x-check-status": "200" }]] as const) {
+      relaySays(page(), 200, headers, status);
+      expect((await post({ receipt: LINK, order })).body, String(status)).toMatchObject({ verified: false, paid: false, code: "unreachable", bankPage: LINK });
     }
   });
 
   it("is used only over https, and without one Vercel says that it cannot ask", async () => {
     vi.stubEnv("VERCEL", "1");
-    const asked = relaySays(receipt);
+    const asked = relaySays(page());
     for (const address of ["http://relay.test", "relay.test", "ftp://relay.test", "https://user:pass@relay.test", ""]) {
       vi.stubEnv("CHECK_RELAY", address);
       expect((await post({ receipt: LINK })).body, address).toMatchObject({ code: "unreachable", error: expect.stringContaining("inside Ethiopia"), bankPage: LINK });
@@ -172,17 +169,33 @@ describe("the second copy", () => {
 
 describe("a screenshot", () => {
   const photo = (name: string) => readFileSync(new URL(`photos/${name}`, import.meta.url)).toString("base64");
-  const none = { verified: false, code: "notFound", error: "No such receipt." };
-  const sent = (asked: ReturnType<typeof relaySays>) => asked.map(({ init }) => JSON.parse(String(init.body)).receipt);
+  const none = "This request is not correct";
+  const sent = (asked: ReturnType<typeof relaySays>) => asked.map(({ headers }) => headers["x-check-ask"].split("/").at(-1));
 
   it.each([["qr.jpg", "qr", "ABCD1234EF"], ["text.jpg", "text", "DET9ABC2XY"], ["text.png", "text", "DET9ABC2XY"]])("%s is read by its %s", async (name, from, reference) => {
-    const asked = relaySays(none, 422);
-    expect((await post({ image: photo(name) })).body).toMatchObject({ verified: false, code: "notFound", read: { from } });
-    expect(sent(asked)).toEqual([reference]);
+    const asked = relaySays(none);
+    expect((await post({ image: photo(name) })).body).toMatchObject({ verified: false, code: "notFound", read: { receipt: expect.stringContaining(reference), from } });
+    // Printed text may be misread, so the letters that look alike are asked for too.
+    expect(sent(asked)).toEqual(from === "qr" ? [reference] : [reference, "DET9A8C2XY", "DET94BC2XY", "DFT9ABC2XY", "DET9ABCZXY"]);
   }, 30_000);
 
+  it("that was misread by a letter is found all the same", async () => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", async (_: string, { headers }: { headers: Record<string, string> }) => {
+      asked.push(headers["x-check-ask"].split("/").at(-1)!);
+      return new Response(asked.at(-1) === "DLV0SAMPLE" ? page() : none, { headers: { "x-check-status": "200" } });
+    });
+    expect((await post({ receipt: "DLVOSAMPLE", picture: true, order })).body).toMatchObject({ ...receipt, paid: true });
+    expect(asked[0]).toBe("DLVOSAMPLE");
+    expect(asked.length).toBeLessThanOrEqual(5); // Telebirr answers no more in a second
+    expect((await post({ receipt: "DLV0SAMPLX", picture: true, order })).body).toMatchObject({ code: "notFound", paid: false, error: expect.stringContaining("we read DLV0SAMPLX") });
+    asked.length = 0;
+    expect((await post({ receipt: "DLVOSAMPLE", order })).body).toMatchObject({ code: "notFound", paid: false }); // a person wrote it like this
+    expect(asked).toEqual(["DLVOSAMPLE"]);
+  });
+
   it("with no receipt in it, or that is no picture, asks nobody", async () => {
-    const asked = relaySays(receipt);
+    const asked = relaySays(page());
     for (const image of [photo("blank.jpg"), "AAAA", "%%%", Buffer.from("<svg>").toString("base64"), photo("qr.jpg").slice(0, 400)]) {
       expect(await post({ image, order })).toMatchObject({ status: 400, body: { verified: false, paid: false, field: "receipt" } });
     }

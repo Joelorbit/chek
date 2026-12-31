@@ -5,7 +5,7 @@ Check asks an Ethiopian bank whether a payment receipt is real, and whether it p
 - `src/check` is the engine and knows nothing of Next. `check()` in `index.ts` is behind `POST /api/verify`. `src/app` and `src/ui` are the site.
 - One bank is one file in `src/check/banks`. CONTRIBUTING.md says how to add one.
 - Before every commit: `npm run typecheck && npm run lint && npm test`. After work on the page, look at `npm run build && npm start` at 390 and 1366 pixels.
-- Check connects only to the hosts in `src/check/banks`, over https, and never to an address somebody sent. `net/pins.ts` is the only place that may accept an expired certificate.
+- Check connects only to the hosts in `src/check/banks`, over https, and never to an address somebody sent. For the banks that only answer in Ethiopia it goes through the owner's own `relay`. `net/pins.ts` is the only place that may accept an expired certificate.
 - A payer controls the note, and sometimes the names. Never decide anything by them.
 - No database, no required key, no bot. Projects plug in with `client/check.ts`.
 - The name is Check in a sentence, and `check` in code, in the logo and in the address. Texts for sellers say "we".

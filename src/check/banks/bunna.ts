@@ -26,6 +26,7 @@ export const bunna: Bank = {
   name: "Bunna International Bank",
   short: "Bunna",
   beta: true,
+  ethiopiaOnly: true,
   lacks: ["time"],
   hint: "The reference on the receipt is not enough here. Send the whole link, or scan the QR code.",
   sites: ["online.bunnabanksc.com"],

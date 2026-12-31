@@ -34,6 +34,7 @@ export const CODES = {
   notFound: 422,
   notPaid: 422,
   mismatch: 422,
+  wrongLink: 422,
   unreadable: 422,
   unconfirmed: 422,
   tooMany: 429,

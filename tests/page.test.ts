@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { banks, getBank, guessBanks } from "@/check/banks";
+import { banks, getBank } from "@/check/banks";
+import { read } from "@/check/input/read";
 import { CODES, refuse, type Code, type Receipt } from "@/check/types";
 import { verdictOf, whenPaid } from "@/ui/ask";
 import { examples } from "@/ui/examples";
@@ -11,6 +12,12 @@ const cards = JSON.parse(JSON.stringify(banks.map(cardOf))) as ReturnType<typeof
 const see = (text: string, picked?: string) => {
   const { banks, ...rest } = lookAt(text, cards, picked);
   return { ...rest, banks: banks.map(({ id }) => id) };
+};
+
+/** The banks that the server would ask, or ask about. */
+const server = (receipt: string, bank?: string) => {
+  const { found, otherwise } = read({ receipt, bank });
+  return otherwise?.choices ?? [...new Set([...found.map((one) => one.bank.id), otherwise?.bank ?? found[0]?.bank.id])];
 };
 
 describe("the big word", () => {
@@ -46,8 +53,19 @@ describe("when it was paid", () => {
 describe("what was typed is recognized", () => {
   it.each(samples.map(({ bank, receipt }) => [receipt, bank]))("%s is from %s", (receipt, bank) => {
     expect(see(receipt).banks).toContain(bank);
+    expect(see(receipt).banks).toEqual(server(receipt));
     if (receipt.startsWith("https:")) expect(see(`Dear customer, see ${receipt}. Thank you`)).toMatchObject({ enough: true });
-    else expect(see(receipt).banks).toEqual(guessBanks(receipt).map(({ id }) => id));
+  });
+
+  it("exactly as the server does", () => {
+    for (const text of ["ft26 365 abcde", "FT26365ABCDE&00006171", "1234567", "dlv0 samp le", "Ref: 108TEIN263650001. Zemen Bank", "Ref: SQB100a263650001", "Txn ID DLV41AB2C90", "12345678108ATCW2636500HM", "Your transaction number is DLVSHOESAB."]) {
+      for (const picked of [undefined, "cbe", "zemen"]) expect(see(text, picked).banks, `${text} ${picked}`).toEqual(server(text, picked));
+    }
+  });
+
+  it("and is sent when one of its banks can be asked with it", () => {
+    expect(see("108TEIN263650001")).toEqual({ banks: ["dashen", "zemen", "siinqee"], enough: true });
+    expect(see("1234567")).toEqual({ banks: ["zamzam", "hijra", "rammis"], enough: false });
   });
 
   it("asks for nothing that a link, an SMS or a whole code already has", () => {

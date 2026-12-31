@@ -5,10 +5,9 @@ import { failed } from "../text/status";
 import { amountFirst, first, json, obj, str } from "../text/value";
 import { last, query, split, type Bank, type Read } from "./bank";
 
-const NOT_RETURNED =
-  "CBE shows no such receipt. It hides older ones, so this does not prove a fake: for an older payment send the FT reference and the last 8 digits of the account that was paid.";
-const NOT_SETTLED =
-  "CBE knows this payment, but has not stamped it as finished. Look at it on CBE's own page before you hand anything over.";
+const NOT_FOUND =
+  "CBE shows no receipt for this link. A payment from today would be there. CBE takes older ones down after about a day: for those send the FT reference and the last 8 digits of the account that was paid.";
+const NOT_SETTLED = "CBE has this payment, but has not stamped it as finished. Ask again in a few minutes, before you hand anything over.";
 
 const upper = (v: unknown) => (typeof v === "string" ? v.trim().toUpperCase() : "");
 
@@ -48,7 +47,8 @@ async function readOld(body: Buffer): Promise<Read> {
   return { ...f, reference: f.reference.split(" ")[0], amount: amountFirst(f.amount), from, fromAccount, to, toAccount };
 }
 
-const WHOLE = /^(FT[A-Z0-9]{8,12})-?(\d{8})$/i;
+/** A reader of pictures may take the & between the two for an 8 or a B. */
+const WHOLE = /^(?<ref>FT[A-Z0-9]{10})[-&8B]?(?<account>\d{8})$/i;
 
 export const cbe: Bank = {
   id: "cbe",
@@ -56,7 +56,7 @@ export const cbe: Bank = {
   short: "CBE",
   example: "https://mbreciept.cbe.com.et/fHCxMadeUp000001",
   hint: "Send the link from the CBE app, or the FT reference and the last 8 digits of the account that was paid.",
-  guess: /^(FT|fHCx|v\d{1,2}-)/i,
+  guess: /^(?:FT[A-Z0-9]{8,12}$|fHCx|v\d{1,2}-)/i,
   capitals: /^FT[A-Z0-9]{8,12}$/,
   dates: "mdy",
 
@@ -69,19 +69,21 @@ export const cbe: Bank = {
 
   sources: [
     {
-      ref: /^(?!FT[A-Z0-9]{8,12}$)(?:v\d{1,2}-)?[A-Z0-9]{10,64}$/i,
+      ref: /^(?!FT[A-Z0-9]{8,12}$)[A-Z0-9][\w-]{9,79}$/i,
       host: "mbreciept.cbe.com.et",
       path: ({ ref }) => `/api/receipt/${ref}`,
       page: ({ ref }) => `https://mbreciept.cbe.com.et/${ref}`,
       headers: { Accept: "application/json", Referer: "https://mbreciept.cbe.com.et/" },
       timeoutMs: 10_000,
-      again: 404, // CBE sometimes denies a receipt it has
+      // CBE sometimes denies a receipt it has.
+      again: 404,
+      tries: 4,
       printed: false,
       read: readNew,
       onError(status, body) {
         const { error, message, statusMessage } = obj(json(body));
         const gone = status === 502 && error === true && /could not retrieve the transaction/i.test(`${message} ${statusMessage}`);
-        return status === 404 || gone ? ["unconfirmed", NOT_RETURNED] : undefined;
+        return status === 404 || gone ? ["notFound", NOT_FOUND] : undefined;
       },
     },
     {
@@ -91,7 +93,7 @@ export const cbe: Bank = {
       path: ({ ref, account }) => `/?id=${ref}${account}`,
       maxBytes: 5 * 1024 * 1024,
       timeoutMs: 30_000,
-      tries: 1,
+      tries: 3,
       down: "CBE's page for FT references is not answering. Ask the payer for the link from the CBE app: that one has its own page.",
       read: readOld,
     },

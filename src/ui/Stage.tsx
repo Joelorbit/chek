@@ -80,15 +80,18 @@ const AGAIN = ["unreachable", "offline", "busy", "tooMany", "internal"];
 
 function Result({ answer, at, example, card, onRetry, onClear }: Extract<View, { kind: "answer" }> & { card?: Card; onRetry: () => void; onClear: () => void }) {
   const retry = !answer.verified && AGAIN.includes(answer.code);
+  // A phone in Ethiopia can open the page that we could not.
+  const theirs = !answer.verified && answer.code === "unreachable" && card?.ethiopiaOnly;
+  const next = <button key="next" type="button" className={`go ${theirs ? "clear" : "light"}`} onClick={retry ? onRetry : onClear}>{retry ? <><Again />Try again</> : "Check another"}</button>;
+  const page = answer.bankPage?.startsWith("https:") && (
+    <a key="page" className={`go ${theirs ? "light" : "clear"}`} href={answer.bankPage} target="_blank" rel="noreferrer">{theirs ? `Open at ${card.short}` : "Bank\u2019s page"}<Out /></a>
+  );
   return (
     <div className="answer">
       <h2>{verdictOf(answer).word}</h2>
       <p className="say">{answer.verified ? "Is it your name, your amount, and from today?" : answer.error}</p>
       {answer.verified && <Slip receipt={answer} card={card} at={at} example={example} />}
-      <div className="actions">
-        <button type="button" className="go light" onClick={retry ? onRetry : onClear}>{retry ? <><Again />Try again</> : "Check another"}</button>
-        {answer.bankPage?.startsWith("https:") && <a className="go clear" href={answer.bankPage} target="_blank" rel="noreferrer">Bank&rsquo;s page<Out /></a>}
-      </div>
+      <div className="actions">{theirs ? [page, next] : [next, page]}</div>
     </div>
   );
 }

@@ -17,7 +17,7 @@ function bankSays(body: Body, status = 200) {
   return asked;
 }
 
-const send = ({ receipt, bank, account, phone }: Sample, more: Partial<Question> = {}) => check({ receipt, bank, account, phone, ...more }, null);
+const send = ({ receipt, bank, account, phone }: Sample, more: Partial<Question> = {}) => check({ receipt, bank, account, phone, ...more });
 const order = (s: Sample, over = {}) => ({ amount: 1250.5, after: "2026-12-31T09:00:00+03:00", to: { name: "Marta Alemu", account: s.shop }, ...over });
 
 const MISSING = { time: "time_not_shown", receiver: "receiver_not_shown", reference: "no_bank_reference" };
@@ -33,7 +33,8 @@ describe.each(samples.map((s) => [`${s.bank}: ${s.receipt}`, s] as const))("%s",
   it("is asked at the bank's own address and read whole", async () => {
     const asked = bankSays(s.answer());
     const answer = await send(s);
-    expect(asked).toEqual([s.url]);
+    expect(asked[0]).toBe(s.url);
+    for (const url of asked) expect(getBank(s.bank)!.sources.map(({ host }) => host)).toContain(new URL(url).host);
     expect(answer).toMatchObject({ verified: true, bank: s.bank, amount: 1250.5, currency: "ETB", from: { name: "SELAM GIRMA" }, to: { name: SHOP, account: s.toAccount } });
     if (s.reference) expect(answer).toMatchObject({ reference: s.reference });
     if (withNote.includes(s)) expect(answer).toMatchObject({ note: "rent" });
@@ -106,8 +107,8 @@ it.each(withNote.map((s) => [`${s.bank} ${s.receipt}`, s] as const))("%s: a note
 describe("a no", () => {
   const TELERIK = '<html><body><div id="ReportViewer1" class="Telerik.ReportViewer"></div></body></html>';
   it.each<[string, Body, number, string]>([
-    ["cbe", "", 404, "unconfirmed"],
-    ["cbe", '{"error":true,"message":"Could not retrieve the transaction"}', 502, "unconfirmed"],
+    ["cbe", "", 404, "notFound"],
+    ["cbe", '{"error":true,"message":"Could not retrieve the transaction"}', 502, "notFound"],
     ["cbe", "<html>Request rejected</html>", 200, "unreachable"],
     ["cbe", "<html>Bad gateway</html>", 502, "unreachable"],
     ["telebirr", "This request is not correct", 200, "notFound"],
@@ -118,18 +119,20 @@ describe("a no", () => {
     ["dashen", "", 400, "notFound"],
     ["dashen", page("Receipt", [["Transaction not found"]]), 200, "notFound"],
     ["awash", page("Receipt", [["Invalid receipt"]]), 200, "notFound"],
+    ["awash", " Receipt not found", 200, "notFound"],
     ["zemen", "", 404, "notFound"],
-    ["cbebirr", TELERIK, 200, "unreachable"],
+    ["cbebirr", TELERIK, 200, "notFound"],
     ["siinqee", page("C B", [["Error"]]), 200, "unconfirmed"],
-    ["siinqee", "", 404, "unconfirmed"],
+    ["siinqee", page("Siinqee Bank - Transaction Not Found", []), 404, "notFound"],
     ["ebirr", page("x", [["Not Found Page"]]), 200, "notFound"],
     ["wegagen", "Transaction not found in Daily or History", 200, "notFound"],
     ["abay", page("Abay Bank Info", [["404"], ["Not Found"]]), 404, "notFound"],
     ["amhara", '{"status":false,"message":"Invalid input."}', 400, "notFound"],
-    ["amhara", '{"status":false,"message":"Internal server error."}', 500, "unconfirmed"],
+    ["amhara", '{"status":false,"message":"Internal server error."}', 500, "unreachable"],
     ["bunna", '{"status":"FAILURE","message":"Something went wrong!"}', 200, "notFound"],
     ["zamzam", "null", 200, "notFound"],
     ["hijra", "", 404, "notFound"],
+    ["telebirr", "", 429, "busy"],
   ])("%s answers %.40j with status %d: %s", async (bank, body, status, code) => {
     bankSays(body, status);
     expect(await send(samples.find((s) => s.bank === bank)!)).toMatchObject({ verified: false, code });

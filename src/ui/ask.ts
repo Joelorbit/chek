@@ -8,6 +8,8 @@ export type Answer = Receipt | No;
 
 export interface Question {
   receipt: string;
+  /** It was read out of a picture, so a letter may be wrong. */
+  picture?: true;
   bank?: string;
   account?: string;
   phone?: string;
@@ -38,6 +40,7 @@ const NOS: Partial<Record<No["code"], Verdict>> = {
   notFound: { word: "Not found", tone: "bad" },
   notPaid: { word: "Not paid", tone: "bad" },
   mismatch: { word: "No match", tone: "bad" },
+  wrongLink: { word: "Wrong link", tone: "bad" },
   unreadable: { word: "Not sure", tone: "unsure" },
   unconfirmed: { word: "Not sure", tone: "unsure" },
 };
